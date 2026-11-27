@@ -1,0 +1,30 @@
+# my-classroom-tools — 我的班級工具總專案
+
+## 對話開始時請先讀
+進度與最近更動都在 Obsidian：`secondbrain/my-classroom-tools/工作筆記.md`
+
+## 工作模式
+- **加新工具**：對 Claude 說「我想做一個 XXX 工具」→ Claude 會建 `tools/<工具名>/` 子資料夾並引導製作
+- **開始工作**：對 Claude 說「**開工**」→ 讀工作筆記、檢查 git 狀態、建議下一步
+- **結束工作**：對 Claude 說「**收工**」→ 更新 Obsidian 工作筆記 + commit + push
+
+## 工作桌 + 三個家
+- 📋 GDrive 工作桌：`我的雲端硬碟/my-classroom-tools/`（自動跨電腦同步）
+- 🐙 GitHub repo：`jhhsia0616-glitch/my-classroom-tools`（公開，網頁的家）
+- 📘 Obsidian 駕駛艙：`secondbrain/my-classroom-tools/工作筆記.md`（想法的家）
+- 🔥 Firebase 專案：`my-teaching-tools-f5536`（資料的家，Firestore 位於 asia-east1）
+
+## Firestore 規則
+- 規則檔：`firestore.rules`（白名單做法，預設全部禁止）
+- 新工具需要資料庫時，在 `firestore.rules` 加對應集合的 match 區塊，再執行：
+  `npx -y firebase-tools@latest deploy --only firestore:rules`
+
+## 工具清單
+（之後加新工具時會自動更新）
+- （尚無）
+
+## 工作注意事項
+- 學生資料一律去識別化（只用座號 + 班級代號）
+- 這是公開 repo：不可 commit 任何金鑰、token、學生個資
+- commit 訊息要寫清楚做了什麼 + 為什麼
+- 回應一律使用繁體中文

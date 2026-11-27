@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 新增工具時，在這裡加入該工具使用的集合，例如：
+    // match /wordcloud_words/{document} {
+    //   allow read, write: if true;   // 僅適合課堂 demo，不可用於學生個資
+    // }
+
+    // 其他集合預設禁止存取
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
