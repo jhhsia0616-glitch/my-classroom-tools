@@ -1,0 +1,23 @@
+{
+  "name": "english-promo-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "泰山高中英文科 30 秒宣傳短片（Remotion）",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render PromoVideo out/taishan-english-promo.mp4",
+    "music": "node scripts/make-music.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/transitions": "^4.0.548",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "typescript": "5.8.3"
+  }
+}

@@ -1,0 +1,6 @@
+# 素材含學生照片與姓名，不進公開 repo
+public/assets/
+out/
+node_modules
+# 背景音樂由 scripts/make-music.mjs 產生，不必進版控
+public/music/
