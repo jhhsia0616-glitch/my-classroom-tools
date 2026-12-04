@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜國際交流地圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<style>
+  :root { --navy: #1F3A68; --navy-deep: #07101F; --gold: #F2B705; --teal: #3BB3A9; --coral: #F26B5B; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Noto Sans TC", "Montserrat", sans-serif;
+    color: #fff;
+    background: radial-gradient(ellipse at 35% 50%, #14305A 0%, var(--navy-deep) 70%);
+    display: flex;
+  }
+  /* 星空 */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, #fff8, transparent), radial-gradient(1px 1px at 80% 30%, #fff6, transparent),
+      radial-gradient(1px 1px at 60% 80%, #fff7, transparent), radial-gradient(1px 1px at 25% 70%, #fff5, transparent),
+      radial-gradient(1.5px 1.5px at 90% 85%, #fff8, transparent), radial-gradient(1px 1px at 45% 10%, #fff6, transparent),
+      radial-gradient(1px 1px at 5% 90%, #fff5, transparent), radial-gradient(1.5px 1.5px at 70% 55%, #fff4, transparent);
+  }
+  .globe-wrap { position: relative; flex: 1.25; min-width: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .title { position: absolute; left: 4%; top: 4%; pointer-events: none; }
+  .title .en { font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(11px, min(1.6vw, 3vh), 18px); letter-spacing: 0.3em; color: var(--gold); }
+  .title .zh { font-weight: 900; font-size: clamp(18px, min(3.2vw, 6vh), 40px); }
+  .title .sub { font-size: clamp(11px, min(1.4vw, 2.6vh), 16px); opacity: 0.75; margin-top: 2px; }
+
+  .side {
+    flex: 1; min-width: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    gap: clamp(6px, 1.4vh, 14px);
+    padding: 3% 3% 3% 0;
+  }
+  .school {
+    display: flex; align-items: center; gap: 12px;
+    padding: clamp(6px, 1.4vh, 14px) 16px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.14);
+    cursor: pointer;
+    transition: background 0.25s, border-color 0.25s, transform 0.25s;
+  }
+  .school:hover { background: rgba(255,255,255,0.12); transform: translateX(-4px); }
+  .school.on { background: rgba(242,183,5,0.14); border-color: var(--gold); }
+  .flag { font-size: clamp(20px, min(2.6vw, 5vh), 34px); }
+  .school .zh { font-weight: 900; font-size: clamp(13px, min(1.6vw, 3vh), 19px); }
+  .school .en { font-family: Montserrat, sans-serif; font-weight: 600; font-size: clamp(10px, min(1.1vw, 2.2vh), 13px); opacity: 0.7; }
+
+  .detail {
+    margin-top: clamp(4px, 1vh, 10px);
+    padding: clamp(10px, 2vh, 18px) 18px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(59,179,169,0.22), rgba(31,58,104,0.4));
+    border: 1.5px solid rgba(59,179,169,0.5);
+    min-height: 0;
+  }
+  .detail .theme { font-weight: 900; font-size: clamp(14px, min(1.7vw, 3.2vh), 20px); color: var(--gold); }
+  .stats { display: flex; gap: 18px; margin-top: 8px; flex-wrap: wrap; }
+  .stat .v { font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(15px, min(2vw, 3.8vh), 26px); }
+  .stat .k { font-size: clamp(10px, min(1.1vw, 2.2vh), 13px); opacity: 0.7; }
+
+  /* 窄框：地球在上、清單在下 */
+  @media (max-aspect-ratio: 5/4) {
+    body { flex-direction: column; }
+    .side { padding: 0 4% 3%; flex: 0 0 auto; }
+    .school { padding: 6px 12px; }
+    .school .en { display: none; }
+    .list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  }
+  .school > div:last-child { min-width: 0; }
+  .school .zh, .school .en { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 760px) {
+    .school .en { display: none; }
+    .school { padding: 6px 10px; gap: 8px; border-radius: 12px; }
+    .side { gap: 6px; }
+  }
+  @media (max-height: 420px) { .detail .stats { display: none; } .title .sub { display: none; } }
+  @media (max-height: 300px) { .detail { display: none; } }
+</style>
+</head>
+<body>
+  <div class="globe-wrap">
+    <canvas id="globe"></canvas>
+    <div class="title">
+      <div class="en">GLOBAL EXCHANGE</div>
+      <div class="zh">國際交流地圖</div>
+      <div class="sub">從泰山出發，線上連結 4 個國家的夥伴學校</div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="list" id="list"></div>
+    <div class="detail" id="detail"></div>
+  </div>
+
+<script>
+/* ===== 交流學校資料（取自英文科網站「線上國際交流篇」）=====
+   新增學校：照格式加一筆，lon/lat 為經緯度，tz 為當地時區 */
+const HOME = { name: "泰山高中", lon: 121.43, lat: 25.05 };
+const SCHOOLS = [
+  { flag: "🇺🇸", zh: "美國森林山高中", en: "Forest Hill High School", theme: "跨越太平洋的相遇", lon: -90.2, lat: 32.3, tz: "America/Chicago", color: "#F26B5B" },
+  { flag: "🇯🇵", zh: "日本北須磨高等學校", en: "Hyogo Prefectural Kitasuma High School", theme: "青春無界限：台日交流的文化碰撞與共學", lon: 135.1, lat: 34.66, tz: "Asia/Tokyo", color: "#FF8FB1" },
+  { flag: "🇰🇷", zh: "韓國驪江高中", en: "Yeogang High School", theme: "友誼不斷線：雲端再相聚", lon: 127.63, lat: 37.3, tz: "Asia/Seoul", color: "#7FD6FF", labelLeft: true },
+  { flag: "🇦🇺", zh: "澳洲柯林達中學", en: "Corinda State High School", theme: "跨越赤道的青春連線", lon: 152.98, lat: -27.54, tz: "Australia/Brisbane", color: "#F2B705" },
+];
+
+const canvas = document.getElementById("globe");
+const ctx = canvas.getContext("2d");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W = 0, H = 0, R = 0, dpr = 1, land = null, selected = -1;
+const projection = d3.geoOrthographic().clipAngle(90).precision(0.6);
+const path = d3.geoPath(projection, ctx);
+const graticule = d3.geoGraticule10();
+let rotation = [-128, -12, 0];   // 一開始讓台灣附近朝向我們
+let autoSpin = !reduce;
+let tween = null;
+
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  const r = canvas.getBoundingClientRect();
+  W = r.width; H = r.height;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  R = Math.min(W, H) * 0.42;
+  projection.scale(R).translate([W / 2, H / 2 + H * 0.04]);
+}
+
+const km = (a, b) => Math.round(d3.geoDistance([a.lon, a.lat], [b.lon, b.lat]) * 6371);
+const localTime = (tz) => new Intl.DateTimeFormat("zh-TW", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+
+function draw(t) {
+  projection.rotate(rotation);
+  ctx.clearRect(0, 0, W, H);
+  const [cx, cy] = projection.translate();
+
+  // 大氣光暈
+  const glow = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.25);
+  glow.addColorStop(0, "rgba(59,179,169,0.35)"); glow.addColorStop(1, "rgba(59,179,169,0)");
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2); ctx.fill();
+
+  // 海洋
+  const sea = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+  sea.addColorStop(0, "#2A5A8F"); sea.addColorStop(1, "#0C1F3D");
+  ctx.fillStyle = sea; ctx.beginPath(); path({ type: "Sphere" }); ctx.fill();
+
+  // 經緯線
+  ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 0.7;
+  ctx.beginPath(); path(graticule); ctx.stroke();
+
+  // 陸地
+  if (land) {
+    ctx.fillStyle = "rgba(120,210,200,0.55)";
+    ctx.strokeStyle = "rgba(190,255,245,0.6)"; ctx.lineWidth = 0.6;
+    ctx.beginPath(); path(land); ctx.fill(); ctx.stroke();
+  }
+
+  // 交流連線（大圓弧，線上有光點流動）
+  SCHOOLS.forEach((s, i) => {
+    const interp = d3.geoInterpolate([HOME.lon, HOME.lat], [s.lon, s.lat]);
+    const on = selected === i;
+    const N = 60;
+    // 弧線抬高離開地表，看起來像飛越
+    const lift = (k) => 1 + Math.sin(Math.PI * k) * (0.08 + km(HOME, s) / 20000 * 0.18);
+    const pts = [];
+    for (let k = 0; k <= N; k++) {
+      const p = interp(k / N);
+      const vis = d3.geoDistance(p, [-rotation[0], -rotation[1]]) < Math.PI / 2 - 0.05;
+      const xy = projection(p);
+      if (!xy) { pts.push(null); continue; }
+      const l = lift(k / N);
+      pts.push(vis ? [cx + (xy[0] - cx) * l, cy + (xy[1] - cy) * l] : null);
+    }
+    ctx.strokeStyle = s.color; ctx.globalAlpha = on ? 1 : 0.6; ctx.lineWidth = on ? 3 : 1.6;
+    ctx.shadowColor = s.color; ctx.shadowBlur = on ? 14 : 6;
+    ctx.beginPath();
+    let pen = false;
+    pts.forEach((p) => { if (!p) { pen = false; return; } pen ? ctx.lineTo(...p) : ctx.moveTo(...p); pen = true; });
+    ctx.stroke();
+    // 流動光點
+    const phase = ((t / 1600) + i * 0.27) % 1;
+    const pi = Math.round(phase * N);
+    if (pts[pi]) {
+      ctx.fillStyle = "#fff"; ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(...pts[pi], on ? 4 : 3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  });
+
+  // 地點標記
+  const pin = (p, color, label, big, left) => {
+    if (d3.geoDistance([p.lon, p.lat], [-rotation[0], -rotation[1]]) > Math.PI / 2) return;
+    const [x, y] = projection([p.lon, p.lat]);
+    const pulse = (t / 900) % 1;
+    ctx.strokeStyle = color; ctx.globalAlpha = 1 - pulse; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 4 + pulse * (big ? 18 : 12), 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, big ? 6 : 4.5, 0, Math.PI * 2); ctx.fill();
+    if (label) {
+      ctx.font = `700 ${Math.max(11, R * 0.055)}px "Noto Sans TC", sans-serif`;
+      const lx = left ? x - 9 : x + 9;
+      ctx.textAlign = left ? "right" : "left"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(7,16,31,0.85)";
+      ctx.strokeText(label, lx, y - 8); ctx.fillStyle = "#fff"; ctx.fillText(label, lx, y - 8);
+    }
+  };
+  SCHOOLS.forEach((s, i) => pin(s, s.color, selected === i || R > 160 ? s.flag + " " + s.zh.replace(/^(美國|日本|韓國|澳洲)/, "") : null, selected === i, s.labelLeft));
+  pin(HOME, "#FFFFFF", "📍 " + HOME.name, true);
+}
+
+/* ---------- 轉到某個學校（讓台灣和該校都在畫面中） ---------- */
+function focus(i) {
+  selected = i;
+  autoSpin = false;
+  const s = SCHOOLS[i];
+  const mid = d3.geoInterpolate([HOME.lon, HOME.lat], [s.lon, s.lat])(0.5);
+  const from = rotation.slice(), to = [-mid[0], -mid[1] * 0.8, 0];
+  if (to[0] - from[0] > 180) from[0] += 360;
+  if (from[0] - to[0] > 180) from[0] -= 360;
+  const start = performance.now();
+  tween = (now) => {
+    const k = Math.min(1, (now - start) / 1100);
+    const e = d3.easeCubicInOut(k);
+    rotation = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e, 0];
+    if (k >= 1) tween = null;
+  };
+  renderList();
+}
+
+function renderList() {
+  document.getElementById("list").innerHTML = SCHOOLS.map((s, i) => `
+    <div class="school ${selected === i ? "on" : ""}" data-i="${i}">
+      <div class="flag">${s.flag}</div>
+      <div><div class="zh">${s.zh}</div><div class="en">${s.en}</div></div>
+    </div>`).join("");
+  const d = document.getElementById("detail");
+  if (selected < 0) {
+    d.innerHTML = `<div class="theme">👆 點選學校，看看我們的連線</div>
+      <div class="stats"><div class="stat"><div class="v">${SCHOOLS.length}</div><div class="k">夥伴學校</div></div>
+      <div class="stat"><div class="v">${new Set(SCHOOLS.map((s) => s.flag)).size}</div><div class="k">國家</div></div>
+      <div class="stat"><div class="v">${SCHOOLS.reduce((a, s) => a + km(HOME, s), 0).toLocaleString()}</div><div class="k">連線總距離（公里）</div></div></div>`;
+    return;
+  }
+  const s = SCHOOLS[selected];
+  d.innerHTML = `<div class="theme">${s.flag} ${s.theme}</div>
+    <div class="stats">
+      <div class="stat"><div class="v">${km(HOME, s).toLocaleString()}</div><div class="k">距離泰山（公里）</div></div>
+      <div class="stat"><div class="v" data-tz="${s.tz}">${localTime(s.tz)}</div><div class="k">當地現在時間</div></div>
+    </div>`;
+}
+document.getElementById("list").addEventListener("click", (e) => {
+  const el = e.target.closest(".school");
+  if (el) focus(+el.dataset.i);
+});
+setInterval(() => document.querySelectorAll("[data-tz]").forEach((el) => (el.textContent = localTime(el.dataset.tz))), 15000);
+
+/* ---------- 拖曳旋轉；點地球上的學校 ---------- */
+let drag = null;
+canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, r: rotation.slice(), moved: false }; autoSpin = false; tween = null; });
+addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const k = 90 / R;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  rotation = [drag.r[0] + dx * k, Math.max(-70, Math.min(70, drag.r[1] - dy * k)), 0];
+});
+addEventListener("pointerup", (e) => {
+  if (drag && !drag.moved) {
+    const r = canvas.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = -1, bd = 22;
+    SCHOOLS.forEach((s, i) => {
+      if (d3.geoDistance([s.lon, s.lat], [-rotation[0], -rotation[1]]) > Math.PI / 2) return;
+      const [px, py] = projection([s.lon, s.lat]);
+      const d = Math.hypot(px - x, py - y);
+      if (d < bd) { bd = d; best = i; }
+    });
+    if (best >= 0) focus(best);
+  }
+  drag = null;
+});
+
+/* ---------- 動畫迴圈 ---------- */
+function loop(now) {
+  if (tween) tween(now);
+  else if (autoSpin && !drag) rotation[0] += 0.12;
+  draw(now);
+  requestAnimationFrame(loop);
+}
+
+addEventListener("resize", resize);
+resize();
+renderList();
+requestAnimationFrame(loop);
+fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json")
+  .then((r) => r.json())
+  .then((topo) => { land = topojson.feature(topo, topo.objects.land); });
+</script>
+</body>
+</html>
