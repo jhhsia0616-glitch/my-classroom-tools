@@ -1,0 +1,32 @@
+{
+  "_說明": "所有台詞都在這裡。改完執行 npm run voice 重新產生配音，影片長度會自動跟著配音調整。who：teacher=老師、a/b=學生、ab=兩位學生齊聲、narrator=中文旁白",
+  "voices": {
+    "teacher": { "voice": "Reed (英文（美國）)", "rate": 165 },
+    "a": { "voice": "Samantha", "rate": 170 },
+    "b": { "voice": "Flo (英文（美國）)", "rate": 170 },
+    "narrator": { "voice": "Meijia", "rate": 190 }
+  },
+  "skit": [
+    { "id": "s1", "who": "teacher", "en": "Good morning, class! Quick vibe check before the quiz.", "zh": "早安各位！小考前，先來個氣氛檢查。" },
+    { "id": "s2", "who": "a", "en": "Vibe check? Honestly... we're kind of nervous.", "zh": "氣氛檢查？老實說……我們有點緊張。" },
+    { "id": "s3", "who": "b", "en": "Yeah. The vibe is pretty low today.", "zh": "對啊，今天的氣氛有點低迷。" },
+    { "id": "s4", "who": "teacher", "en": "Okay, new plan. Two minutes of music first!", "zh": "好，改變計畫，先聽兩分鐘音樂！" },
+    { "id": "s5", "who": "ab", "en": "Vibe check: passed!", "zh": "氣氛檢查：通過！" }
+  ],
+  "meaning": { "id": "m1", "who": "narrator", "say": "Vibe check，意思是確認一下大家現在的心情，或是現場的氣氛。" },
+  "examples": [
+    { "id": "e1", "who": "teacher", "en": "Quick vibe check. How's everyone doing?", "zh": "快速確認一下，大家還好嗎？", "tag": "確認大家的狀態" },
+    { "id": "e2", "who": "a", "en": "This café totally passes the vibe check.", "zh": "這間咖啡廳的氛圍完全過關。", "tag": "評價地方的氛圍" },
+    { "id": "e3", "who": "b", "en": "Something's off. He failed the vibe check.", "zh": "怪怪的，他給人的感覺不太對。", "tag": "形容人給的感覺" }
+  ],
+  "tip": { "id": "t1", "who": "narrator", "say": "小提醒：vibe check 是朋友之間的輕鬆口語。正式場合，可以改說 How is everyone feeling?" },
+  "quiz": {
+    "id": "q1",
+    "who": "narrator",
+    "say": "考考你：朋友看起來壓力很大，你會怎麼說？",
+    "question": "朋友看起來壓力很大，你會怎麼說？",
+    "options": ["Vibe check! You okay?", "Please check your vibe."],
+    "answerIndex": 0,
+    "answer": { "id": "q2", "who": "a", "en": "Vibe check! You okay?", "zh": "確認一下，你還好嗎？" }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "vibe-check-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AI 語言小劇場：流行口語 vibe check 教學短片（Remotion）",
+  "scripts": {
+    "voice": "node scripts/make-voice.mjs",
+    "music": "node scripts/make-music.mjs",
+    "studio": "remotion studio",
+    "render": "remotion render VibeCheck out/vibe-check.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/transitions": "^4.0.548",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "typescript": "5.8.3"
+  }
+}

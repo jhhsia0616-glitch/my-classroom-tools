@@ -22,6 +22,7 @@
 ## 工具清單
 （之後加新工具時會自動更新）
 - `tools/english-promo-video/`：英文科 30 秒宣傳短片（Remotion 動畫，素材取自英文科網站，背景音樂程式合成）
+- `tools/vibe-check-video/`：AI 語言小劇場流行口語教學短片 vibe check（Remotion，macOS 語音配音、雙語字幕，台詞集中在 lines.json）
 
 ## 工作注意事項
 - 學生資料一律去識別化（只用座號 + 班級代號）
