@@ -305,8 +305,19 @@ $("card").addEventListener("click", (e) => {
 $("card").addEventListener("keydown", (e) => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("card").classList.toggle("flipped"); }
 });
-$("speakPhrase").addEventListener("click", () => speak(PHRASES[idx].p, PHRASES[idx].lang));
-$("speakEx").addEventListener("click", () => speak(PHRASES[idx].ex, PHRASES[idx].lang));
+// 優先播放預錄音檔（audio/NN-p.m4a、NN-ex.m4a，Mac 的 Samantha／Kyoko 語音），
+// 每台裝置聽到的都一樣；音檔載入失敗才改用瀏覽器內建語音。
+// 新增句子後要重跑 scripts/make-audio.py 產生音檔。
+let player = null;
+function playClip(kind) {
+  const d = PHRASES[idx];
+  if (player) player.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  player = new Audio(`audio/${String(idx).padStart(2, "0")}-${kind}.m4a`);
+  player.play().catch(() => speak(d[kind], d.lang));
+}
+$("speakPhrase").addEventListener("click", () => playClip("p"));
+$("speakEx").addEventListener("click", () => playClip("ex"));
 $("prev").addEventListener("click", () => show(idx - 1));
 $("next").addEventListener("click", () => show(idx + 1));
 $("today").addEventListener("click", () => show(todayIndex()));
