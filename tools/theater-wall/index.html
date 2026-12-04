@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜AI 語言小劇場 3D 影片牆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1F3A68;
+    --navy-deep: #0B1830;
+    --gold: #F2B705;
+    --teal: #3BB3A9;
+    --coral: #F26B5B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Noto Sans TC", "Montserrat", sans-serif;
+    color: #fff;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(59,179,169,0.25) 0%, transparent 55%),
+      linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ===== 上方：篩選 ===== */
+  .bar { display: flex; justify-content: center; gap: 8px; padding: 14px 10px 0; flex-wrap: wrap; }
+  .bar button {
+    border: 1.5px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    border-radius: 999px;
+    padding: 6px 18px;
+    font: 700 15px "Noto Sans TC", sans-serif;
+    cursor: pointer;
+  }
+  .bar button.on { background: var(--gold); border-color: var(--gold); color: var(--navy-deep); }
+
+  /* ===== 中間：3D 輪播 ===== */
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    perspective: 1200px;
+    overflow: hidden;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .stage:active { cursor: grabbing; }
+  .item {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #000;
+    transition: transform 0.6s cubic-bezier(.2,.8,.25,1), opacity 0.6s, filter 0.6s;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    -webkit-box-reflect: below 6px linear-gradient(transparent 70%, rgba(255,255,255,0.18));
+    cursor: pointer;
+  }
+  .item img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .item .tag {
+    position: absolute; left: 10px; top: 10px;
+    padding: 3px 12px; border-radius: 999px;
+    background: rgba(11,24,48,0.75);
+    font-weight: 700; font-size: 12px;
+  }
+  .item.center { box-shadow: 0 0 0 4px var(--gold), 0 24px 60px rgba(0,0,0,0.6); }
+  .item .play {
+    position: absolute; inset: 0;
+    display: flex; justify-content: center; align-items: center;
+    opacity: 0; transition: opacity 0.3s;
+    background: rgba(11,24,48,0.25);
+  }
+  .item.center .play { opacity: 1; }
+  .item .play span {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--coral);
+    display: flex; justify-content: center; align-items: center;
+    font-size: 26px; padding-left: 5px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    transition: transform 0.2s;
+  }
+  .item.center:hover .play span { transform: scale(1.12); }
+
+  .arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 0; background: rgba(255,255,255,0.15); color: #fff;
+    font-size: 24px; cursor: pointer; z-index: 300;
+    backdrop-filter: blur(4px);
+  }
+  .arrow:hover { background: rgba(255,255,255,0.3); }
+  .arrow.prev { left: 14px; }
+  .arrow.next { right: 14px; }
+
+  /* ===== 下方：目前影片資訊 ===== */
+  .info { text-align: center; padding: 0 12px 16px; }
+  .info .phrase {
+    font-family: "Montserrat", "Noto Sans TC", sans-serif;
+    font-weight: 800; font-size: clamp(22px, min(4.4vw, 7vh), 44px);
+    color: var(--gold);
+  }
+  .info .meta { font-size: clamp(12px, 1.6vw, 15px); opacity: 0.75; margin-top: 2px; }
+
+  /* ===== 播放視窗 ===== */
+  .modal {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(5,12,25,0.88);
+    display: none; justify-content: center; align-items: center;
+    padding: 20px;
+  }
+  .modal.open { display: flex; }
+  .modal .box { position: relative; width: min(100%, calc((100vh - 60px) * 16 / 9)); aspect-ratio: 16 / 9; }
+  .modal iframe { width: 100%; height: 100%; border: 0; border-radius: 12px; background: #000; }
+  .modal .close {
+    position: absolute; top: -14px; right: -14px;
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 0; background: #fff; color: var(--navy-deep);
+    font-size: 20px; font-weight: 900; cursor: pointer;
+  }
+
+  /* 矮框（手機上嵌入框會等比例縮小）：縮小上下區塊 */
+  @media (max-height: 380px) {
+    .bar { padding-top: 6px; }
+    .bar button { padding: 3px 12px; font-size: 12px; }
+    .info { padding-bottom: 6px; }
+    .arrow { width: 34px; height: 34px; font-size: 18px; }
+    .item .play span { width: 40px; height: 40px; font-size: 16px; }
+    .item .tag { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .item { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="bar" id="bar">
+    <button data-f="all" class="on">全部 31</button>
+    <button data-f="en">🇺🇸 英語</button>
+    <button data-f="ja">🇯🇵 日語</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <button class="arrow prev" id="prev" aria-label="上一部">‹</button>
+    <button class="arrow next" id="next" aria-label="下一部">›</button>
+  </div>
+
+  <div class="info">
+    <div class="phrase" id="phrase"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="box">
+      <iframe id="player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="AI 語言小劇場影片"></iframe>
+      <button class="close" id="close" aria-label="關閉">✕</button>
+    </div>
+  </div>
+
+<script>
+/* ===== 影片資料：AI 語言小劇場 31 部（順序同英文科網站）=====
+   t=片語、m=中文意思、yt=YouTube 影片 ID、ja=日語 */
+const VIDEOS = [
+  { t: "snatched", m: "超好看、造型滿分", yt: "qJmgMKTfvk8" },
+  { t: "go viral", m: "爆紅", yt: "v4a7PtNFAwM" },
+  { t: "I'll say!", m: "可不是嘛！", yt: "6yKGQrC451o" },
+  { t: "low-key", m: "有點、偷偷地", yt: "2EKA79ajvDc" },
+  { t: "lock in", m: "專心、進入狀態", yt: "qvVzD58pHbg" },
+  { t: "No cap!", m: "不騙你、說真的", yt: "xfrDrypfwjA" },
+  { t: "clock out", m: "下班、收工", yt: "dqjQTtErG8U" },
+  { t: "vibe check", m: "確認一下大家的狀態", yt: "XYgCXMuZZDQ" },
+  { t: "shoot your shot", m: "勇敢試試看", yt: "5qAfbWV-ixU" },
+  { t: "bet", m: "好啊、沒問題", yt: "v6T35Z_cZQM" },
+  { t: "It's giving...", m: "很有……的感覺", yt: "hvVmK1Hresc" },
+  { t: "get butterflies", m: "緊張、小鹿亂撞", yt: "gD-ch7exBK4" },
+  { t: "You're killing it!", m: "你表現超棒！", yt: "rAc-9k3Gd38" },
+  { t: "FOMO", m: "害怕錯過", yt: "QWRY6aOlcoA" },
+  { t: "my bad", m: "我的錯", yt: "o4KSKGaNyVE" },
+  { t: "eyes on me", m: "看這裡", yt: "pib5RZhuArI" },
+  { t: "deep dive", m: "深入研究", yt: "KRq9Rayx2Lo" },
+  { t: "not gonna lie", m: "老實說", yt: "jDz3yIYOA9A" },
+  { t: "Don't sweat it!", m: "別擔心", yt: "RszGRw4g4sc" },
+  { t: "Let him cook!", m: "讓他發揮吧", yt: "o1uCWS4RZhw" },
+  { t: "nailed it", m: "完美達成", yt: "p6kGoT6OJyc" },
+  { t: "Good call", m: "好主意", yt: "aiQ3aYenFag" },
+  { t: "circle back", m: "之後再回頭討論", yt: "NlgsEyjroZI" },
+  { t: "take a rain check", m: "改天吧", yt: "woBMqAHAnk8" },
+  { t: "down to the wire", m: "到最後一刻", yt: "JbOdC14Gzg8" },
+  { t: "めんどい", m: "好麻煩", yt: "UMUpxgYWwc8", ja: true },
+  { t: "エグい", m: "超誇張、太猛了", yt: "94kLyA3pa9w", ja: true },
+  { t: "ガチで", m: "真的、認真的", yt: "Z5CqmK4Df3s", ja: true },
+  { t: "落ち着いて", m: "冷靜一點", yt: "aBFzOQqk9dI", ja: true },
+  { t: "早いもので", m: "時間過得真快", yt: "pbL1c8cBI2Q", ja: true },
+  { t: "ワンチャン", m: "說不定有機會", yt: "WC14QB3W6P0", ja: true },
+];
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage");
+let list = VIDEOS.slice();
+let cur = 0;
+let els = [];
+
+function build() {
+  els.forEach((e) => e.remove());
+  els = list.map((v, i) => {
+    const el = document.createElement("div");
+    el.className = "item";
+    el.innerHTML =
+      `<img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="${v.t}" loading="lazy">` +
+      `<div class="tag">${v.ja ? "🇯🇵 日語" : "🇺🇸 英語"}</div>` +
+      `<div class="play"><span>▶</span></div>`;
+    el.addEventListener("click", () => {
+      if (dragged) return;
+      if (i === cur) play(v); else go(i);
+    });
+    stage.appendChild(el);
+    return el;
+  });
+  layout();
+}
+
+function layout() {
+  const W = stage.clientWidth, H = stage.clientHeight;
+  // 卡片大小依舞台大小計算，矮框時自動縮小
+  const cw = Math.max(120, Math.min(W * (W > 800 ? 0.36 : 0.46), (H - 30) * 16 / 9 * 0.82, 520));
+  const ch = cw * 9 / 16;
+  const gap = cw * (W > 800 ? 0.3 : 0.42);
+  const n = list.length;
+  els.forEach((el, i) => {
+    let d = i - cur;
+    if (d > n / 2) d -= n;
+    if (d < -n / 2) d += n;
+    const ad = Math.abs(d);
+    const x = d === 0 ? 0 : Math.sign(d) * (cw * 0.42 + ad * gap);
+    const z = -ad * cw * 0.45;
+    const ry = d === 0 ? 0 : -Math.sign(d) * 48;
+    el.style.width = cw + "px";
+    el.style.height = ch + "px";
+    el.style.marginLeft = -cw / 2 + "px";
+    el.style.marginTop = -ch / 2 - 6 + "px";
+    el.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${ry}deg)`;
+    el.style.zIndex = String(100 - ad);
+    el.style.opacity = ad > 4 ? "0" : "1";
+    el.style.pointerEvents = ad > 4 ? "none" : "auto";
+    el.style.filter = d === 0 ? "none" : `brightness(${Math.max(0.35, 0.8 - ad * 0.12)})`;
+    el.classList.toggle("center", d === 0);
+  });
+  const v = list[cur];
+  $("phrase").textContent = v.t;
+  $("meta").textContent = `${v.m}　·　${cur + 1} / ${n}　·　點中間的影片播放`;
+}
+
+function go(i) {
+  cur = (i + list.length) % list.length;
+  layout();
+}
+
+function play(v) {
+  stopAuto();
+  // 嵌入框很小（手機）時直接開 YouTube，比較好看
+  if (window.innerWidth < 560 || window.innerHeight < 300) {
+    window.open(`https://www.youtube.com/watch?v=${v.yt}`, "_blank", "noopener");
+    return;
+  }
+  $("player").src = `https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&rel=0`;
+  $("modal").classList.add("open");
+}
+function closeModal() {
+  $("player").src = "";
+  $("modal").classList.remove("open");
+}
+$("close").addEventListener("click", closeModal);
+$("modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+
+$("prev").addEventListener("click", (e) => { e.stopPropagation(); stopAuto(); go(cur - 1); });
+$("next").addEventListener("click", (e) => { e.stopPropagation(); stopAuto(); go(cur + 1); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeModal();
+  if ($("modal").classList.contains("open")) return;
+  if (e.key === "ArrowLeft") { stopAuto(); go(cur - 1); }
+  if (e.key === "ArrowRight") { stopAuto(); go(cur + 1); }
+});
+
+// 篩選：全部／英語／日語
+$("bar").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  document.querySelectorAll(".bar button").forEach((x) => x.classList.toggle("on", x === b));
+  const f = b.dataset.f;
+  list = VIDEOS.filter((v) => f === "all" || (f === "ja" ? v.ja : !v.ja));
+  cur = 0;
+  build();
+});
+
+// 滑動／拖曳切換
+let startX = null, dragged = false;
+stage.addEventListener("pointerdown", (e) => { startX = e.clientX; dragged = false; });
+stage.addEventListener("pointermove", (e) => {
+  if (startX === null) return;
+  const dx = e.clientX - startX;
+  if (Math.abs(dx) > 50) {
+    dragged = true; stopAuto();
+    go(cur + (dx < 0 ? 1 : -1));
+    startX = e.clientX;
+  }
+});
+window.addEventListener("pointerup", () => { startX = null; setTimeout(() => (dragged = false), 0); });
+stage.addEventListener("wheel", (e) => {
+  if (Math.abs(e.deltaX) < 30) return;
+  e.preventDefault(); stopAuto(); go(cur + (e.deltaX > 0 ? 1 : -1));
+}, { passive: false });
+
+// 自動輪播：滑鼠移到上面時暫停，使用者操作後停止
+let timer = null, paused = false;
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function startAuto() { if (!reduce && !timer) timer = setInterval(() => { if (!paused) go(cur + 1); }, 3500); }
+function stopAuto() { clearInterval(timer); timer = null; }
+stage.addEventListener("pointerenter", () => (paused = true));
+stage.addEventListener("pointerleave", () => (paused = false));
+
+window.addEventListener("resize", layout);
+build();
+startAuto();
+</script>
+</body>
+</html>
