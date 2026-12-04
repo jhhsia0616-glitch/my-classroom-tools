@@ -57,6 +57,7 @@
   .school .zh { font-weight: 900; font-size: clamp(13px, min(1.6vw, 3vh), 19px); }
   .school .en { font-family: Montserrat, sans-serif; font-weight: 600; font-size: clamp(10px, min(1.1vw, 2.2vh), 13px); opacity: 0.7; }
 
+  .new { font-family: Montserrat, sans-serif; font-size: 0.62em; font-weight: 800; color: var(--navy-deep); background: var(--gold); padding: 1px 7px; border-radius: 999px; vertical-align: 0.15em; }
   .detail {
     margin-top: clamp(4px, 1vh, 10px);
     padding: clamp(10px, 2vh, 18px) 18px;
@@ -85,6 +86,7 @@
     .school { padding: 6px 10px; gap: 8px; border-radius: 12px; }
     .side { gap: 6px; }
   }
+  @media (max-height: 360px) { .school { padding: 3px 10px; } .side { gap: 4px; } .flag { font-size: 18px; } .school .zh { font-size: 12px; } }
   @media (max-height: 420px) { .detail .stats { display: none; } .title .sub { display: none; } }
   @media (max-height: 300px) { .detail { display: none; } }
 </style>
@@ -95,7 +97,7 @@
     <div class="title">
       <div class="en">GLOBAL EXCHANGE</div>
       <div class="zh">國際交流地圖</div>
-      <div class="sub">從泰山出發，線上連結 4 個國家的夥伴學校</div>
+      <div class="sub" id="sub"></div>
     </div>
   </div>
   <div class="side">
@@ -109,8 +111,10 @@
 const HOME = { name: "泰山高中", lon: 121.43, lat: 25.05 };
 const SCHOOLS = [
   { flag: "🇺🇸", zh: "美國森林山高中", en: "Forest Hill High School", theme: "跨越太平洋的相遇", lon: -90.2, lat: 32.3, tz: "America/Chicago", color: "#F26B5B" },
-  { flag: "🇯🇵", zh: "日本北須磨高等學校", en: "Hyogo Prefectural Kitasuma High School", theme: "青春無界限：台日交流的文化碰撞與共學", lon: 135.1, lat: 34.66, tz: "Asia/Tokyo", color: "#FF8FB1" },
-  { flag: "🇰🇷", zh: "韓國驪江高中", en: "Yeogang High School", theme: "友誼不斷線：雲端再相聚", lon: 127.63, lat: 37.3, tz: "Asia/Seoul", color: "#7FD6FF", labelLeft: true },
+  { flag: "🇯🇵", zh: "日本北須磨高等學校", en: "Hyogo Prefectural Kitasuma High School", theme: "青春無界限：台日交流的文化碰撞與共學", lon: 135.1, lat: 34.66, tz: "Asia/Tokyo", color: "#FF8FB1", labelDy: 18 },
+  { flag: "🇰🇷", zh: "韓國驪江高中", en: "Yeogang High School", theme: "友誼不斷線：雲端再相聚", lon: 127.63, lat: 37.3, tz: "Asia/Seoul", color: "#7FD6FF", labelLeft: true, labelDy: 18 },
+  { flag: "🇰🇷", zh: "首爾東丘高中", en: "Donggu High School, Seoul", theme: "本學期新夥伴：與首爾連線", lon: 126.98, lat: 37.57, tz: "Asia/Seoul", color: "#B49CFF", labelLeft: true, labelDy: -6, isNew: true },
+  { flag: "🇯🇵", zh: "日本上田高校", en: "Nagano Prefectural Ueda High School", theme: "本學期新夥伴：與長野上田連線", lon: 138.25, lat: 36.4, tz: "Asia/Tokyo", color: "#FFB86B", labelDy: -6, isNew: true },
   { flag: "🇦🇺", zh: "澳洲柯林達中學", en: "Corinda State High School", theme: "跨越赤道的青春連線", lon: 152.98, lat: -27.54, tz: "Australia/Brisbane", color: "#F2B705" },
 ];
 
@@ -197,7 +201,7 @@ function draw(t) {
   });
 
   // 地點標記
-  const pin = (p, color, label, big, left) => {
+  const pin = (p, color, label, big, left, dy = 0) => {
     if (d3.geoDistance([p.lon, p.lat], [-rotation[0], -rotation[1]]) > Math.PI / 2) return;
     const [x, y] = projection([p.lon, p.lat]);
     const pulse = (t / 900) % 1;
@@ -209,10 +213,10 @@ function draw(t) {
       ctx.font = `700 ${Math.max(11, R * 0.055)}px "Noto Sans TC", sans-serif`;
       const lx = left ? x - 9 : x + 9;
       ctx.textAlign = left ? "right" : "left"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(7,16,31,0.85)";
-      ctx.strokeText(label, lx, y - 8); ctx.fillStyle = "#fff"; ctx.fillText(label, lx, y - 8);
+      ctx.strokeText(label, lx, y - 8 + dy); ctx.fillStyle = "#fff"; ctx.fillText(label, lx, y - 8 + dy);
     }
   };
-  SCHOOLS.forEach((s, i) => pin(s, s.color, selected === i || R > 160 ? s.flag + " " + s.zh.replace(/^(美國|日本|韓國|澳洲)/, "") : null, selected === i, s.labelLeft));
+  SCHOOLS.forEach((s, i) => pin(s, s.color, selected === i || R > 160 ? s.flag + " " + s.zh.replace(/^(美國|日本|韓國|澳洲)/, "") : null, selected === i, s.labelLeft, s.labelDy));
   pin(HOME, "#FFFFFF", "📍 " + HOME.name, true);
 }
 
@@ -239,7 +243,7 @@ function renderList() {
   document.getElementById("list").innerHTML = SCHOOLS.map((s, i) => `
     <div class="school ${selected === i ? "on" : ""}" data-i="${i}">
       <div class="flag">${s.flag}</div>
-      <div><div class="zh">${s.zh}</div><div class="en">${s.en}</div></div>
+      <div><div class="zh">${s.zh}${s.isNew ? ' <span class="new">NEW</span>' : ""}</div><div class="en">${s.en}</div></div>
     </div>`).join("");
   const d = document.getElementById("detail");
   if (selected < 0) {
@@ -298,6 +302,7 @@ function loop(now) {
 
 addEventListener("resize", resize);
 resize();
+document.getElementById("sub").textContent = `從泰山出發，線上連結 ${new Set(SCHOOLS.map((s) => s.flag)).size} 個國家、${SCHOOLS.length} 所夥伴學校`;
 renderList();
 requestAnimationFrame(loop);
 fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json")
