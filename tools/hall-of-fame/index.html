@@ -109,6 +109,14 @@
   .tip { font-size: clamp(10px, min(1.2vw, 2.2vh), 13px); opacity: 0.5; z-index: 2; }
 
   @media (max-height: 330px) { .label .s, .tip { display: none; } .head .en { display: none; } }
+  /* 手機嵌入框很矮（約 170px）：縮小獎牌與標題，避免上下被裁切 */
+  @media (max-height: 240px) {
+    body { gap: 1.5vh; }
+    :root { --m: 46vh; }
+    .head .zh { font-size: 13vh; line-height: 1.1; }
+    .label { margin-top: 1vh; }
+    .label .t { font-size: max(10px, 6.5vh); }
+  }
   @media (prefers-reduced-motion: reduce) { .beam, .medal, .front::after, .head .zh { animation: none; } }
 </style>
 </head>
