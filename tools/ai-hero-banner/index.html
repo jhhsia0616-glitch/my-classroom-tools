@@ -27,7 +27,6 @@
     position: relative;
     width: 100%;
     height: 100%;
-    min-height: 220px;
     background:
       radial-gradient(ellipse at 75% 30%, rgba(59,179,169,0.22) 0%, transparent 55%),
       radial-gradient(ellipse at 15% 80%, rgba(242,183,5,0.12) 0%, transparent 50%),
@@ -51,7 +50,7 @@
   .kicker {
     font-family: "Noto Sans TC", sans-serif;
     font-weight: 700;
-    font-size: clamp(13px, 2vw, 24px);
+    font-size: clamp(9px, min(2vw, 8vh), 24px);
     letter-spacing: 0.35em;
     color: var(--gold);
     opacity: 0;
@@ -61,7 +60,7 @@
     margin: 0.35em 0 0.3em;
     font-family: "Montserrat", "Noto Sans TC", sans-serif;
     font-weight: 800;
-    font-size: clamp(24px, 5.4vw, 76px);
+    font-size: clamp(15px, min(5.4vw, 24vh), 76px);
     line-height: 1.15;
     min-height: 1.15em;
     text-shadow: 0 6px 30px rgba(0,0,0,0.45);
@@ -80,7 +79,7 @@
   .sub {
     font-family: "Noto Sans TC", sans-serif;
     font-weight: 500;
-    font-size: clamp(12px, 1.7vw, 22px);
+    font-size: clamp(10px, min(1.7vw, 7vh), 22px);
     color: rgba(255,255,255,0.82);
     opacity: 0;
     animation: rise 0.9s 0.6s ease-out forwards;
@@ -109,6 +108,9 @@
   @keyframes blink { 50% { opacity: 0; } }
   /* 窄螢幕（手機）隱藏標籤列，避免擠在一起 */
   @media (max-width: 520px) { .chips { display: none; } }
+  /* 嵌入框很矮時（手機上 Google 協作平台會等比例縮小）只留標題與標語 */
+  @media (max-height: 260px) { .chips { display: none; } }
+  @media (max-height: 170px) { .sub { display: none; } .headline { margin: 0.25em 0 0; } }
   @media (prefers-reduced-motion: reduce) {
     .kicker, .sub, .chips { animation: none; opacity: 1; }
     .cursor { animation: none; }
