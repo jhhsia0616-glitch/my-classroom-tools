@@ -228,17 +228,18 @@ function build() {
 function layout() {
   const W = stage.clientWidth, H = stage.clientHeight;
   // 卡片大小依舞台大小計算，矮框時自動縮小
-  const cw = Math.max(120, Math.min(W * (W > 800 ? 0.36 : 0.46), (H - 30) * 16 / 9 * 0.82, 520));
+  const cw = Math.max(120, Math.min(W * (W > 800 ? (H > 420 ? 0.46 : 0.36) : 0.46), (H - 30) * 16 / 9 * 0.82, 640));
   const ch = cw * 9 / 16;
   const gap = cw * (W > 800 ? 0.3 : 0.42);
   const n = list.length;
+  stage.style.perspective = cw * 2.3 + "px";
   els.forEach((el, i) => {
     let d = i - cur;
     if (d > n / 2) d -= n;
     if (d < -n / 2) d += n;
     const ad = Math.abs(d);
     const x = d === 0 ? 0 : Math.sign(d) * (cw * 0.42 + ad * gap);
-    const z = -ad * cw * 0.45;
+    const z = -ad * cw * 0.6;
     const ry = d === 0 ? 0 : -Math.sign(d) * 48;
     el.style.width = cw + "px";
     el.style.height = ch + "px";
