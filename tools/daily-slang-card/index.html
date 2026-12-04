@@ -263,13 +263,37 @@ function show(i, keepSide) {
 }
 
 // 瀏覽器內建語音（不需金鑰）；裝置沒有日語語音時會用預設語音
+// 挑好聽的語音：先找清楚自然的女聲，排除 Apple 的特效／搞笑語音（Albert 沙啞男聲排第一就是它）
+const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|deranged|hysterical/i;
+const PREFER = {
+  "en-US": ["Google US English", "Samantha", "Ava", "Allison", "Susan", "Zoe", "Nicky", "Aria", "Jenny", "Michelle", "Microsoft Zira", "Karen", "Serena", "Moira", "Tessa"],
+  "ja-JP": ["Google 日本語", "Kyoko", "O-Ren", "Nanami", "Microsoft Haruka", "Microsoft Ayumi"],
+};
+function pickVoice(lang) {
+  const all = speechSynthesis.getVoices().filter((v) => v.lang.replace("_", "-").startsWith(lang.slice(0, 2)) && !NOVELTY.test(v.name));
+  if (!all.length) return null;
+  const score = (v) => {
+    let sc = 0;
+    const i = PREFER[lang].findIndex((n) => v.name.includes(n));
+    if (i >= 0) sc += 100 - i;
+    if (/premium|enhanced|natural|neural|online/i.test(v.name)) sc += 50;
+    if (v.lang.replace("_", "-") === lang) sc += 20;
+    if (v.localService) sc += 1;
+    return sc;
+  };
+  return all.sort((a, b) => score(b) - score(a))[0];
+}
+speechSynthesis.getVoices();
+speechSynthesis.addEventListener?.("voiceschanged", () => speechSynthesis.getVoices());
+
 function speak(text, lang) {
   if (!("speechSynthesis" in window)) return alert("這個瀏覽器不支援語音朗讀");
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === "ja" ? "ja-JP" : "en-US";
   u.rate = 0.9;
-  const v = speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-").startsWith(u.lang));
+  u.pitch = 1;
+  const v = pickVoice(u.lang);
   if (v) u.voice = v;
   speechSynthesis.speak(u);
 }
