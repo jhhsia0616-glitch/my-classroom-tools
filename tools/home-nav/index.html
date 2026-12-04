@@ -51,7 +51,7 @@
     border: 1px solid rgba(255,255,255,0.12);
     transform: rotateX(var(--rx)) rotateY(var(--ry));
     transition: transform 0.25s ease-out, box-shadow 0.3s, border-color 0.3s;
-    opacity: 0; animation: rise 0.7s cubic-bezier(.2,.8,.25,1) forwards;
+    animation: rise 0.7s cubic-bezier(.2,.8,.25,1) backwards;
   }
   /* 流動光束邊框 */
   .card::before {
@@ -77,7 +77,8 @@
   @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   @keyframes spin { to { --a: 360deg; } }
   @keyframes scan { 0%, 60% { top: -40%; } 100% { top: 120%; } }
-  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  /* 進場只做位移、不做透明度：就算嵌入框裡動畫被瀏覽器暫停，卡片也一定看得到 */
+  @keyframes rise { from { transform: translateY(18px) scale(0.97); } to { transform: none; } }
 
   .icon {
     flex: 0 0 auto; width: clamp(34px, min(7vw, 15vh), 96px); aspect-ratio: 1;
@@ -127,7 +128,7 @@
     .go { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .card, .card::before, .card::after, .icon svg * { animation: none !important; opacity: 1; stroke-dashoffset: 0; }
+    .card, .card::before, .card::after, .icon svg * { animation: none !important; stroke-dashoffset: 0; }
   }
 </style>
 </head>
@@ -188,7 +189,7 @@ CARDS.forEach((c, i) => {
   grid.appendChild(a);
 });
 // 動畫結束後移除進場動畫，讓 hover 的 transform 能作用
-grid.addEventListener("animationend", (e) => { if (e.animationName === "rise") { e.target.style.animation = "none"; e.target.style.opacity = 1; } });
+grid.addEventListener("animationend", (e) => { if (e.animationName === "rise") { e.target.style.animation = "none"; } });
 
 /* 背景：和首頁主視覺一樣的神經網路粒子（較稀疏，不搶卡片） */
 const cv = document.getElementById("bg"), ctx = cv.getContext("2d");
