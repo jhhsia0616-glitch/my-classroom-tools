@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜每日一句流行口語</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1F3A68;
+    --navy-deep: #0B1830;
+    --gold: #F2B705;
+    --teal: #3BB3A9;
+    --coral: #F26B5B;
+    --light: #F5F7FB;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 14px;
+    background: var(--light);
+    font-family: "Noto Sans TC", "Montserrat", sans-serif;
+    color: var(--navy-deep);
+  }
+  .top {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-weight: 700;
+  }
+  .top .title { font-size: clamp(16px, 2.6vw, 22px); color: var(--navy); }
+  .top .title span { font-family: Montserrat, sans-serif; color: var(--coral); font-size: 0.75em; letter-spacing: 0.15em; margin-left: 0.4em; }
+  .top .date { font-size: 14px; color: #6B778C; }
+
+  /* ===== 翻轉卡片 ===== */
+  .scene { width: 100%; max-width: 720px; flex: 1; max-height: 380px; min-height: 250px; perspective: 1400px; }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.7s cubic-bezier(.2,.8,.25,1);
+    transform-style: preserve-3d;
+    cursor: pointer;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 26px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 28px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(11,24,48,0.25);
+    overflow: hidden;
+  }
+  .front {
+    color: #fff;
+    background:
+      radial-gradient(circle at 85% 15%, rgba(59,179,169,0.35) 0%, transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(242,183,5,0.22) 0%, transparent 45%),
+      linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+  }
+  .back { background: #fff; transform: rotateY(180deg); border: 3px solid var(--gold); }
+  .badge {
+    position: absolute; top: 16px; left: 18px;
+    padding: 4px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 700;
+    background: rgba(255,255,255,0.14); color: #fff;
+  }
+  .back .badge { background: var(--teal); }
+  .num { position: absolute; top: 18px; right: 22px; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 14px; opacity: 0.6; }
+  .phrase {
+    font-family: "Montserrat", "Noto Sans TC", sans-serif;
+    font-weight: 800;
+    font-size: clamp(36px, 9vw, 78px);
+    line-height: 1.1;
+    color: var(--gold);
+    text-shadow: 0 8px 30px rgba(0,0,0,0.35);
+  }
+  .reading { margin-top: 6px; font-size: clamp(14px, 2.4vw, 20px); opacity: 0.8; font-family: Montserrat, "Noto Sans TC", sans-serif; }
+  .hint { position: absolute; bottom: 16px; font-size: 13px; opacity: 0.65; }
+  .speak {
+    margin-top: 16px;
+    border: 0; border-radius: 999px;
+    padding: 9px 22px;
+    font: 700 16px "Noto Sans TC", sans-serif;
+    background: var(--gold); color: var(--navy-deep);
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+  }
+  .speak:hover { transform: translateY(-1px); }
+  .speak.small { margin-top: 0; padding: 6px 14px; font-size: 14px; background: var(--light); color: var(--navy); box-shadow: none; border: 1.5px solid #D5DBE6; }
+  .meaning { font-size: clamp(22px, 4.4vw, 36px); font-weight: 900; color: var(--navy); }
+  .meaning small { display: block; font-family: Montserrat, "Noto Sans TC", sans-serif; font-size: 0.5em; color: var(--coral); font-weight: 800; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .example {
+    margin-top: 16px; width: 100%;
+    padding: 14px 18px; border-radius: 16px;
+    background: var(--light); text-align: left;
+    display: flex; gap: 12px; align-items: center;
+  }
+  .example .text { flex: 1; }
+  .ex-en { font-family: Montserrat, "Noto Sans TC", sans-serif; font-weight: 800; font-size: clamp(15px, 2.6vw, 21px); }
+  .ex-en mark { background: none; color: var(--coral); }
+  .ex-zh { margin-top: 4px; font-size: clamp(13px, 2.2vw, 17px); color: #4A5874; }
+  .watch {
+    margin-top: 14px;
+    font-weight: 700; font-size: 15px;
+    color: var(--teal); text-decoration: none;
+  }
+  .watch:hover { text-decoration: underline; }
+
+  /* ===== 下方按鈕 ===== */
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .controls button {
+    border: 1.5px solid #D5DBE6; background: #fff; color: var(--navy);
+    border-radius: 999px; padding: 8px 18px;
+    font: 700 15px "Noto Sans TC", sans-serif; cursor: pointer;
+  }
+  .controls button:hover { border-color: var(--navy); }
+  .controls .today { background: var(--navy); color: #fff; border-color: var(--navy); }
+  @media (max-width: 480px) { .top .title span { display: none; } .top .date { white-space: nowrap; } }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="title">每日一句流行口語<span>PHRASE OF THE DAY</span></div>
+    <div class="date" id="date"></div>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="點一下翻面看意思">
+      <div class="face front">
+        <div class="badge" id="langF"></div>
+        <div class="num" id="numF"></div>
+        <div class="phrase" id="phrase"></div>
+        <div class="reading" id="reading"></div>
+        <button class="speak" id="speakPhrase">🔊 聽發音</button>
+        <div class="hint">👆 點卡片看意思和例句</div>
+      </div>
+      <div class="face back">
+        <div class="badge" id="langB"></div>
+        <div class="num" id="numB"></div>
+        <div class="meaning" id="meaning"></div>
+        <div class="example">
+          <div class="text">
+            <div class="ex-en" id="exEn"></div>
+            <div class="ex-zh" id="exZh"></div>
+          </div>
+          <button class="speak small" id="speakEx">🔊</button>
+        </div>
+        <a class="watch" id="watch" target="_blank" rel="noopener">▶ 看 AI 語言小劇場影片</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="prev">‹ 上一句</button>
+    <button id="today" class="today">今日一句</button>
+    <button id="rand">🎲 隨機</button>
+    <button id="next">下一句 ›</button>
+  </div>
+
+<script>
+/* ===== 片語資料：與英文科網站 AI 語言小劇場 31 部影片對應 =====
+   p=片語、r=讀音（日語用）、m=中文意思、ex=例句、zh=例句翻譯、yt=YouTube 影片 ID、lang=en/ja */
+const PHRASES = [
+  { p: "snatched", m: "超好看、造型滿分", ex: "Your outfit is snatched today!", zh: "你今天的穿搭超讚！", yt: "qJmgMKTfvk8" },
+  { p: "go viral", m: "爆紅、在網路上瘋傳", ex: "Our class video went viral overnight.", zh: "我們班的影片一夜爆紅。", yt: "v4a7PtNFAwM" },
+  { p: "I'll say!", m: "可不是嘛！（非常同意）", ex: "That test was hard. — I'll say!", zh: "那次考試好難。——可不是嘛！", yt: "6yKGQrC451o" },
+  { p: "low-key", m: "有點、偷偷地、低調地", ex: "I'm low-key excited about the field trip.", zh: "我其實有點期待校外教學。", yt: "2EKA79ajvDc" },
+  { p: "lock in", m: "專心、進入狀態", ex: "Exams are next week. Time to lock in.", zh: "下週就要考試了，該專心了。", yt: "qvVzD58pHbg" },
+  { p: "No cap!", m: "不騙你、說真的", ex: "This is the best bubble tea in town, no cap.", zh: "這是全鎮最好喝的珍奶，說真的。", yt: "xfrDrypfwjA" },
+  { p: "clock out", m: "下班、收工", ex: "I'm clocking out early today.", zh: "我今天要早點下班。", yt: "dqjQTtErG8U" },
+  { p: "vibe check", m: "確認一下大家的心情、氣氛", ex: "Quick vibe check — how's everyone doing?", zh: "快速確認一下，大家還好嗎？", yt: "XYgCXMuZZDQ" },
+  { p: "shoot your shot", m: "勇敢試試看、把握機會", ex: "Just shoot your shot and ask her to the dance.", zh: "勇敢一點，約她去舞會吧。", yt: "5qAfbWV-ixU" },
+  { p: "bet", m: "好啊、沒問題", ex: "Meet at seven? — Bet.", zh: "七點見？——好啊。", yt: "v6T35Z_cZQM" },
+  { p: "It's giving...", m: "很有……的感覺", ex: "This classroom is giving coffee shop vibes.", zh: "這間教室很有咖啡廳的感覺。", yt: "hvVmK1Hresc" },
+  { p: "get butterflies", m: "緊張、心裡小鹿亂撞", ex: "I always get butterflies before a speech.", zh: "我上台演講前總是很緊張。", yt: "gD-ch7exBK4" },
+  { p: "You're killing it!", m: "你表現超棒！", ex: "Great presentation — you're killing it!", zh: "報告很精彩，你表現超棒！", yt: "rAc-9k3Gd38" },
+  { p: "FOMO", m: "害怕錯過（fear of missing out）", ex: "I skipped the party, but now I have FOMO.", zh: "我沒去派對，現在好怕錯過什麼。", yt: "QWRY6aOlcoA" },
+  { p: "my bad", m: "我的錯、抱歉", ex: "Oops, my bad! I took your pen.", zh: "啊，抱歉！我拿錯你的筆了。", yt: "o4KSKGaNyVE" },
+  { p: "eyes on me", m: "看這裡、注意我", ex: "Okay class, eyes on me, please.", zh: "好，同學們請看這裡。", yt: "pib5RZhuArI" },
+  { p: "deep dive", m: "深入研究、深入探討", ex: "Let's do a deep dive into this topic.", zh: "我們來深入探討這個主題。", yt: "KRq9Rayx2Lo" },
+  { p: "not gonna lie", m: "老實說（常縮寫 NGL）", ex: "Not gonna lie, that quiz was tough.", zh: "老實說，那次小考很難。", yt: "jDz3yIYOA9A" },
+  { p: "Don't sweat it!", m: "別擔心、沒什麼大不了", ex: "You forgot your book? Don't sweat it!", zh: "忘了帶書？別擔心啦！", yt: "RszGRw4g4sc" },
+  { p: "Let him cook!", m: "讓他發揮吧（別打斷）", ex: "He has a plan. Let him cook!", zh: "他有計畫，讓他發揮吧！", yt: "o1uCWS4RZhw" },
+  { p: "nailed it", m: "完美達成、做得好", ex: "You nailed it on stage!", zh: "你在台上表現得完美！", yt: "p6kGoT6OJyc" },
+  { p: "Good call", m: "好主意、明智的決定", ex: "Bringing an umbrella was a good call.", zh: "帶傘真是明智的決定。", yt: "aiQ3aYenFag" },
+  { p: "circle back", m: "之後再回頭討論", ex: "Let's circle back to this after lunch.", zh: "我們午餐後再回來討論這件事。", yt: "NlgsEyjroZI" },
+  { p: "take a rain check", m: "改天吧（婉拒但保留下次）", ex: "Can I take a rain check on dinner?", zh: "晚餐可以改天嗎？", yt: "woBMqAHAnk8" },
+  { p: "down to the wire", m: "到最後一刻、緊要關頭", ex: "The game went down to the wire.", zh: "比賽一直到最後一刻才分出勝負。", yt: "JbOdC14Gzg8" },
+  { p: "めんどい", r: "mendoi", lang: "ja", m: "好麻煩（めんどくさい的口語縮短）", ex: "宿題、めんどい……", zh: "作業好麻煩……", yt: "UMUpxgYWwc8" },
+  { p: "エグい", r: "egui", lang: "ja", m: "超誇張、太猛了（好壞都能用）", ex: "このラーメン、量がエグい！", zh: "這碗拉麵的份量太誇張了！", yt: "94kLyA3pa9w" },
+  { p: "ガチで", r: "gachi de", lang: "ja", m: "真的、認真的", ex: "これ、ガチでおいしい！", zh: "這個真的超好吃！", yt: "Z5CqmK4Df3s" },
+  { p: "落ち着いて", r: "おちついて・ochitsuite", lang: "ja", m: "冷靜一點", ex: "落ち着いて、深呼吸して。", zh: "冷靜一點，深呼吸。", yt: "aBFzOQqk9dI" },
+  { p: "早いもので", r: "はやいもので・hayai mono de", lang: "ja", m: "時間過得真快", ex: "早いもので、もう12月ですね。", zh: "時間過得真快，已經 12 月了呢。", yt: "pbL1c8cBI2Q" },
+  { p: "ワンチャン", r: "wanchan", lang: "ja", m: "說不定有機會（one chance）", ex: "ワンチャン、合格できるかも！", zh: "說不定有機會及格！", yt: "WC14QB3W6P0" },
+];
+
+const $ = (id) => document.getElementById(id);
+const N = PHRASES.length;
+
+// 以台灣時間計算「今天」是第幾天，每天輪到下一句
+function todayIndex() {
+  const tw = new Date(Date.now() + 8 * 3600 * 1000);
+  const days = Math.floor(tw.getTime() / 86400000);
+  return days % N;
+}
+const tw = new Date(Date.now() + 8 * 3600 * 1000);
+$("date").textContent = `${tw.getUTCMonth() + 1} 月 ${tw.getUTCDate()} 日`;
+
+let idx = todayIndex();
+
+function highlight(text, phrase) {
+  const core = phrase.replace(/[!.…]+$/g, "").replace(/\.\.\.$/, "");
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const i = text.toLowerCase().indexOf(core.toLowerCase());
+  if (i < 0 || !core) return esc(text);
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + core.length)) + "</mark>" + esc(text.slice(i + core.length));
+}
+
+function show(i, keepSide) {
+  idx = (i + N) % N;
+  const d = PHRASES[idx];
+  const lang = d.lang === "ja" ? "🇯🇵 日語" : "🇺🇸 英語";
+  $("langF").textContent = $("langB").textContent = lang;
+  $("numF").textContent = $("numB").textContent = `${idx + 1} / ${N}`;
+  $("phrase").textContent = d.p;
+  $("reading").textContent = d.r || "";
+  $("meaning").innerHTML = `<small>${d.p.replace(/</g, "&lt;")}</small>${d.m}`;
+  $("exEn").innerHTML = highlight(d.ex, d.p);
+  $("exZh").textContent = d.zh;
+  $("watch").href = `https://www.youtube.com/watch?v=${d.yt}`;
+  if (!keepSide) $("card").classList.remove("flipped");
+}
+
+// 瀏覽器內建語音（不需金鑰）；裝置沒有日語語音時會用預設語音
+function speak(text, lang) {
+  if (!("speechSynthesis" in window)) return alert("這個瀏覽器不支援語音朗讀");
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang === "ja" ? "ja-JP" : "en-US";
+  u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-").startsWith(u.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+$("card").addEventListener("click", (e) => {
+  if (e.target.closest("button, a")) return;
+  $("card").classList.toggle("flipped");
+});
+$("card").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("card").classList.toggle("flipped"); }
+});
+$("speakPhrase").addEventListener("click", () => speak(PHRASES[idx].p, PHRASES[idx].lang));
+$("speakEx").addEventListener("click", () => speak(PHRASES[idx].ex, PHRASES[idx].lang));
+$("prev").addEventListener("click", () => show(idx - 1));
+$("next").addEventListener("click", () => show(idx + 1));
+$("today").addEventListener("click", () => show(todayIndex()));
+$("rand").addEventListener("click", () => {
+  let r; do { r = Math.floor(Math.random() * N); } while (r === idx && N > 1);
+  show(r);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") show(idx - 1);
+  if (e.key === "ArrowRight") show(idx + 1);
+});
+
+show(idx);
+</script>
+</body>
+</html>

@@ -23,6 +23,7 @@
 （之後加新工具時會自動更新）
 - `tools/english-promo-video/`：英文科 30 秒宣傳短片（Remotion 動畫，素材取自英文科網站，背景音樂程式合成）
 - `tools/ai-hero-banner/`：英文科網站 AI 動態主視覺橫幅（神經網路粒子＋打字機標語，GitHub Pages 發佈後嵌入 Google 協作平台）
+- `tools/daily-slang-card/`：每日一句流行口語翻轉卡（31 句對應 AI 語言小劇場，瀏覽器語音朗讀，GitHub Pages 發佈後嵌入網站）
 - `tools/vibe-check-video/`：AI 語言小劇場流行口語教學短片 vibe check（Remotion，macOS 語音配音、雙語字幕，台詞集中在 lines.json）
 
 ## 工作注意事項
