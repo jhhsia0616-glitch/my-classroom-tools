@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜AI 動態主視覺</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* ===== 可調整的設定 ===== */
+  :root {
+    --navy: #1F3A68;
+    --navy-deep: #0B1830;
+    --gold: #F2B705;
+    --teal: #3BB3A9;
+    --coral: #F26B5B;
+    --white: #ffffff;
+  }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--navy-deep);
+  }
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    background:
+      radial-gradient(ellipse at 75% 30%, rgba(59,179,169,0.22) 0%, transparent 55%),
+      radial-gradient(ellipse at 15% 80%, rgba(242,183,5,0.12) 0%, transparent 50%),
+      linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+    overflow: hidden;
+    cursor: crosshair;
+  }
+  canvas { position: absolute; inset: 0; display: block; }
+  .content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 0 5%;
+    pointer-events: none;
+    color: var(--white);
+  }
+  .kicker {
+    font-family: "Noto Sans TC", sans-serif;
+    font-weight: 700;
+    font-size: clamp(13px, 2vw, 24px);
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    opacity: 0;
+    animation: rise 0.9s 0.2s ease-out forwards;
+  }
+  .headline {
+    margin: 0.35em 0 0.3em;
+    font-family: "Montserrat", "Noto Sans TC", sans-serif;
+    font-weight: 800;
+    font-size: clamp(24px, 5.4vw, 76px);
+    line-height: 1.15;
+    min-height: 1.15em;
+    text-shadow: 0 6px 30px rgba(0,0,0,0.45);
+  }
+  .headline .hl { color: var(--gold); }
+  .cursor {
+    display: inline-block;
+    width: 0.08em;
+    height: 0.95em;
+    margin-left: 0.08em;
+    vertical-align: -0.1em;
+    background: var(--teal);
+    box-shadow: 0 0 14px var(--teal);
+    animation: blink 1s steps(1) infinite;
+  }
+  .sub {
+    font-family: "Noto Sans TC", sans-serif;
+    font-weight: 500;
+    font-size: clamp(12px, 1.7vw, 22px);
+    color: rgba(255,255,255,0.82);
+    opacity: 0;
+    animation: rise 0.9s 0.6s ease-out forwards;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6em;
+    margin-top: 1.1em;
+    font-family: "Noto Sans TC", "Montserrat", sans-serif;
+    font-weight: 700;
+    font-size: clamp(11px, 1.4vw, 18px);
+    opacity: 0;
+    animation: rise 0.9s 1s ease-out forwards;
+  }
+  .chip {
+    padding: 0.35em 1em;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    background: rgba(11,24,48,0.55);
+    backdrop-filter: blur(4px);
+  }
+  .chip b { color: var(--gold); font-weight: 800; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  /* 窄螢幕（手機）隱藏標籤列，避免擠在一起 */
+  @media (max-width: 520px) { .chips { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .kicker, .sub, .chips { animation: none; opacity: 1; }
+    .cursor { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="hero" id="hero">
+  <canvas id="net"></canvas>
+  <div class="content">
+    <div class="kicker">泰山高中英文科 · ENGLISH TSSH</div>
+    <h1 class="headline"><span id="typed"></span><span class="cursor"></span></h1>
+    <div class="sub">在 AI 時代，用英文看見更大的世界</div>
+    <div class="chips">
+      <span class="chip">🤖 AI 語言小劇場 <b>31</b> 部</span>
+      <span class="chip">🌏 英日雙語</span>
+      <span class="chip">🏆 競賽佳績</span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 打字機標語：想換句子就改這裡（** 包起來的字會變金色） ===== */
+const LINES = [
+  "Learning English in the **Age of AI**",
+  "Speak. Create. **Connect.**",
+  "No cap — English is **fun** here!",
+  "Quick **vibe check**: ready to learn?",
+];
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const typedEl = document.getElementById("typed");
+
+// 把 **字** 轉成金色，並依目前顯示的字數截斷
+function render(line, count) {
+  let out = "", shown = 0, gold = false;
+  for (let i = 0; i < line.length && shown < count; i++) {
+    if (line[i] === "*" && line[i + 1] === "*") {
+      out += gold ? "</span>" : '<span class="hl">';
+      gold = !gold; i++; continue;
+    }
+    out += line[i] === "<" ? "&lt;" : line[i];
+    shown++;
+  }
+  if (gold) out += "</span>";
+  return out;
+}
+const plainLen = (l) => l.replace(/\*\*/g, "").length;
+
+if (reduceMotion) {
+  typedEl.innerHTML = render(LINES[0], Infinity);
+} else {
+  let li = 0, n = 0, deleting = false;
+  (function tick() {
+    const line = LINES[li], len = plainLen(line);
+    typedEl.innerHTML = render(line, n);
+    let delay = deleting ? 28 : 65 + Math.random() * 50;
+    if (!deleting && n === len) { deleting = true; delay = 2600; }
+    else if (deleting && n === 0) { deleting = false; li = (li + 1) % LINES.length; delay = 400; }
+    else n += deleting ? -1 : 1;
+    setTimeout(tick, delay);
+  })();
+}
+
+/* ===== 神經網路粒子背景 ===== */
+const canvas = document.getElementById("net");
+const ctx = canvas.getContext("2d");
+const hero = document.getElementById("hero");
+const WORDS = ["AI", "vibe check", "No cap", "snatched", "Let him cook", "めんどい", "slay", "GPT", "fluent", "speak"];
+const COLORS = ["#3BB3A9", "#F2B705", "#ffffff", "#F26B5B"];
+let W = 0, H = 0, dpr = 1, nodes = [], words = [];
+const mouse = { x: -9999, y: -9999, active: false };
+const pulses = [];
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = hero.clientWidth; H = hero.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + "px"; canvas.style.height = H + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const count = Math.round(Math.min(110, Math.max(35, (W * H) / 9000)));
+  nodes = Array.from({ length: count }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
+    r: 1.2 + Math.random() * 2.2,
+    c: COLORS[Math.random() < 0.6 ? 0 : Math.floor(Math.random() * COLORS.length)],
+  }));
+  // 漂浮的英文口語單字（窄螢幕就少放幾個）
+  const wc = W < 600 ? 4 : WORDS.length;
+  words = WORDS.slice(0, wc).map((t, i) => ({
+    t, x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
+    phase: i * 1.7, size: 11 + Math.random() * 6,
+  }));
+}
+
+function step() {
+  ctx.clearRect(0, 0, W, H);
+  const LINK = Math.min(150, Math.max(90, W / 10));
+
+  for (const p of nodes) {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+    // 滑鼠附近的粒子會被輕輕吸過去
+    if (mouse.active) {
+      const dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx, dy);
+      if (d < 180 && d > 1) { p.x += (dx / d) * 0.6; p.y += (dy / d) * 0.6; }
+    }
+  }
+
+  // 連線
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < LINK) {
+        ctx.strokeStyle = `rgba(120,200,220,${(1 - d / LINK) * 0.35})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+    // 與滑鼠連線
+    if (mouse.active) {
+      const a = nodes[i], d = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+      if (d < 200) {
+        ctx.strokeStyle = `rgba(242,183,5,${(1 - d / 200) * 0.7})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+      }
+    }
+  }
+
+  // 偶爾有一道「訊號」沿著連線傳遞，像 AI 在思考
+  if (Math.random() < 0.06 && nodes.length > 1) {
+    const a = nodes[Math.floor(Math.random() * nodes.length)];
+    let best = null, bd = Infinity;
+    for (const b of nodes) {
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (b !== a && d < LINK && d < bd) { bd = d; best = b; }
+    }
+    if (best) pulses.push({ a, b: best, t: 0 });
+  }
+  for (let k = pulses.length - 1; k >= 0; k--) {
+    const s = pulses[k]; s.t += 0.03;
+    if (s.t >= 1) { pulses.splice(k, 1); continue; }
+    const x = s.a.x + (s.b.x - s.a.x) * s.t, y = s.a.y + (s.b.y - s.a.y) * s.t;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 10);
+    g.addColorStop(0, "rgba(242,183,5,0.95)"); g.addColorStop(1, "rgba(242,183,5,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 粒子
+  for (const p of nodes) {
+    ctx.fillStyle = p.c;
+    ctx.shadowColor = p.c; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+
+  // 漂浮單字
+  const now = performance.now() / 1000;
+  ctx.textAlign = "center";
+  for (const w of words) {
+    w.x += w.vx; w.y += w.vy;
+    if (w.x < 40 || w.x > W - 40) w.vx *= -1;
+    if (w.y < 20 || w.y > H - 20) w.vy *= -1;
+    const alpha = 0.18 + 0.17 * (1 + Math.sin(now * 0.8 + w.phase)) / 2;
+    ctx.font = `600 ${w.size}px Montserrat, "Noto Sans TC", sans-serif`;
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+    ctx.fillText(w.t, w.x, w.y);
+  }
+
+  if (!reduceMotion) requestAnimationFrame(step);
+}
+
+hero.addEventListener("pointermove", (e) => {
+  const r = hero.getBoundingClientRect();
+  mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.active = true;
+});
+hero.addEventListener("pointerleave", () => { mouse.active = false; });
+// 點一下會從點擊處擴散一圈訊號
+hero.addEventListener("pointerdown", (e) => {
+  const r = hero.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  for (const p of nodes) {
+    const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1;
+    if (d < 260) { p.vx += (dx / d) * 2.2; p.vy += (dy / d) * 2.2; }
+  }
+  setTimeout(() => nodes.forEach((p) => {
+    const sp = Math.hypot(p.vx, p.vy);
+    if (sp > 0.6) { p.vx *= 0.6 / sp; p.vy *= 0.6 / sp; }
+  }), 900);
+});
+
+window.addEventListener("resize", resize);
+resize();
+step();
+</script>
+</body>
+</html>
