@@ -89,6 +89,22 @@
   @media (max-height: 360px) { .school { padding: 3px 10px; } .side { gap: 4px; } .flag { font-size: 18px; } .school .zh { font-size: 12px; } }
   @media (max-height: 420px) { .detail .stats { display: none; } .title .sub { display: none; } }
   @media (max-height: 300px) { .detail { display: none; } }
+  /* 手機上嵌入框很矮（約 190–260px）：學校清單改兩欄緊湊排列，避免上下被截斷 */
+  @media (max-height: 300px) and (min-aspect-ratio: 5/4) {
+    .side { padding: 2% 2% 2% 0; }
+    .list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .school { padding: 4px 6px; gap: 5px; border-radius: 9px; }
+    .school:hover { transform: none; }
+    .flag { font-size: 15px; }
+    .school .zh { font-size: 11px; }
+    .new { font-size: 0.75em; padding: 0 4px; }
+  }
+  @media (max-height: 200px) and (min-aspect-ratio: 5/4) {
+    .school { padding: 3px 5px; }
+    .school .zh { font-size: 10px; }
+    .flag { font-size: 13px; }
+    .title .en { display: none; }
+  }
 </style>
 </head>
 <body>
