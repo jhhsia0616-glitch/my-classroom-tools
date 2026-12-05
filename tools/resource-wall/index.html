@@ -75,6 +75,11 @@
     outline: none;
   }
   .card:hover::before { opacity: 1; animation-duration: 2s; }
+  /* 本校專屬資源：金色邊框＋角標 */
+  .card.star { border-color: rgba(242,183,5,0.55); background:
+      radial-gradient(circle at var(--mx) var(--my), rgba(242,183,5,0.28), transparent 60%),
+      linear-gradient(150deg, rgba(242,183,5,0.14), rgba(255,255,255,0.03)); }
+  .card.star .tag:not(.c) { background: var(--gold); color: var(--navy); }
   .card.pick { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 10px 34px rgba(242,183,5,0.35); }
   @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   @keyframes spin { to { --a: 360deg; } }
@@ -152,6 +157,7 @@ const CATS = [
   { id: "tool", label: "🧰 單字與考試", c: "var(--gold)" },
 ];
 const RES = [
+  { cat: "tool", logo: "ET", name: "Easy test 英日語自學系統", desc: "本校授權：全民英檢、TOEIC 模擬測驗，英文聽說讀寫、單字文法與日文練習（用學校帳號登入）", lv: "★ 本校專屬", url: "https://tssh.easytest.tw/", star: true },
   { cat: "listen", logo: "BBC", name: "BBC Learning English", desc: "6 Minute English 每集六分鐘，英式發音聽力與實用片語", lv: "中級", url: "https://www.bbc.co.uk/learningenglish/" },
   { cat: "listen", logo: "EL", name: "ELLLO", desc: "上千段世界各地口音的真人對話，附逐字稿與小測驗", lv: "初～中級", url: "https://www.elllo.org/" },
   { cat: "listen", logo: "YG", name: "YouGlish", desc: "輸入單字，馬上看到真人在 YouTube 影片裡怎麼唸", lv: "全程度", url: "https://youglish.com/" },
@@ -196,7 +202,7 @@ function renderWall(pickIdx = -1) {
   wall.style.setProperty("--cols", cols);
   list.forEach((r, i) => {
     const a = document.createElement("a");
-    a.className = "card" + (RES.indexOf(r) === pickIdx ? " pick" : "");
+    a.className = "card" + (RES.indexOf(r) === pickIdx ? " pick" : "") + (r.star ? " star" : "");
     a.href = r.url; a.target = "_blank"; a.rel = "noopener";
     a.style.setProperty("--c", colorOf(r.cat));
     a.style.animationDelay = i * 0.04 + "s";
