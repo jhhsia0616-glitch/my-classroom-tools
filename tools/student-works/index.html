@@ -166,13 +166,13 @@
   </div>
 
 <script>
-/* 學生作品影片：t=標題、m=說明（只寫班級代號，不放學生姓名）、yt=YouTube 影片 ID、mv=英文 MV 大賽
+/* 學生作品影片：t=標題、m=說明（只寫班級代號，不放學生姓名）、yt=YouTube 影片 ID、mv=英文 MV 大賽、th=改用影片中段縮圖（"1"/"2"/"3"，預設縮圖有學生姓名時使用）
    新增作品：在陣列最前面加一行即可（最新的放前面） */
 const VIDEOS = [
   { t: "職場英語短片", m: "工科學生自製 · 汽車科一年甲班", yt: "0D_nIWD1elY" },
   { t: "防疫英語短片", m: "普科學生自製", yt: "1rIw8NPhiv0" },
   { t: "學習成果短片", m: "體育班自製 · 職場英文成果", yt: "aIH05TfY958" },
-  { t: "Better Now", m: "108 英文 MV 大賽 · 高一癸", yt: "zywWiBY7pDA", mv: true },
+  { t: "Better Now", m: "108 英文 MV 大賽 · 高一癸", yt: "zywWiBY7pDA", mv: true, th: "2" }, // 預設縮圖是片尾名單（有學生全名），改用影片中段畫面
   { t: "See You Again", m: "108 英文 MV 大賽 · 子一乙", yt: "tu8SPz4Ru4Q", mv: true },
   { t: "Bad Guy", m: "108 英文 MV 大賽 · 汽一甲", yt: "s4NHfCYQlj4", mv: true },
   { t: "2002", m: "108 英文 MV 大賽 · 電一甲", yt: "ksCNnR9Vmko", mv: true },
@@ -197,7 +197,7 @@ function build() {
     const el = document.createElement("div");
     el.className = "item";
     el.innerHTML =
-      `<img src="https://i.ytimg.com/vi/${v.yt}/${THUMB}.jpg" alt="${v.t}" loading="lazy" decoding="async">` +
+      `<img src="https://i.ytimg.com/vi/${v.yt}/${v.th ? THUMB.replace("default", v.th) : THUMB}.jpg" alt="${v.t}" loading="lazy" decoding="async">` +
       `<div class="dim"></div>` +
       `<div class="tag">${v.mv ? "🎤 MV 大賽" : "🎬 學生自製"}</div>` +
       `<div class="play"><span>▶</span></div>`;
