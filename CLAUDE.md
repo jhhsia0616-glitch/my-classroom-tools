@@ -28,6 +28,7 @@
 - `tools/teacher-sketch/`：師資陣容素描動畫（18 位老師肖像以鉛筆線稿逐筆畫出，肖像已獲同意放在 img/）
 - `tools/theater-wall/`：AI 語言小劇場 3D 影片牆（coverflow 輪播 31 部影片，可篩選英／日語、點擊播放，嵌入網站）
 - `tools/home-nav/`：首頁科技風互動導覽（6 張玻璃卡片＋粒子背景，取代原插畫圖卡；嵌入框不能切換整頁，連結一律新分頁開啟，資料在 CARDS 陣列）
+- `tools/resource-wall/`：學習資源頁英語自學資源牆（14 個免費網站分 4 類、篩選、隨機推薦，矮框改橫向滑動，資料在 RES 陣列）
 - `tools/hall-of-fame/`：優異表現頁榮譽榜（聚光燈舞台＋金牌翻轉＋彩帶，獎項資料在 AWARDS 陣列，不含學生姓名）
 - `tools/vibe-check-video/`：AI 語言小劇場流行口語教學短片 vibe check（Remotion，macOS 語音配音、雙語字幕，台詞集中在 lines.json）
 

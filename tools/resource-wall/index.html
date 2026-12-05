@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜英語自學資源牆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B1830; --deep: #070F20;
+    --teal: #3BB3A9; --gold: #F2B705; --coral: #F26B5B; --sky: #5AB0FF; --violet: #9B8CFF; --mint: #4FD1A5;
+    --gap: clamp(6px, min(1.2vw, 2vh), 16px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Noto Sans TC", Montserrat, sans-serif; color: #fff;
+    background: radial-gradient(ellipse at 50% 0%, #17305A 0%, var(--navy) 55%, var(--deep) 100%);
+    display: flex; flex-direction: column;
+    padding: var(--gap) calc(var(--gap) * 1.4);
+    user-select: none; -webkit-user-select: none;
+  }
+  canvas#bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+  /* 標題列 */
+  .top { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: var(--gap); }
+  .head .en { font-family: Montserrat, sans-serif; font-weight: 800; letter-spacing: 0.35em; font-size: clamp(9px, min(1.2vw, 2.4vh), 14px); color: var(--teal); }
+  .head .zh { font-weight: 900; font-size: clamp(16px, min(2.6vw, 5.4vh), 32px); letter-spacing: 0.05em; }
+  .head .zh b { color: var(--gold); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    font: inherit; font-weight: 700; font-size: clamp(11px, min(1.15vw, 2.5vh), 14px);
+    padding: 0.4em 1em; border-radius: 999px; cursor: pointer; color: #fff;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .tab:hover { background: rgba(255,255,255,0.12); }
+  .tab.on { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+
+  /* 卡片牆 */
+  .wall {
+    position: relative; z-index: 1; flex: 1; min-height: 0;
+    display: grid; gap: var(--gap);
+    grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .card {
+    --c: var(--teal); --mx: 50%; --my: 50%;
+    position: relative; display: flex; flex-direction: column; gap: 0.35em;
+    padding: clamp(8px, min(1.3vw, 2.4vh), 18px);
+    border-radius: clamp(10px, 1.2vw, 16px);
+    text-decoration: none; color: #fff; overflow: hidden; min-height: 0;
+    background:
+      radial-gradient(circle at var(--mx) var(--my), color-mix(in srgb, var(--c) 26%, transparent), transparent 60%),
+      linear-gradient(150deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.12);
+    transition: transform 0.25s, box-shadow 0.3s, border-color 0.3s;
+    animation: pop 0.45s cubic-bezier(.2,.8,.25,1) backwards;
+  }
+  /* 只做位移縮放、不做透明度：嵌入框動畫被暫停時卡片仍看得到 */
+  @keyframes pop { from { transform: translateY(14px) scale(0.96); } }
+  .card::before {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px;
+    background: conic-gradient(from var(--a, 0deg), transparent 0 72%, var(--c) 86%, #fff 90%, transparent 95%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: spin 6s linear infinite; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--c) 70%, transparent);
+    box-shadow: 0 10px 32px color-mix(in srgb, var(--c) 30%, transparent);
+    outline: none;
+  }
+  .card:hover::before { opacity: 1; animation-duration: 2s; }
+  .card.pick { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 10px 34px rgba(242,183,5,0.35); }
+  @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  @keyframes spin { to { --a: 360deg; } }
+
+  .row1 { display: flex; align-items: center; gap: 0.55em; min-width: 0; }
+  .logo {
+    flex: 0 0 auto; width: clamp(26px, min(3vw, 6vh), 42px); aspect-ratio: 1; border-radius: 26%;
+    display: grid; place-items: center;
+    font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(10px, min(1.2vw, 2.5vh), 16px);
+    color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+    box-shadow: inset 0 0 14px color-mix(in srgb, var(--c) 25%, transparent);
+  }
+  .name { font-family: Montserrat, "Noto Sans TC", sans-serif; font-weight: 800; font-size: clamp(11px, min(1.3vw, 2.8vh), 17px); line-height: 1.2; min-width: 0; }
+  .desc { font-size: clamp(10px, min(1.05vw, 2.3vh), 13.5px); opacity: 0.75; line-height: 1.45; flex: 1; min-height: 0; overflow: hidden; }
+  .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tag { font-size: clamp(9px, min(0.9vw, 2vh), 11.5px); font-weight: 700; padding: 0.1em 0.6em; border-radius: 999px; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.8); }
+  .tag.c { color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .go { position: absolute; right: 0.7em; top: 0.55em; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(10px, 1.1vw, 15px); color: var(--c); opacity: 0.55; transition: transform 0.25s, opacity 0.25s; }
+  .card:hover .go { opacity: 1; transform: translate(2px, -2px); }
+
+  .foot { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: var(--gap); font-size: clamp(10px, min(1.05vw, 2.3vh), 13px); opacity: 0.8; }
+  .dice {
+    font: inherit; font-weight: 700; cursor: pointer; color: var(--gold);
+    background: rgba(242,183,5,0.1); border: 1px solid rgba(242,183,5,0.5); border-radius: 999px; padding: 0.35em 1em;
+  }
+  .dice:hover { background: rgba(242,183,5,0.2); }
+
+  /* 矮框（手機上等比例縮小）：卡片改成一排橫向滑動，不用上下捲動 */
+  @media (max-height: 420px) {
+    .wall {
+      display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+      scrollbar-width: none; padding-bottom: 2px;
+    }
+    .wall::-webkit-scrollbar { display: none; }
+    .card { flex: 0 0 clamp(140px, 30vw, 220px); scroll-snap-align: start; }
+    .foot .hint-desk { display: none; }
+  }
+  .hint-touch { display: none; }
+  @media (max-height: 420px) { .foot .hint-touch { display: inline; } }
+  @media (max-height: 300px) {
+    .head .en, .foot { display: none; }
+    .tab { padding: 0.25em 0.7em; }
+  }
+  @media (max-height: 200px) { .desc { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .card, .card::before { animation: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div class="top">
+  <div class="head">
+    <div class="en">SELF-STUDY HUB · ENGLISH TSSH</div>
+    <div class="zh">英語<b>自學資源牆</b></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="wall" id="wall"></div>
+
+<div class="foot">
+  <span><span class="hint-desk">點卡片在新分頁開啟網站 ↗　｜　英文科老師推薦，全部免費</span><span class="hint-touch">← 左右滑動看更多</span></span>
+  <button class="dice" id="dice">🎲 今天練什麼？</button>
+</div>
+
+<script>
+/* 自學資源清單：要新增或修改就改這裡。
+   cat = 分類（對應 CATS）；lv = 適合程度；logo = 卡片左上角的縮寫（用文字，不放各網站商標） */
+const CATS = [
+  { id: "all", label: "全部" },
+  { id: "listen", label: "🎧 聽力口說", c: "var(--teal)" },
+  { id: "news", label: "📰 時事閱讀", c: "var(--sky)" },
+  { id: "video", label: "🎬 影音學習", c: "var(--coral)" },
+  { id: "tool", label: "🧰 單字與考試", c: "var(--gold)" },
+];
+const RES = [
+  { cat: "listen", logo: "BBC", name: "BBC Learning English", desc: "6 Minute English 每集六分鐘，英式發音聽力與實用片語", lv: "中級", url: "https://www.bbc.co.uk/learningenglish/" },
+  { cat: "listen", logo: "EL", name: "ELLLO", desc: "上千段世界各地口音的真人對話，附逐字稿與小測驗", lv: "初～中級", url: "https://www.elllo.org/" },
+  { cat: "listen", logo: "YG", name: "YouGlish", desc: "輸入單字，馬上看到真人在 YouTube 影片裡怎麼唸", lv: "全程度", url: "https://youglish.com/" },
+  { cat: "news", logo: "VOA", name: "VOA Learning English", desc: "慢速美語新聞，用字簡單、附文章，練聽力也練閱讀", lv: "初～中級", url: "https://learningenglish.voanews.com/" },
+  { cat: "news", logo: "BNE", name: "Breaking News English", desc: "同一則新聞分成 7 個難度，附單字與課堂練習", lv: "分級", url: "https://breakingnewsenglish.com/" },
+  { cat: "news", logo: "NiL", name: "News in Levels", desc: "時事短新聞分三級改寫，每天讀一篇剛剛好", lv: "分級", url: "https://www.newsinlevels.com/" },
+  { cat: "news", logo: "10", name: "CNN 10", desc: "專為學生製作的十分鐘國際新聞，語速自然", lv: "中～高級", url: "https://edition.cnn.com/cnn10" },
+  { cat: "video", logo: "TED", name: "TED-Ed", desc: "精美動畫講科學、歷史與思考，可開英文字幕", lv: "中～高級", url: "https://ed.ted.com/" },
+  { cat: "video", logo: "eV", name: "engVid", desc: "多位老師的免費文法、單字、考試技巧影片課", lv: "全程度", url: "https://www.engvid.com/" },
+  { cat: "video", logo: "AI", name: "AI 語言小劇場", desc: "本校英文科老師用 AI 製作的流行口語情境短劇", lv: "本校自製", url: "https://sites.google.com/tssh.ntpc.edu.tw/english/ai-語言小劇場" },
+  { cat: "tool", logo: "CE", name: "Cool English", desc: "教育部英語線上學習平台，聽說讀寫與單字遊戲", lv: "國內平台", url: "https://www.coolenglish.edu.tw/" },
+  { cat: "tool", logo: "Cd", name: "Cambridge Dictionary", desc: "英英／英漢字典，附英美發音與大量例句", lv: "全程度", url: "https://dictionary.cambridge.org/zht/" },
+  { cat: "tool", logo: "Q", name: "Quizlet", desc: "自製單字卡與測驗，搜尋現成的學測單字卡組", lv: "全程度", url: "https://quizlet.com/" },
+  { cat: "tool", logo: "大考", name: "大考中心", desc: "學測、分科測驗英文歷屆試題與答案", lv: "升學準備", url: "https://www.ceec.edu.tw/" },
+];
+
+const $ = (id) => document.getElementById(id);
+const colorOf = (cat) => CATS.find((c) => c.id === cat).c;
+let filter = "all";
+
+function renderTabs() {
+  $("tabs").innerHTML = "";
+  CATS.forEach((c) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (c.id === filter ? " on" : "");
+    const n = c.id === "all" ? RES.length : RES.filter((r) => r.cat === c.id).length;
+    b.textContent = c.id === "all" ? `${c.label} ${n}` : c.label;
+    b.onclick = () => { filter = c.id; renderTabs(); renderWall(); };
+    $("tabs").appendChild(b);
+  });
+}
+
+function renderWall(pickIdx = -1) {
+  const list = RES.filter((r) => filter === "all" || r.cat === filter);
+  const wall = $("wall");
+  wall.innerHTML = "";
+  // 欄數依卡片數與框的形狀自動決定
+  const ratio = innerWidth / Math.max(1, wall.clientHeight || innerHeight * 0.7);
+  let cols = Math.max(1, Math.min(list.length, Math.round(Math.sqrt(list.length * ratio * 0.7))));
+  if (list.length <= 5 && innerWidth >= 700) cols = list.length; // 單一分類時排成一排
+  if (innerWidth < 520) cols = Math.min(cols, 2);
+  wall.style.setProperty("--cols", cols);
+  list.forEach((r, i) => {
+    const a = document.createElement("a");
+    a.className = "card" + (RES.indexOf(r) === pickIdx ? " pick" : "");
+    a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+    a.style.setProperty("--c", colorOf(r.cat));
+    a.style.animationDelay = i * 0.04 + "s";
+    const catLabel = CATS.find((c) => c.id === r.cat).label.replace(/^\S+\s/, "");
+    a.innerHTML =
+      `<div class="row1"><div class="logo">${r.logo}</div><div class="name">${r.name}</div></div>` +
+      `<div class="desc">${r.desc}</div>` +
+      `<div class="tags"><span class="tag c">${catLabel}</span><span class="tag">${r.lv}</span></div>` +
+      `<div class="go">↗</div>`;
+    a.addEventListener("pointermove", (ev) => {
+      const b = a.getBoundingClientRect();
+      a.style.setProperty("--mx", ((ev.clientX - b.left) / b.width) * 100 + "%");
+      a.style.setProperty("--my", ((ev.clientY - b.top) / b.height) * 100 + "%");
+    });
+    wall.appendChild(a);
+  });
+  if (pickIdx >= 0) {
+    const el = wall.querySelector(".pick");
+    if (el) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
+}
+
+// 🎲 隨機推薦一個資源並標亮
+$("dice").onclick = () => {
+  const i = Math.floor(Math.random() * RES.length);
+  filter = "all"; renderTabs(); renderWall(i);
+};
+
+addEventListener("resize", () => renderWall());
+renderTabs(); renderWall();
+
+/* 背景粒子（和首頁導覽同風格，較稀疏） */
+const cv = $("bg"), ctx = cv.getContext("2d");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W, H, pts = [];
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.round(Math.min(55, W * H / 18000));
+  pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22, g: Math.random() < 0.15 }));
+}
+function frame() {
+  ctx.clearRect(0, 0, W, H);
+  const L = Math.min(130, W / 6);
+  for (const p of pts) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; }
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < L) { ctx.strokeStyle = `rgba(59,179,169,${(1 - d / L) * 0.3})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+  for (const p of pts) { ctx.fillStyle = p.g ? "rgba(242,183,5,0.85)" : "rgba(160,220,215,0.6)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.g ? 1.7 : 1.2, 0, 7); ctx.fill(); }
+  if (!reduce) setTimeout(() => requestAnimationFrame(frame), document.hidden ? 500 : 0);
+}
+addEventListener("resize", resize);
+resize(); frame();
+</script>
+</body>
+</html>
