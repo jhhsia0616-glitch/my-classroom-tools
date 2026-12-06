@@ -42,9 +42,12 @@
   /* 名片牆 */
   .wall {
     position: relative; z-index: 1; flex: 1; min-height: 0;
-    display: grid; gap: var(--gap);
-    grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
-    grid-auto-rows: minmax(0, 1fr);
+    display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: var(--gap);
+  }
+  /* 最後一排不滿時置中，不留缺角 */
+  .wall > .card {
+    width: calc((100% - (var(--cols, 6) - 1) * var(--gap)) / var(--cols, 6));
+    height: calc((100% - (var(--rows, 3) - 1) * var(--gap)) / var(--rows, 3));
   }
   .card { position: relative; perspective: 900px; cursor: pointer; min-height: 0; transition: opacity 0.35s, transform 0.35s; animation: pop 0.5s cubic-bezier(.2,.8,.25,1) backwards; }
   /* 進場只做位移縮放，嵌入框動畫被暫停時名片仍看得到 */
@@ -69,9 +72,10 @@
     box-shadow: 0 0 0 4px rgba(242,183,5,0.12), 0 6px 18px rgba(0,0,0,0.45);
   }
   .name { position: relative; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(11px, min(1.3vw, 2.8vh), 18px); }
-  .grades { position: relative; display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
-  .g { font-size: clamp(8px, min(0.85vw, 1.9vh), 11px); font-weight: 700; padding: 0.05em 0.55em; border-radius: 999px; background: rgba(59,179,169,0.18); color: #9FE3DC; }
+  .grades { position: relative; display: flex; gap: 3px; flex-wrap: nowrap; justify-content: center; max-width: 100%; }
+  .g { flex-shrink: 0; white-space: nowrap; font-size: clamp(7px, min(0.85vw, 1.9vh, 7cqw), 11px); font-weight: 700; padding: 0.05em 0.55em; border-radius: 999px; background: rgba(59,179,169,0.18); color: #9FE3DC; }
   .g.el { background: rgba(242,183,5,0.2); color: var(--gold); }
+  @container (max-width: 130px) { .g.el .t { display: none; } .grades { gap: 2px; } .g { padding: 0.05em 0.35em; } }
   /* 背面：任教班級與選修 */
   .back {
     transform: rotateY(180deg); padding: 7% 8%; display: flex; flex-direction: column; gap: 0.4em;
@@ -89,9 +93,9 @@
   /* 矮框（手機上嵌入框等比例縮小）：名片排成一排，左右滑動 */
   .hint-touch { display: none; }
   @media (max-height: 420px) {
-    .wall { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .wall { display: flex; flex-wrap: nowrap; justify-content: flex-start; align-content: normal; align-items: stretch; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
     .wall::-webkit-scrollbar { display: none; }
-    .card { flex: 0 0 clamp(110px, 28vw, 170px); scroll-snap-align: start; }
+    .wall > .card { flex: 0 0 clamp(110px, 28vw, 170px); width: auto; height: auto; scroll-snap-align: start; }
     .top { flex-wrap: nowrap; align-items: center; }
     .head { flex-shrink: 0; }
     .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
@@ -188,7 +192,7 @@ function build() {
     c.className = "card";
     c.style.animationDelay = i * 0.03 + "s";
     const img = `../teacher-sketch/img/t${String(t.img).padStart(2, "0")}.jpg`;
-    const grades = gradesOf(t).map((g) => `<span class="g">${g}</span>`).join("") + (t.el ? `<span class="g el">⭐ 選修</span>` : "");
+    const grades = gradesOf(t).map((g) => `<span class="g">${g}</span>`).join("") + (t.el ? `<span class="g el">⭐<span class="t"> 選修</span></span>` : "");
     const classes = t.cls.map((x) => `<span class="chip">${x}</span>`).join("");
     const el = (t.el || []).map(([n, g]) => `<div class="elec">⭐ ${n} <span>${g}</span></div>`).join("");
     c.innerHTML = `<div class="inner">
@@ -202,10 +206,17 @@ function build() {
   });
   layout(); applyFilter();
 }
-// 欄數依框的形狀決定：寬框 6×3、方框 4 欄、直框 3×6
+// 欄數依名片牆的形狀自動挑：讓名片接近直式比例（寬:高≈0.8），空格越少越好
 function layout() {
-  const r = innerWidth / Math.max(1, innerHeight);
-  $("wall").style.setProperty("--cols", r > 1.1 ? 6 : r > 0.6 ? 4 : 3);
+  const w = $("wall"), W = w.clientWidth, H = Math.max(1, w.clientHeight);
+  let best = 6, bestScore = Infinity;
+  for (const c of [2, 3, 4, 5, 6, 7, 9]) {
+    const rows = Math.ceil(T.length / c);
+    const score = Math.abs(Math.log((W / c) / (H / rows) / 0.8)) + (c * rows - T.length) * 0.08;
+    if (score < bestScore) { bestScore = score; best = c; }
+  }
+  w.style.setProperty("--cols", best);
+  w.style.setProperty("--rows", Math.ceil(T.length / best));
 }
 addEventListener("resize", layout);
 renderTabs(); build();
