@@ -60,10 +60,10 @@
     background: linear-gradient(155deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02));
   }
   /* 正面：照片＋名字＋年級 */
-  .front { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35em; padding: 6%; text-align: center; }
+  .front { container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35em; padding: 6%; text-align: center; }
   .front::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(59,179,169,0.22), transparent 65%); }
   .avatar {
-    position: relative; height: 52%; width: auto; max-width: 78%; aspect-ratio: 1; border-radius: 50%; flex-shrink: 0;
+    position: relative; width: min(78cqw, 52cqh); height: min(78cqw, 52cqh); border-radius: 50%; flex-shrink: 0;
     background-size: cover; background-position: 50% 22%;
     border: 2px solid rgba(242,183,5,0.75);
     box-shadow: 0 0 0 4px rgba(242,183,5,0.12), 0 6px 18px rgba(0,0,0,0.45);
@@ -202,10 +202,10 @@ function build() {
   });
   layout(); applyFilter();
 }
-// 欄數依框的形狀決定：寬框 6×3，較窄 3×6
+// 欄數依框的形狀決定：寬框 6×3、方框 4 欄、直框 3×6
 function layout() {
   const r = innerWidth / Math.max(1, innerHeight);
-  $("wall").style.setProperty("--cols", r > 1.5 ? 6 : r > 0.9 ? 5 : 3);
+  $("wall").style.setProperty("--cols", r > 1.1 ? 6 : r > 0.6 ? 4 : 3);
 }
 addEventListener("resize", layout);
 renderTabs(); build();
