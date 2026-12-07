@@ -32,6 +32,7 @@
 - `tools/student-works/`：優異表現頁學生作品影片牆（沿用 theater-wall 版型，10 部：職場／成果短片＋108 英文 MV 大賽，只標班級代號，資料在 VIDEOS 陣列）
 - `tools/hall-of-fame/`：優異表現頁榮譽榜（聚光燈舞台＋金牌翻轉＋彩帶，獎項資料在 AWARDS 陣列，不含學生姓名）
 - `tools/vibe-check-video/`：AI 語言小劇場流行口語教學短片 vibe check（Remotion，macOS 語音配音、雙語字幕，台詞集中在 lines.json）
+- `tools/vox-promo-video/`：英文科 60 秒 Vox 風格宣傳短片（Remotion 剪貼動畫、英文旁白＋雙語字幕、合成音效，旁白在 lines.json）
 - `tools/teacher-cards/`：師資陣容名片牆（18 張翻面名片，背面列任教班級與開設選修，只用英文稱呼、照片沿用 teacher-sketch/img，資料在 T 陣列，換學期更新）
 
 ## 工作注意事項

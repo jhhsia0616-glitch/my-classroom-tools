@@ -1,0 +1,26 @@
+{
+  "name": "vox-promo-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "泰山高中英文科 60 秒 Vox 風格宣傳短片（Remotion）",
+  "scripts": {
+    "map": "node scripts/make-map.mjs",
+    "voice": "node scripts/make-voice.mjs",
+    "sfx": "node scripts/make-sfx.mjs",
+    "music": "node scripts/make-music.mjs",
+    "studio": "remotion studio",
+    "render": "remotion render VoxPromo out/taishan-english-vox.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/transitions": "^4.0.548",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "typescript": "5.8.3"
+  }
+}

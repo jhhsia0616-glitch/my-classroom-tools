@@ -1,0 +1,119 @@
+{
+  "_說明": "旁白台詞都在這裡：en＝配音念的英文；cap＝字幕分段 [英文, 中文]，顯示時間依英文長度分配。改完執行 npm run voice，影片長度會自動跟著配音調整。",
+  "voice": {
+    "name": "Samantha",
+    "rate": 168
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "en": "In the age of AI, a machine can translate almost anything in a second. So why should a teenager still learn English?",
+      "cap": [
+        [
+          "In the age of AI, a machine can translate almost anything in a second.",
+          "在 AI 時代，機器一秒就能翻譯幾乎任何語言。"
+        ],
+        [
+          "So why should a teenager still learn English?",
+          "那高中生為什麼還要學英文？"
+        ]
+      ]
+    },
+    {
+      "id": "answer",
+      "en": "At Taishan High School, our answer is simple. AI is the tool. You are the voice.",
+      "cap": [
+        [
+          "At Taishan High School, our answer is simple.",
+          "在泰山高中，我們的答案很簡單："
+        ],
+        [
+          "AI is the tool. You are the voice.",
+          "AI 是工具，你才是發聲的人。"
+        ]
+      ]
+    },
+    {
+      "id": "theater",
+      "en": "So we built the AI Language Theater: thirty-one short videos where everyday slang, like no cap and vibe check, comes alive in English and Japanese.",
+      "cap": [
+        [
+          "So we built the AI Language Theater:",
+          "所以我們打造了 AI 語言小劇場："
+        ],
+        [
+          "thirty-one short videos where everyday slang,",
+          "31 部短片，讓流行口語"
+        ],
+        [
+          "like no cap and vibe check, comes alive in English and Japanese.",
+          "像 no cap、vibe check，用英文和日文活起來。"
+        ]
+      ]
+    },
+    {
+      "id": "world",
+      "en": "Then we take it beyond the classroom. Our students connect with partner schools in the U.S., Japan, Korea and Australia. Six schools, four countries, one conversation.",
+      "cap": [
+        [
+          "Then we take it beyond the classroom.",
+          "接著，我們走出教室。"
+        ],
+        [
+          "Our students connect with partner schools in the U.S., Japan, Korea and Australia.",
+          "學生與美、日、韓、澳的夥伴學校交流。"
+        ],
+        [
+          "Six schools, four countries, one conversation.",
+          "六所學校、四個國家、同一場對話。"
+        ]
+      ]
+    },
+    {
+      "id": "teachers",
+      "en": "Behind it all are eighteen teachers, with electives from pop music and news media to J-pop Japanese.",
+      "cap": [
+        [
+          "Behind it all are eighteen teachers,",
+          "這一切的背後，是 18 位老師，"
+        ],
+        [
+          "with electives from pop music and news media to J-pop Japanese.",
+          "開設從流行音樂、英語新聞到 J-POP 日文的多元選修。"
+        ]
+      ]
+    },
+    {
+      "id": "results",
+      "en": "And it shows, with regional honors in national speech and vocabulary contests.",
+      "cap": [
+        [
+          "And it shows,",
+          "成果看得見："
+        ],
+        [
+          "with regional honors in national speech and vocabulary contests.",
+          "全國英語演講比賽北二區優勝、全國英文單字大賽北區二等獎。"
+        ]
+      ]
+    },
+    {
+      "id": "outro",
+      "en": "Here, English isn't just a subject. It's how you speak, create, and connect. Taishan English. Find your voice.",
+      "cap": [
+        [
+          "Here, English isn't just a subject.",
+          "在這裡，英文不只是一門科目，"
+        ],
+        [
+          "It's how you speak, create, and connect.",
+          "而是你說話、創作、連結世界的方式。"
+        ],
+        [
+          "Taishan English. Find your voice.",
+          "泰山英文科，找到你的聲音。"
+        ]
+      ]
+    }
+  ]
+}
