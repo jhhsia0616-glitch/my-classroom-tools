@@ -39,7 +39,9 @@
   .f.on { background: var(--gold); border-color: var(--gold); color: var(--navy); }
 
   /* 地圖：三欄＝高一／高二／高三 */
-  .map { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .map { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.9fr); gap: var(--gap); }
+  /* 高三課程最多：欄位加寬、卡片排兩欄，不用捲動就看得到全部 */
+  .col.g3 .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
   .col { min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; border-radius: 1rem; padding: 0.7rem;
     background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.12); }
   .col h3 { margin: 0; display: flex; align-items: baseline; gap: 0.5em; font-size: 1.1rem; font-weight: 900; }
@@ -101,6 +103,7 @@
   @media (max-width: 700px) {
     html { font-size: clamp(10px, min(3.4vw, 2.6vh), 16px); }
     .map { grid-template-columns: 1fr; }
+    .col.g3 .list { display: flex; }
     .col { display: none; }
     .col.cur { display: flex; }
     .gtabs { display: flex !important; }
@@ -245,7 +248,7 @@ function renderMap() {
   let k = 0;
   $("map").innerHTML = [1, 2, 3].map(g => {
     const list = COURSES.map((c, i) => [c, i]).filter(([c]) => c.g === g && (ft === "all" || c.type === ft));
-    return `<section class="col${g === cg ? " cur" : ""}"><h3>${GN[g]}<small>${GE[g]}</small><em>${list.length} 門</em></h3><div class="list">${
+    return `<section class="col g${g}${g === cg ? " cur" : ""}"><h3>${GN[g]}<small>${GE[g]}</small><em>${list.length} 門</em></h3><div class="list">${
       list.length ? list.map(([c, i]) => `<button class="course" style="--c:${col(TYPES[c.type].c)};animation-delay:${(k++) * 40}ms" data-i="${i}">
         <div class="ico">${c.ico}</div><div class="ct"><b>${c.name}</b><span>${c.short}</span>
         <i class="chip">${TYPES[c.type].name}</i>${c.isNew ? `<i class="chip new">NEW</i>` : ""}<i class="chip g">${c.sem}${c.cr ? `・${c.cr} 學分` : ""}</i></div></button>`).join("")
