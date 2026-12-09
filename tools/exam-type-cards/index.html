@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜學測英文題型攻略</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B1830; --deep: #070F20;
+    --teal: #3BB3A9; --gold: #F2B705; --coral: #F26B5B; --sky: #5AB0FF; --violet: #9B8CFF; --mint: #4FD1A5;
+    --gap: clamp(6px, min(1.2vw, 2vh), 16px);
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(11px, min(1.45vw, 2.9vh), 19px); }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Noto Sans TC", Montserrat, sans-serif; color: #fff;
+    background: radial-gradient(ellipse at 50% 0%, #17305A 0%, var(--navy) 55%, var(--deep) 100%);
+    display: flex; flex-direction: column; gap: var(--gap);
+    padding: var(--gap) calc(var(--gap) * 1.4);
+  }
+  canvas#bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .top, .stage, .foot { position: relative; z-index: 1; }
+
+  /* 標題＋題型分頁 */
+  .top { display: flex; align-items: center; gap: 0.8rem 1.2rem; flex-wrap: wrap; }
+  .head .en { font-family: Montserrat, sans-serif; font-weight: 800; letter-spacing: 0.3em; font-size: 0.72rem; color: var(--teal); }
+  .head .zh { font-weight: 900; font-size: 1.55rem; letter-spacing: 0.04em; white-space: nowrap; }
+  .head .zh b { color: var(--gold); }
+  .tabs { display: flex; gap: 0.35rem; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; font: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer; color: #fff;
+    padding: 0.35em 0.9em; border-radius: 999px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .tab small { font-family: Montserrat, sans-serif; opacity: 0.65; margin-left: 0.3em; font-size: 0.85em; }
+  .tab:hover { background: rgba(255,255,255,0.12); }
+  .tab.on { background: var(--c); border-color: var(--c); color: var(--navy); }
+  .tab.on small { opacity: 0.8; }
+
+  /* 舞台：左右箭頭＋卡片 */
+  .stage { flex: 1; min-height: 0; display: flex; align-items: stretch; gap: var(--gap); }
+  .nav {
+    flex: 0 0 auto; align-self: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; cursor: pointer;
+    font: 800 1.2rem Montserrat, sans-serif; color: #fff;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .nav:hover { background: rgba(255,255,255,0.16); transform: scale(1.08); }
+  .nav:disabled { opacity: 0.25; cursor: default; transform: none; }
+  .card {
+    --c: var(--teal);
+    flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column;
+    border-radius: 1.1rem; overflow: hidden;
+    background:
+      radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--c) 22%, transparent), transparent 55%),
+      linear-gradient(150deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025));
+    border: 1px solid color-mix(in srgb, var(--c) 45%, rgba(255,255,255,0.12));
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    touch-action: pan-y;
+  }
+  .card.in-r { animation: inR 0.35s cubic-bezier(.2,.8,.25,1); }
+  .card.in-l { animation: inL 0.35s cubic-bezier(.2,.8,.25,1); }
+  @keyframes inR { from { transform: translateX(4%); } }
+  @keyframes inL { from { transform: translateX(-4%); } }
+  .chead { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.9rem 1.3rem 0; }
+  .kind { display: inline-flex; align-items: center; gap: 0.5em; font-weight: 900; font-size: 0.85rem; }
+  .kind i { font-style: normal; background: var(--c); color: var(--navy); border-radius: 0.45em; padding: 0.15em 0.6em; }
+  .kind span { color: rgba(255,255,255,0.7); }
+  .pg { font: 800 0.8rem Montserrat, sans-serif; color: rgba(255,255,255,0.55); }
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; padding: 0.6rem 1.3rem 1rem; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.25) transparent; }
+  .inner { margin: auto 0; width: 100%; max-width: 62rem; align-self: center; }
+  h2 { margin: 0 0 0.55rem; font-size: 1.6rem; font-weight: 900; line-height: 1.25; }
+  h2 em { font-style: normal; color: var(--c); }
+  .lead { margin: 0 0 0.8rem; font-size: 1.05rem; line-height: 1.6; color: rgba(255,255,255,0.88); }
+
+  /* 速覽：數字格 */
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.6rem; }
+  .fact { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.8rem; padding: 0.6rem 0.8rem; }
+  .fact b { display: block; font: 800 1.45rem Montserrat, "Noto Sans TC", sans-serif; color: var(--c); }
+  .fact span { font-size: 0.85rem; color: rgba(255,255,255,0.75); }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; }
+  .tags span { font-size: 0.85rem; font-weight: 700; padding: 0.25em 0.8em; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); color: color-mix(in srgb, var(--c) 70%, #fff); }
+
+  /* 解題步驟 */
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; counter-reset: s; }
+  ol.steps li { counter-increment: s; display: flex; gap: 0.8rem; align-items: flex-start; font-size: 1.05rem; line-height: 1.55;
+    background: rgba(255,255,255,0.05); border-radius: 0.8rem; padding: 0.55rem 0.9rem; }
+  ol.steps li::before { content: counter(s); flex: 0 0 auto; width: 1.7em; height: 1.7em; border-radius: 50%; display: grid; place-items: center;
+    background: var(--c); color: var(--navy); font: 800 0.9rem Montserrat, sans-serif; margin-top: 0.1em; }
+  ol.steps b, .trap b { color: var(--c); }
+
+  /* 例題 */
+  .q { font-family: Montserrat, "Noto Sans TC", sans-serif; font-weight: 600; font-size: 1.08rem; line-height: 1.65;
+    background: rgba(0,0,0,0.22); border-left: 4px solid var(--c); border-radius: 0.6rem; padding: 0.7rem 1rem; margin: 0 0 0.6rem; }
+  .q .n { font-weight: 800; color: var(--c); margin-right: 0.3em; }
+  .q u { text-decoration: none; display: inline-block; min-width: 3.2em; text-align: center; border-bottom: 2px solid var(--c); color: var(--c); font-weight: 800; }
+  .q .zh { font-family: "Noto Sans TC", sans-serif; font-weight: 700; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.4rem; margin: 0 0 0.7rem; }
+  .opts.wide { grid-template-columns: 1fr; }
+  .opt { font-family: Montserrat, "Noto Sans TC", sans-serif; font-weight: 600; font-size: 0.98rem; line-height: 1.4;
+    padding: 0.4rem 0.8rem; border-radius: 0.6rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    transition: background 0.3s, border-color 0.3s, opacity 0.3s; }
+  .opt b { color: rgba(255,255,255,0.6); margin-right: 0.35em; }
+  .shown .opt { opacity: 0.45; }
+  .shown .opt.ok { opacity: 1; background: color-mix(in srgb, var(--c) 28%, transparent); border-color: var(--c); }
+  .shown .opt.ok b { color: #fff; }
+  .reveal {
+    font: inherit; font-weight: 900; font-size: 1rem; cursor: pointer; color: var(--navy);
+    background: var(--c); border: 0; border-radius: 999px; padding: 0.5em 1.4em;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 60%, transparent); animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 0.6rem transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .shown .reveal { display: none; }
+  .ans { display: none; background: rgba(255,255,255,0.07); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+    border-radius: 0.8rem; padding: 0.7rem 1rem; font-size: 1.02rem; line-height: 1.65; animation: rise 0.35s ease; }
+  .shown .ans { display: block; }
+  @keyframes rise { from { transform: translateY(6px); } }
+  .ans .a { font-weight: 900; color: var(--c); margin-right: 0.4em; }
+  .ans .en { font-family: Montserrat, sans-serif; font-weight: 600; }
+  .ans ul { margin: 0.3rem 0 0; padding-left: 1.2em; }
+
+  /* 易錯點 */
+  .trap { display: flex; gap: 0.7rem; align-items: flex-start; font-size: 1.05rem; line-height: 1.55;
+    padding: 0.55rem 0.9rem; border-radius: 0.8rem; background: rgba(242,107,91,0.1); border: 1px solid rgba(242,107,91,0.35); margin-bottom: 0.5rem; }
+  .trap::before { content: "!"; flex: 0 0 auto; width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; background: var(--coral); font: 800 0.9rem Montserrat, sans-serif; margin-top: 0.1em; }
+  .trap.check { background: rgba(79,209,165,0.1); border-color: rgba(79,209,165,0.4); }
+  .trap.check::before { content: "✓"; background: var(--mint); color: var(--navy); }
+
+  /* 卡片底部：小圓點＋出處 */
+  .cfoot { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 0.5rem 1.3rem 0.75rem; border-top: 1px solid rgba(255,255,255,0.08); }
+  .dots { display: flex; gap: 0.35rem; }
+  .dot { width: 0.55rem; height: 0.55rem; border-radius: 999px; border: 0; padding: 0; cursor: pointer; background: rgba(255,255,255,0.25); transition: width 0.25s, background 0.25s; }
+  .dot.on { width: 1.5rem; background: var(--c); }
+  .src { font-size: 0.72rem; color: rgba(255,255,255,0.55); text-align: right; }
+  .src a { color: var(--teal); }
+
+  .foot { display: none; }
+
+  /* 窄框（手機）：箭頭縮小 */
+  @media (max-width: 640px) {
+    html { font-size: clamp(11px, min(3.4vw, 2.6vh), 16px); }
+    .top { gap: 0.5rem; }
+    .head .zh { font-size: 1.3rem; }
+    .tabs { flex-basis: 100%; }
+    .nav { display: none; }
+    .card { border-radius: 0.9rem; }
+    .chead, .body, .cfoot { padding-left: 0.9rem; padding-right: 0.9rem; }
+    .src { font-size: 0.66rem; }
+  }
+  /* 矮框：隱藏大標題 */
+  @media (max-height: 380px) {
+    .head { display: none; }
+    .tabs { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div class="top">
+  <div class="head">
+    <div class="en">GSAT ENGLISH · STRATEGY CARDS</div>
+    <div class="zh">學測英文<b>題型攻略</b></div>
+  </div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+</div>
+
+<div class="stage">
+  <button class="nav" id="prev" aria-label="上一張">‹</button>
+  <article class="card" id="card" aria-live="polite"></article>
+  <button class="nav" id="next" aria-label="下一張">›</button>
+</div>
+
+<script>
+/* ========== 卡片資料 ==========
+   每種題型一組 DECKS，slides 依序顯示：
+   overview（速覽）／steps（解題步驟）／ex（113 例題，點「看答案」才顯示）／traps（易錯點）
+   例題原文出處：大考中心 113 學年度學測英文考科 */
+const DECKS = [
+  { name: "詞彙題", en: "Vocabulary", c: "--sky", slides: [
+    { t: "overview", h: "詞彙題：<em>不只考字義</em>", lead: "考單字意思，但更常考<b>搭配詞</b>和<b>一字多義</b>。",
+      facts: [["1–10", "題號"], ["10 分", "每題 1 分"], ["單選", "四個選項"]], tags: ["搭配詞", "一字多義", "詞性判斷", "刪去法"] },
+    { t: "steps", h: "四步驟解題", steps: [
+      "先讀整句，找出空格前後的<b>關鍵字</b>。",
+      "判斷空格要什麼<b>詞性</b>。",
+      "看<b>搭配</b>：這個字通常跟哪些字一起出現？",
+      "不確定時，用<b>刪去法</b>排除語意不通的選項。" ] },
+    { t: "ex", h: "113 例題｜搭配詞",
+      q: '<span class="n">5.</span>Artwork created by truly great artists such as Picasso and Monet will no doubt <u>&nbsp;</u> the test of time.',
+      opts: ["stay", "take", "serve", "stand"], ok: [3],
+      why: "<b>stand the test of time</b> 是固定搭配，意思是「經得起時間考驗」。take a test 是「參加考試」，意思不對。" },
+    { t: "ex", h: "113 例題｜一字多義",
+      q: "<span class=\"n\">3.</span>Do you know what time the next bus is <u>&nbsp;</u>? I've been waiting here for more than 30 minutes.",
+      opts: ["apt", "due", "bound", "docked"], ok: [1],
+      why: "<b>be due</b> 有「預定到達」的意思。due 是一字多義的常考字，也可以指「到期的」、「應得的」。" },
+    { t: "traps", h: "易錯點", traps: [
+      "只背中文意思不夠，要<b>連搭配詞一起背</b>：stand the test of time、take credit for、make an appeal for。" ],
+      checks: ["把答案放回句子念一次，是不是很順？"] } ] },
+
+  { name: "綜合測驗", en: "Cloze", c: "--teal", slides: [
+    { t: "overview", h: "綜合測驗：<em>讀懂上下文</em>", lead: "一篇短文挖空，考<b>文法、片語、轉折</b>和上下文語意。",
+      facts: [["11–20", "題號"], ["10 分", "每題 1 分"], ["2 篇", "每篇 5 題"]], tags: ["關係代名詞", "假設語氣", "片語", "轉折語"] },
+    { t: "steps", h: "四步驟解題", steps: [
+      "先快速讀完全文，抓住<b>主題</b>。",
+      "每個空格判斷它在考什麼：<b>文法、片語，還是語意</b>。",
+      "文法題看結構；語意題看<b>前後句的關係</b>。",
+      "選完再讀一次整段，確認前後一致。" ] },
+    { t: "ex", h: "113 例題｜介系詞＋關係代名詞",
+      q: "They grade and report on the quality of products, customer service, and environment of the stores <u>12</u> they are assigned.",
+      opts: ["in that", "with which", "for that", "to which"], ok: [3],
+      why: "把句子還原：they are assigned <b>to</b> the stores。介系詞 to 移到關係代名詞前面，變成 <b>to which</b>。" },
+    { t: "ex", h: "113 例題｜看轉折判斷語意",
+      q: "They <u>16</u> alarm clocks because adjustable alarms had been invented by the mid-19th century. But the new device was still relatively expensive and unreliable.",
+      opts: ["must be using", "could have used", "had hardly used", "were mostly using"], ok: [1],
+      why: "鬧鐘當時已經發明，所以「本來可以用」；但下一句說鬧鐘又貴又不可靠，表示實際上沒用。<b>could have + p.p.</b> 正是「過去可以做、但沒做」。" },
+    { t: "traps", h: "易錯點", traps: [
+      "介系詞＋關係代名詞：先<b>把句子還原</b>，看動詞原本搭配哪個介系詞。",
+      "看到 <b>But、However</b>，答案的語意通常跟前面相反。" ],
+      checks: ["選完把整段讀一次，時態和語氣前後一致嗎？"] } ] },
+
+  { name: "文意選填", en: "Word Bank", c: "--mint", slides: [
+    { t: "overview", h: "文意選填：<em>先分詞性</em>", lead: "一篇文章 10 個空格，從 10 個選項中各選一個，<b>每個選項只用一次</b>。",
+      facts: [["21–30", "題號"], ["10 分", "每題 1 分"], ["10 選 10", "不重複"]], tags: ["詞性分類", "搭配詞", "刪去法"] },
+    { t: "steps", h: "四步驟解題", steps: [
+      "先把 10 個選項<b>依詞性分類</b>：名詞、動詞、形容詞、片語。",
+      "判斷每個空格需要的詞性，<b>縮小範圍</b>。",
+      "再用語意和搭配從候選中選出答案。",
+      "<b>先填有把握的</b>，最後剩下的用刪去法。" ] },
+    { t: "ex", h: "113 例題｜靠詞性區分",
+      q: 'The lonely "wind phone" serves to connect family members to their <u>21</u> loved ones who died in the tsunami...',
+      opts: ["(A) passed on", "(E) departed"], wide: true, ok: [1], raw: true,
+      why: "空格在 their 和 loved ones 之間，要放<b>形容詞</b>。departed 當形容詞是「已故的」。passed on 是動詞片語，放不進這個位置。" },
+    { t: "ex", h: "113 例題｜被動語態",
+      q: "Because my thoughts couldn't be <u>26</u> through a regular phone line, I wanted them to be carried on the wind.",
+      opts: ["(A) passed on", "(E) departed"], wide: true, ok: [0], raw: true,
+      why: "be + p.p. 是被動語態，<b>pass on</b> 是「傳遞」，想法被傳遞出去，語意通順。" },
+    { t: "traps", h: "易錯點", traps: [
+      "意思接近的兩個選項（departed / passed on）通常要<b>靠詞性區分</b>。" ],
+      checks: ["每個選項只能用一次，填完確認沒有重複。"] } ] },
+
+  { name: "篇章結構", en: "Structure", c: "--violet", slides: [
+    { t: "overview", h: "篇章結構：<em>找連結線索</em>", lead: "文章拿掉 4 個句子，把句子<b>放回正確的位置</b>。",
+      facts: [["31–34", "題號"], ["8 分", "每題 2 分"], ["4 選 4", "不重複"]], tags: ["代名詞", "轉折詞", "舉例詞"] },
+    { t: "steps", h: "三步驟解題", steps: [
+      "先讀 4 個選項，圈出<b>代名詞</b>（this、they）、<b>轉折詞</b>（however）、<b>舉例詞</b>（for example）。",
+      "每個空格看<b>前一句和後一句</b>，找出連結的線索。",
+      "選項的 this、they 一定要能<b>指回前面提到的東西</b>。" ] },
+    { t: "ex", h: "113 例題｜用 This 指回前文",
+      q: '...When he returned, he felt "pretty good." <u>31</u> When people have sprained a muscle or tendon, they are usually advised not to go right back to exercising until the pain goes away.',
+      opts: ["For example, an injured runner might end up cycling and swimming instead of running.",
+             "Over time, researchers have come to realize the importance of exercising when injured.",
+             "Many suggest that most patients can continue with the sport they love.",
+             "This seems to run counter to the common practice."], wide: true, ok: [3],
+      why: "前面說醫生受傷了還去跑步；後面說一般人受傷時通常被建議不要運動。空格要說明「這跟一般做法相反」，<b>This</b> 指的就是前面去跑步這件事。" },
+    { t: "traps", h: "易錯點", traps: [
+      "<b>For example</b> 開頭的選項，前面一定是一個較大的概念，後面接例子。" ],
+      checks: ["把句子放回去讀，前後的指稱和邏輯是否都接得上？"] } ] },
+
+  { name: "閱讀測驗", en: "Reading", c: "--gold", slides: [
+    { t: "overview", h: "閱讀測驗：<em>回原文找證據</em>", lead: "3 篇文章，每篇 4 題，配分最高。",
+      facts: [["35–46", "題號"], ["24 分", "每題 2 分"], ["3 篇", "每篇 4 題"]], tags: ["主旨", "細節", "推論", "字義", "指涉"] },
+    { t: "steps", h: "四步驟解題", steps: [
+      "<b>先看題目</b>，知道要找什麼，再讀文章。",
+      "主旨題看<b>第一段和最後一段</b>。",
+      "細節題<b>回原文找證據</b>，不要靠印象。",
+      "指涉題（this、it 指什麼）<b>往前一兩句</b>找答案。" ] },
+    { t: "ex", h: "113 例題｜指涉題",
+      q: '<span class="n">44.</span>What does "this pioneering procedure" in the second paragraph refer to?',
+      opts: ["100% Fish's mission.", "Oddsson's skin transplant.", "A fundamental change in seafood business.", "A new approach to protect the environment."], ok: [1],
+      why: "同一段前面提到 Oddsson's fish skin transplantation，<b>procedure</b>（手術、程序）指的就是這個魚皮移植。" },
+    { t: "ex", h: "113 例題｜比喻的意思",
+      q: '<span class="n">40.</span>Why does the author use "the blackened heart" in paragraph 2 to describe Moran\'s hometown?',
+      opts: ["The place was severely polluted.", "The town was filled with darkened holes.", "There were many evil-hearted industry owners.", "The laborers mostly wore dark and dirty uniforms."], ok: [0],
+      why: "同一句後面說街道是「黑暗的洞」、河流是「髒水」，可見 <b>blackened</b> 指的是工業革命帶來的污染。" },
+    { t: "traps", h: "易錯點", traps: [
+      "推論題：選項要「<b>從文章可以推得出來</b>」，不是「聽起來合理」。",
+      "選項裡有 <b>only、always、never</b> 這類絕對的字，要特別小心。" ],
+      checks: ["每個答案都能在原文指出是哪一句嗎？"] } ] },
+
+  { name: "混合題", en: "Mixed", c: "--coral", slides: [
+    { t: "overview", h: "混合題：<em>要自己寫字</em>", lead: "一篇文章搭配<b>填充、多選和簡答</b>。",
+      facts: [["47–50", "題號"], ["10 分", "1 個題組"], ["3 種", "填充・多選・簡答"]], tags: ["字形變化", "並列結構", "多選倒扣", "簡答"] },
+    { t: "steps", h: "三種題目怎麼答", steps: [
+      "<b>填充：</b>答案要從文章裡找，而且要依句型改字形（名詞變形容詞、動詞加 -ing）。",
+      "<b>多選：</b>每個選項分開判斷，要「兩者都符合」才選。",
+      "<b>簡答：</b>用文章裡的字回答，簡短、完整。" ] },
+    { t: "ex", h: "113 例題｜填充要改字形",
+      q: "Studies show that animals like jackdaws and turtle ants are able to use <u>47</u> intelligence in both solving problems and <u>48</u> to new challenging environment.",
+      opts: [], ok: [],
+      why: '<span class="a">47. collective　48. adapting</span><ul><li>47：文章說螞蟻 working collectively，空格修飾 intelligence，要改成<b>形容詞 collective</b>。</li><li>48：文章有 adapt to，和前面的 solving 並列，所以要改成 <b>adapting</b>。</li></ul>', full: true },
+    { t: "ex", h: "113 例題｜簡答",
+      q: '<span class="n">50.</span>What is the "disturbance" for jackdaws mentioned in the passage?',
+      opts: [], ok: [],
+      why: '參考答案：<span class="en"><b>The presence of a predator (such as a fox).</b></span><br>直接用文章的字回答：if a predator (such as a fox) is present。', full: true },
+    { t: "traps", h: "易錯點", traps: [
+      "<b>字形沒改就沒分</b>：一定要檢查詞性和並列結構。",
+      "多選題選錯會<b>倒扣分數</b>，沒把握的選項不要選。" ],
+      checks: ["填完念一次：詞性、單複數、時態都對嗎？"] } ] },
+
+  { name: "中譯英", en: "Translation", c: "--sky", slides: [
+    { t: "overview", h: "中譯英：<em>句型正確最重要</em>", lead: "兩句相關的中文翻成英文，看<b>結構正確</b>和<b>用字恰當</b>。",
+      facts: [["2 題", "前後相關"], ["8 分", "每題 4 分"]], tags: ["找主詞", "時態", "介系詞", "冠詞"] },
+    { t: "steps", h: "三步驟解題", steps: [
+      "先找出句子的<b>主詞和動詞</b>，中文主詞常常被省略。",
+      "選一個<b>確定會用的句型</b>，不要硬寫不熟的字。",
+      "寫完檢查<b>時態、單複數和冠詞</b>。" ] },
+    { t: "ex", h: "113 題目｜第 1 題",
+      q: '<span class="zh">每逢選舉季節，總會看到政治人物造訪各地著名廟宇。</span>',
+      opts: [], ok: [], btn: "看參考譯文",
+      why: '<span class="en">Every election season, politicians can always be seen visiting famous temples around the country.</span><ul><li>中文沒有主詞，可以用 politicians 當主詞，改成被動 <b>can be seen + V-ing</b>。</li></ul><small>參考譯文，非官方答案。</small>', full: true },
+    { t: "ex", h: "113 題目｜第 2 題",
+      q: '<span class="zh">除了祈求好的選舉結果，他們也希望展現對在地文化與習俗的尊重。</span>',
+      opts: [], ok: [], btn: "看參考譯文",
+      why: '<span class="en">In addition to praying for good election results, they also hope to show respect for local culture and customs.</span><ul><li>「除了」用 <b>In addition to / Besides</b>，後面接 V-ing。</li></ul><small>參考譯文，非官方答案。</small>', full: true },
+    { t: "traps", h: "易錯點", traps: [
+      "see someone <b>visit / visiting</b> 的動詞形式。",
+      "respect <b>for</b>，不是 respect to。" ],
+      checks: ["每句都有主詞和動詞嗎？時態一致嗎？"] } ] },
+
+  { name: "英文作文", en: "Writing", c: "--violet", slides: [
+    { t: "overview", h: "英文作文：<em>照提示寫兩段</em>", lead: "依提示寫兩段文章，<b>至少 120 字</b>。",
+      facts: [["1 題", "看圖／情境"], ["20 分", "配分最高的一題"], ["120+", "字數下限"]], tags: ["主題句", "分段", "理由與例子", "檢查"] },
+    { t: "steps", h: "四步驟寫作", steps: [
+      "先把提示的要求<b>逐條列出</b>：第一段寫什麼、第二段寫什麼。",
+      "每段第一句寫<b>主題句</b>，直接回答提示。",
+      "每段用 <b>2 到 3 個理由或例子</b>支撐。",
+      "最後檢查<b>字數、時態和拼字</b>。" ] },
+    { t: "ex", h: "113 題目｜機器人小幫手",
+      q: '<span class="zh">三張圖：First Heartbreak、Caring What Others Think、Mood Swings。如果有一個機器人小幫手可以幫你解決其中一個問題，你會選哪一個？第一段說明你最想解決哪一個問題和原因；第二段說明你希望機器人具備什麼特質或能力，以及怎麼和你分工合作。</span>',
+      opts: [], ok: [], btn: "看段落架構",
+      why: '<ul><li><b>第一段主題句：</b><span class="en">Of the three problems, the one I most want my robot helper to solve is mood swings.</span></li><li><b>第一段內容：</b>原因 1、原因 2，加一個自己的例子。</li><li><b>第二段主題句：</b><span class="en">To deal with this problem, I hope my robot helper will be patient and observant.</span></li><li><b>第二段內容：</b>機器人做什麼、我做什麼（分工），最後一句收尾。</li></ul>', full: true },
+    { t: "traps", h: "易錯點", traps: [
+      "漏寫提示要求的任何一部分都會被扣分，最常漏掉第二段的<b>「分工合作」</b>。",
+      "寫自己會寫的字，<b>句子正確比用難字重要</b>。" ],
+      checks: ["想練真題？到大考中心網站下載歷屆試題與答案。"] } ] },
+];
+
+const KIND = { overview: "速覽", steps: "解題步驟", ex: "113 例題", traps: "易錯點" };
+const $ = id => document.getElementById(id);
+const root = getComputedStyle(document.documentElement);
+const col = v => root.getPropertyValue(v).trim();
+let d = 0, s = 0;
+
+function renderTabs() {
+  $("tabs").innerHTML = DECKS.map((k, i) =>
+    `<button class="tab${i === d ? " on" : ""}" role="tab" style="--c:${col(k.c)}" data-i="${i}">${k.name}<small>${k.en}</small></button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => go(+b.dataset.i, 0));
+  $("tabs").querySelector(".on").scrollIntoView({ inline: "center", block: "nearest" });
+}
+
+function slideHTML(x) {
+  if (x.t === "overview") return `<h2>${x.h}</h2><p class="lead">${x.lead}</p>
+    <div class="facts">${x.facts.map(f => `<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div>
+    <div class="tags">${x.tags.map(t => `<span>${t}</span>`).join("")}</div>`;
+  if (x.t === "steps") return `<h2>${x.h}</h2><ol class="steps">${x.steps.map(t => `<li><span>${t}</span></li>`).join("")}</ol>`;
+  if (x.t === "traps") return `<h2>${x.h}</h2>${x.traps.map(t => `<div class="trap"><span>${t}</span></div>`).join("")}
+    ${x.checks.map(t => `<div class="trap check"><span>${t}</span></div>`).join("")}`;
+  const L = "ABCD";
+  const opts = x.opts.length ? `<div class="opts${x.wide ? " wide" : ""}">${x.opts.map((o, i) =>
+    `<div class="opt${x.ok.includes(i) ? " ok" : ""}">${x.raw ? o : `<b>(${L[i]})</b>${o}`}</div>`).join("")}</div>` : "";
+  const a = x.full ? x.why : `<span class="a">答案 ${x.ok.map(i => x.raw ? x.opts[i].split(" ")[0] : `(${L[i]})`).join("")}</span>${x.why}`;
+  return `<h2>${x.h}</h2><div class="q">${x.q}</div>${opts}
+    <button class="reveal">${x.btn || "看答案與解析"}</button><div class="ans">${a}</div>`;
+}
+
+function render(dir = 0) {
+  const k = DECKS[d], x = k.slides[s], card = $("card");
+  card.style.setProperty("--c", col(k.c));
+  card.innerHTML = `
+    <div class="chead"><div class="kind"><i>${k.name}</i><span>${KIND[x.t]}</span></div><div class="pg">${s + 1} / ${k.slides.length}</div></div>
+    <div class="body"><div class="inner">${slideHTML(x)}</div></div>
+    <div class="cfoot"><div class="dots">${k.slides.map((_, i) => `<button class="dot${i === s ? " on" : ""}" data-i="${i}" aria-label="第 ${i + 1} 張"></button>`).join("")}</div>
+      <div class="src">${x.t === "ex" ? "例題出處：大考中心 113 學測英文　僅供教學使用　" : ""}<a href="https://www.ceec.edu.tw/" target="_blank" rel="noopener">大考中心歷屆試題</a></div></div>`;
+  card.querySelectorAll(".dot").forEach(b => b.onclick = () => go(d, +b.dataset.i));
+  const r = card.querySelector(".reveal");
+  if (r) r.onclick = () => { card.querySelector(".inner").classList.add("shown"); };
+  card.classList.remove("in-r", "in-l"); void card.offsetWidth;
+  if (dir) card.classList.add(dir > 0 ? "in-r" : "in-l");
+  $("prev").disabled = d === 0 && s === 0;
+  $("next").disabled = d === DECKS.length - 1 && s === k.slides.length - 1;
+}
+
+function go(nd, ns) {
+  const dir = nd * 100 + ns > d * 100 + s ? 1 : -1;
+  const tabChange = nd !== d; d = nd; s = ns;
+  if (tabChange) renderTabs();
+  render(dir);
+}
+function step(n) {
+  let nd = d, ns = s + n;
+  if (ns < 0) { if (d === 0) return; nd = d - 1; ns = DECKS[nd].slides.length - 1; }
+  else if (ns >= DECKS[d].slides.length) { if (d === DECKS.length - 1) return; nd = d + 1; ns = 0; }
+  go(nd, ns);
+}
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+
+/* 左右滑動切換（手機） */
+let sx = null, sy = 0;
+$("card").addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") { sx = e.clientX; sy = e.clientY; } });
+$("card").addEventListener("pointerup", e => {
+  if (sx === null) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) step(dx < 0 ? 1 : -1);
+});
+$("card").addEventListener("pointercancel", () => sx = null);
+
+/* 網址參數可直接開到某張：?d=題型序號&s=第幾張（從 0 起算）&open=1 */
+const qs = new URLSearchParams(location.search);
+d = Math.min(DECKS.length - 1, Math.max(0, +qs.get("d") || 0));
+s = Math.min(DECKS[d].slides.length - 1, Math.max(0, +qs.get("s") || 0));
+renderTabs(); render();
+if (qs.get("open")) document.querySelector(".reveal")?.click();
+
+/* 背景粒子（和資源牆同風格） */
+const cv = $("bg"), ctx = cv.getContext("2d");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W, H, pts = [];
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.round(Math.min(45, W * H / 22000));
+  pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22, g: Math.random() < 0.15 }));
+}
+function frame() {
+  ctx.clearRect(0, 0, W, H);
+  const L = Math.min(130, W / 6);
+  for (const p of pts) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; }
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], dd = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dd < L) { ctx.strokeStyle = `rgba(59,179,169,${(1 - dd / L) * 0.3})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+  for (const p of pts) { ctx.fillStyle = p.g ? "rgba(242,183,5,0.85)" : "rgba(160,220,215,0.6)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.g ? 1.7 : 1.2, 0, 7); ctx.fill(); }
+  if (!reduce) setTimeout(() => requestAnimationFrame(frame), document.hidden ? 500 : 0);
+}
+addEventListener("resize", resize);
+resize(); frame();
+</script>
+</body>
+</html>
