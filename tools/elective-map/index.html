@@ -133,13 +133,13 @@
 
 <script>
 /* ========== 課程資料（依 115 學年度課程計畫書）==========
-   type：req 校訂必修／multi 多元選修／adv 加深加廣選修／life 高三生活應用選修
+   type：req 校訂必修／multi 多元選修／adv 加深加廣（高三全體必選，補足英文時數）／life 高三生活應用選修
    g：年級（1/2/3）　sem：開課學期　t：授課老師（英文稱呼，與名片牆一致）
    換學年時更新這個陣列即可 */
 const TYPES = {
   req:   { name: "校訂必修",     c: "--sky" },
   multi: { name: "多元選修",     c: "--gold" },
-  adv:   { name: "加深加廣選修", c: "--coral" },
+  adv:   { name: "加深加廣必選", c: "--coral" },
   life:  { name: "高三應用選修", c: "--mint" },
 };
 const COURSES = [
@@ -189,20 +189,20 @@ const COURSES = [
     who: "對美感、設計與國際視野有興趣的高三同學。" },
   { type: "adv", g: 3, ico: "✍️", name: "英文作文", en: "English Composition", sem: "三上", cr: 2, t: "Ms. Chuang、Mr. Lin、Ms. Chen、Ms. Chu、Ms. Wang",
     short: "從段落寫作到完整文章，練好學測與分科的作文。",
-    desc: "部定加深加廣選修。練習主題句、段落發展與文章組織，熟悉看圖寫作、主題寫作等大考題型。",
+    desc: "部定加深加廣課程，本校高三全體必選，補足英文課時數。練習主題句、段落發展與文章組織，熟悉看圖寫作、主題寫作等大考題型。",
     units: ["主題句與段落發展", "文章組織與連接詞", "看圖寫作與主題寫作", "修改與互評"],
     eval: "依授課老師規定",
-    who: "準備學測、分科英文作文的高三同學。" },
+    who: "全體高三必選。幫助準備學測、分科的英文作文。" },
   { type: "adv", g: 3, ico: "🗣️", name: "英語聽講", en: "English Listening and Speaking", sem: "三下", cr: 2, t: "",
     short: "加強英語聽力理解與口語表達。",
-    desc: "部定加深加廣選修，加強英語聽力理解與口語表達能力。",
+    desc: "部定加深加廣課程，本校高三全體必選，補足英文課時數。加強英語聽力理解與口語表達能力。",
     units: [], eval: "依授課老師規定",
-    who: "想加強英語聽說能力的高三同學。" },
+    who: "全體高三必選。" },
   { type: "adv", g: 3, ico: "📖", name: "英文閱讀與寫作", en: "English Reading and Writing", sem: "三下", cr: 2, t: "",
     short: "讀不同類型的文章，並練習用英文寫出回應。",
-    desc: "部定加深加廣選修，透過閱讀不同文體的文章，培養閱讀理解與寫作能力。",
+    desc: "部定加深加廣課程，本校高三全體必選，補足英文課時數。透過閱讀不同文體的文章，培養閱讀理解與寫作能力。",
     units: [], eval: "依授課老師規定",
-    who: "想加強英文讀寫、準備升大學的高三同學。" },
+    who: "全體高三必選。" },
 
   { type: "life", g: 3, ico: "🎵", name: "英美流行音樂賞析", en: "English Pop Music Appreciation", sem: "三上、三下", cr: 2, t: "Ms. Chuang",
     short: "欣賞英美流行歌曲，從歌詞學英文、聊文化。",
