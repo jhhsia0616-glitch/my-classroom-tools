@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜學測倒數＋每日單字</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B1830; --deep: #070F20;
+    --teal: #3BB3A9; --gold: #F2B705; --coral: #F26B5B; --sky: #5AB0FF; --mint: #4FD1A5;
+    --gap: clamp(6px, 1.6vmin, 16px);
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(10px, min(1.5vw, 3.6vh), 20px); }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Noto Sans TC", Montserrat, sans-serif; color: #fff;
+    background: radial-gradient(ellipse at 30% 0%, #17305A 0%, var(--navy) 55%, var(--deep) 100%);
+    padding: var(--gap);
+  }
+  canvas#bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .wrap { position: relative; z-index: 1; height: 100%; display: grid; gap: var(--gap); grid-template-columns: 1fr 1.45fr; }
+  .panel {
+    position: relative; min-width: 0; min-height: 0; overflow: hidden;
+    border-radius: 1.1rem; padding: 1.1rem 1.4rem;
+    background: linear-gradient(150deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025));
+    border: 1px solid rgba(255,255,255,0.13);
+    display: flex; flex-direction: column;
+  }
+  .lab { font: 800 0.72rem Montserrat, sans-serif; letter-spacing: 0.28em; color: var(--teal); }
+  .lab b { color: var(--gold); }
+
+  /* 倒數 */
+  .cd { border-color: rgba(242,183,5,0.4);
+    background: radial-gradient(circle at 100% 0%, rgba(242,183,5,0.2), transparent 55%), linear-gradient(150deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025)); }
+  .cd .mid { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.3rem; min-height: 0; }
+  .ev { font-weight: 900; font-size: 1.35rem; }
+  .ev small { font-weight: 700; font-size: 0.75em; color: rgba(255,255,255,0.65); margin-left: 0.4em; }
+  .big { display: flex; align-items: baseline; gap: 0.4rem; line-height: 1; }
+  .big b { font: 900 5.6rem Montserrat, sans-serif; color: var(--gold); text-shadow: 0 0 2rem rgba(242,183,5,0.35); font-variant-numeric: tabular-nums; }
+  .big span { font-weight: 900; font-size: 1.6rem; }
+  .hms { display: flex; gap: 0.4rem; }
+  .hms div { min-width: 3.2rem; text-align: center; background: rgba(0,0,0,0.25); border-radius: 0.5rem; padding: 0.25rem 0.3rem; }
+  .hms b { display: block; font: 800 1.35rem Montserrat, sans-serif; font-variant-numeric: tabular-nums; }
+  .hms small { font-size: 0.65rem; color: rgba(255,255,255,0.6); }
+  .msg { font-weight: 900; font-size: 2.2rem; color: var(--gold); line-height: 1.3; }
+  .next { font-size: 0.82rem; color: rgba(255,255,255,0.7); }
+  .next b { color: #fff; }
+
+  /* 每日單字 */
+  .wd { border-color: rgba(59,179,169,0.4);
+    background: radial-gradient(circle at 100% 0%, rgba(59,179,169,0.18), transparent 55%), linear-gradient(150deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025)); }
+  .wtop { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
+  .navs { display: flex; gap: 0.3rem; align-items: center; }
+  .navs button {
+    font: 800 0.8rem "Noto Sans TC", Montserrat, sans-serif; color: #fff; cursor: pointer;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px;
+    min-width: 1.9rem; height: 1.9rem; padding: 0 0.6rem;
+  }
+  .navs button:hover { background: rgba(255,255,255,0.16); }
+  .navs .today { display: none; }
+  .navs .today.show { display: inline-block; background: var(--teal); color: var(--navy); border-color: var(--teal); }
+  .wmid { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.45rem; min-height: 0; }
+  .wline { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+  .word { font: 900 3.4rem Montserrat, sans-serif; letter-spacing: 0.01em; line-height: 1.05; }
+  .say {
+    width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; cursor: pointer; flex: 0 0 auto;
+    background: var(--teal); color: var(--navy); display: grid; place-items: center;
+    box-shadow: 0 0 0 0 rgba(59,179,169,0.6); transition: transform 0.2s;
+  }
+  .say:hover { transform: scale(1.08); }
+  .say.on { animation: ring 1s infinite; }
+  @keyframes ring { 70% { box-shadow: 0 0 0 0.7rem transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .say svg { width: 55%; height: 55%; }
+  .mean { font-size: 1.15rem; font-weight: 700; }
+  .mean i { font: italic 700 0.95rem Montserrat, sans-serif; color: var(--teal); margin-right: 0.5em; }
+  .ex { background: rgba(0,0,0,0.22); border-left: 4px solid var(--teal); border-radius: 0.6rem; padding: 0.55rem 0.9rem; }
+  .ex .en { font: 600 1.05rem/1.5 Montserrat, sans-serif; }
+  .ex .en mark { background: none; color: var(--gold); font-weight: 800; }
+  .ex .zh { font-size: 0.88rem; color: rgba(255,255,255,0.7); margin-top: 0.15rem; }
+  .wd.flip .wmid { animation: fade 0.35s ease; }
+  @keyframes fade { from { transform: translateY(6px); } }
+
+  /* 直的或窄的嵌入框：上下排 */
+  @media (max-aspect-ratio: 4/3) {
+    html { font-size: clamp(10px, min(3.2vw, 2vh), 18px); }
+    .wrap { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .cd .mid { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; }
+    .big b { font-size: 4rem; }
+  }
+  /* 很矮的框：倒數只留天數 */
+  @media (max-height: 260px) {
+    .hms, .next { display: none; }
+    .panel { padding: 0.7rem 1rem; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="wrap">
+  <section class="panel cd">
+    <div class="lab">GSAT <b>COUNTDOWN</b></div>
+    <div class="mid" id="cd"></div>
+  </section>
+  <section class="panel wd" id="wd">
+    <div class="wtop">
+      <div class="lab">WORD OF THE DAY · <b id="wdate"></b></div>
+      <div class="navs">
+        <button class="today" id="today">今天</button>
+        <button id="prev" aria-label="前一天">‹</button>
+        <button id="next" aria-label="後一天">›</button>
+      </div>
+    </div>
+    <div class="wmid" id="wmid"></div>
+  </section>
+</div>
+
+<script src="words.js"></script>
+<script>
+/* ========== 考試日程（台灣時間） ==========
+   資料來源：大考中心「116 學年度考試重要試務日期」。
+   依序倒數第一個還沒結束的項目；換年度時改這裡就好 */
+const EVENTS = [
+  { name: "116 學測", start: "2027-01-22", end: "2027-01-24", sub: "1/22（五）– 1/24（日）", during: "學測進行中<br>泰山加油！" },
+  { name: "學測成績公布", start: "2027-02-25", end: "2027-02-25", sub: "2/25（四）", during: "今天公布成績<br>辛苦了！" },
+  { name: "116 分科測驗", start: "2027-07-10", end: "2027-07-11", sub: "7/10（六）– 7/11（日）", during: "分科測驗進行中<br>泰山加油！" },
+];
+const TW = 8 * 3600e3;                                         // 台灣 UTC+8
+const twDate = s => Date.parse(s + "T00:00:00+08:00");
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+
+function tick() {
+  const now = Date.now();
+  const i = EVENTS.findIndex(e => now < twDate(e.end) + 86400e3);
+  const box = $("cd");
+  if (i < 0) { box.innerHTML = `<div class="msg">今年的大考都結束了<br>明年見！</div>`; return; }
+  const e = EVENTS[i], st = twDate(e.start), nx = EVENTS[i + 1];
+  const nextHTML = nx ? `<div class="next">下一站：<b>${nx.name}</b> ${nx.sub}</div>` : "";
+  if (now >= st) { box.innerHTML = `<div class="msg">${e.during}</div>${nextHTML}`; return; }
+  const ms = st - now, d = Math.floor(ms / 86400e3), h = Math.floor(ms / 3600e3) % 24, m = Math.floor(ms / 60e3) % 60, s = Math.floor(ms / 1e3) % 60;
+  box.innerHTML = `
+    <div><div class="ev">${e.name}<small>${e.sub}</small></div>
+    <div class="big"><span>還有</span><b>${d}</b><span>天</span></div></div>
+    <div><div class="hms"><div><b>${pad(h)}</b><small>時</small></div><div><b>${pad(m)}</b><small>分</small></div><div><b>${pad(s)}</b><small>秒</small></div></div>
+    ${nextHTML}</div>`;
+}
+tick(); setInterval(tick, 1000);
+
+/* ========== 每日單字：依台灣日期輪替 ========== */
+const W = window.WORDS;
+const todayN = () => Math.floor((Date.now() + TW) / 86400e3);
+let off = 0;
+function showWord(anim) {
+  const n = todayN() + off, w = W[((n % W.length) + W.length) % W.length];
+  const dt = new Date(n * 86400e3);
+  $("wdate").textContent = `${dt.getUTCMonth() + 1}/${dt.getUTCDate()}`;
+  $("today").classList.toggle("show", off !== 0);
+  const ex = w[3].replace(/\*(.+?)\*/g, "<mark>$1</mark>");
+  $("wmid").innerHTML = `
+    <div class="wline"><div class="word">${w[0]}</div>
+      <button class="say" id="say" aria-label="朗讀"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button></div>
+    <div class="mean"><i>${w[1]}</i>${w[2]}</div>
+    <div class="ex"><div class="en">${ex}</div><div class="zh">${w[4]}</div></div>`;
+  $("say").onclick = () => speak(w[0] + ". " + w[3].replace(/\*/g, ""));
+  if (anim) { const c = $("wd"); c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); }
+}
+function speak(t) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(v => /^en[-_]US/i.test(v.lang)); if (v) u.voice = v;
+  const b = $("say"); b.classList.add("on"); u.onend = u.onerror = () => b.classList.remove("on");
+  speechSynthesis.speak(u);
+}
+$("prev").onclick = () => { off--; showWord(true); };
+$("next").onclick = () => { off++; showWord(true); };
+$("today").onclick = () => { off = 0; showWord(true); };
+showWord();
+/* 過午夜自動換字 */
+let lastDay = todayN();
+setInterval(() => { if (todayN() !== lastDay) { lastDay = todayN(); off = 0; showWord(true); } }, 30e3);
+
+/* 背景粒子（和其他工具同風格，較稀疏） */
+const cv = $("bg"), ctx = cv.getContext("2d");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let CW, CH, pts = [];
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  CW = innerWidth; CH = innerHeight;
+  cv.width = CW * dpr; cv.height = CH * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.round(Math.min(40, CW * CH / 22000));
+  pts = Array.from({ length: n }, () => ({ x: Math.random() * CW, y: Math.random() * CH, vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22, g: Math.random() < 0.15 }));
+}
+function frame() {
+  ctx.clearRect(0, 0, CW, CH);
+  const L = Math.min(130, CW / 6);
+  for (const p of pts) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > CW) p.vx *= -1; if (p.y < 0 || p.y > CH) p.vy *= -1; }
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], dd = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dd < L) { ctx.strokeStyle = `rgba(59,179,169,${(1 - dd / L) * 0.3})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+  for (const p of pts) { ctx.fillStyle = p.g ? "rgba(242,183,5,0.85)" : "rgba(160,220,215,0.6)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.g ? 1.7 : 1.2, 0, 7); ctx.fill(); }
+  if (!reduce) setTimeout(() => requestAnimationFrame(frame), document.hidden ? 500 : 0);
+}
+addEventListener("resize", resize);
+resize(); frame();
+</script>
+</body>
+</html>
