@@ -24,7 +24,7 @@
 - `tools/english-promo-video/`：英文科 30 秒宣傳短片（Remotion 動畫，素材取自英文科網站，背景音樂程式合成）
 - `tools/ai-hero-banner/`：英文科網站 AI 動態主視覺橫幅（神經網路粒子＋打字機標語，GitHub Pages 發佈後嵌入 Google 協作平台）
 - `tools/daily-slang-card/`：每日一句流行口語翻轉卡（31 句對應 AI 語言小劇場，瀏覽器語音朗讀，GitHub Pages 發佈後嵌入網站）
-- `tools/exchange-globe/`：國際交流 3D 地球儀（從泰山連線到美日韓澳 4 所夥伴學校，顯示距離與當地時間，學校資料在 SCHOOLS 陣列）
+- `tools/exchange-globe/`：國際交流 3D 地球儀（從泰山連線到美日韓澳 7 所夥伴學校，顯示距離與當地時間，學校資料在 SCHOOLS 陣列）
 - `tools/teacher-sketch/`：師資陣容素描動畫（已從網站撤下，改用 teacher-cards；但 img/ 是名片牆的照片來源，不可刪；肖像已獲同意公開）
 - `tools/theater-wall/`：AI 語言小劇場 3D 影片牆（coverflow 輪播 31 部影片，可篩選英／日語、點擊播放，嵌入網站）
 - `tools/home-nav/`：首頁科技風互動導覽（6 張玻璃卡片＋粒子背景，取代原插畫圖卡；嵌入框不能切換整頁，連結一律新分頁開啟，資料在 CARDS 陣列）

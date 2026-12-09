@@ -42,6 +42,8 @@
     gap: clamp(6px, 1.4vh, 14px);
     padding: 3% 3% 3% 0;
   }
+  /* 7 所學校：寬框改兩欄，統計框不會被擠出畫面 */
+  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(6px, 1.2vh, 12px); }
   .school {
     display: flex; align-items: center; gap: 12px;
     padding: clamp(6px, 1.4vh, 14px) 16px;
@@ -132,6 +134,7 @@ const SCHOOLS = [
   { flag: "🇰🇷", zh: "韓國驪江高中", en: "Yeogang High School", theme: "友誼不斷線：雲端再相聚", lon: 127.63, lat: 37.3, tz: "Asia/Seoul", color: "#7FD6FF", labelLeft: true, labelDy: 18 },
   { flag: "🇰🇷", zh: "首爾東丘高中", en: "Donggu High School, Seoul", theme: "本學期新夥伴：與首爾連線", lon: 126.98, lat: 37.57, tz: "Asia/Seoul", color: "#B49CFF", labelLeft: true, labelDy: -6, isNew: true },
   { flag: "🇯🇵", zh: "日本上田高校", en: "Nagano Prefectural Ueda High School", theme: "本學期新夥伴：與長野上田連線", lon: 138.25, lat: 36.4, tz: "Asia/Tokyo", color: "#FFB86B", labelDy: -6, isNew: true },
+  { flag: "🇯🇵", zh: "日本高遠高校", en: "Nagano Prefectural Takato High School", theme: "本學期新夥伴：與長野高遠連線", lon: 138.06, lat: 35.83, tz: "Asia/Tokyo", color: "#6BE3A0", labelDy: 60, isNew: true },
   { flag: "🇦🇺", zh: "澳洲柯林達中學", en: "Corinda State High School", theme: "跨越赤道的青春連線", lon: 152.98, lat: -27.54, tz: "Australia/Brisbane", color: "#F2B705" },
 ];
 
