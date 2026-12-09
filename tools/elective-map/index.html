@@ -107,6 +107,8 @@
     .foot .legend { display: none; }
   }
   .gtabs { display: none; gap: 0.35rem; }
+  .full { display: none; align-self: center; font-weight: 900; font-size: 0.85rem; color: var(--navy); background: var(--gold); text-decoration: none; border-radius: 999px; padding: 0.35em 0.95em; white-space: nowrap; }
+  @media (max-height: 420px) { .full { display: inline-block; } }
   @media (max-height: 360px) { .head { display: none; } .foot { display: none; } }
 </style>
 </head>
@@ -120,6 +122,7 @@
   </div>
   <div class="filters" id="filters"></div>
   <div class="filters gtabs" id="gtabs"></div>
+  <a class="full" href="./" target="_blank" rel="noopener">全螢幕 ↗</a>
 </div>
 
 <div class="map" id="map"></div>
