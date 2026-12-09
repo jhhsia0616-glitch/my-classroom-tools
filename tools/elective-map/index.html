@@ -66,6 +66,8 @@
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .chip { font-style: normal; display: inline-block; font-size: 0.66rem; font-weight: 800; border-radius: 0.35em; padding: 0.1em 0.5em; margin-top: 0.3rem; margin-right: 0.25rem;
     color: var(--navy); background: var(--c); }
+  .chip.new { background: var(--gold); animation: glow 1.6s ease-in-out infinite alternate; }
+  @keyframes glow { to { box-shadow: 0 0 0.6rem rgba(242,183,5,0.8); } }
   .chip.g { background: rgba(255,255,255,0.14); color: #fff; }
   .empty { font-size: 0.85rem; color: rgba(255,255,255,0.4); text-align: center; padding: 1rem 0; }
 
@@ -124,7 +126,7 @@
 
 <div class="foot">
   <div class="legend" id="legend"></div>
-  <div>資料來源：泰山高中 115 學年度課程計畫　點課程看詳細內容</div>
+  <div>資料來源：泰山高中 115 學年度課程計畫（NEW 為 116 學年度新課程）　點課程看詳細內容</div>
 </div>
 
 <div id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
@@ -180,6 +182,11 @@ const COURSES = [
     eval: "依課程規定",
     who: "想交外國朋友、對國際交流或出國有興趣的同學。" },
 
+  { type: "life", g: 3, ico: "🎨", name: "美感泰度：世界視角與生活設計", en: "", sem: "116 學年度新開設", cr: 0, t: "", isNew: true,
+    short: "配合學校新願景與學生圖像推出的新課程，從世界視角看美感與生活設計。",
+    desc: "116 學年度高三新開設的選修課，配合學校願景與學生圖像的調整而推出。以世界視角出發，探索美感與生活中的設計。",
+    units: [], eval: "詳細內容將於課程計畫公布後更新",
+    who: "對美感、設計與國際視野有興趣的高三同學。" },
   { type: "adv", g: 3, ico: "✍️", name: "英文作文", en: "English Composition", sem: "三上", cr: 2, t: "Ms. Chuang、Mr. Lin、Ms. Chen、Ms. Chu、Ms. Wang",
     short: "從段落寫作到完整文章，練好學測與分科的作文。",
     desc: "部定加深加廣選修。練習主題句、段落發展與文章組織，熟悉看圖寫作、主題寫作等大考題型。",
@@ -238,7 +245,7 @@ function renderMap() {
     return `<section class="col${g === cg ? " cur" : ""}"><h3>${GN[g]}<small>${GE[g]}</small><em>${list.length} 門</em></h3><div class="list">${
       list.length ? list.map(([c, i]) => `<button class="course" style="--c:${col(TYPES[c.type].c)};animation-delay:${(k++) * 40}ms" data-i="${i}">
         <div class="ico">${c.ico}</div><div class="ct"><b>${c.name}</b><span>${c.short}</span>
-        <i class="chip">${TYPES[c.type].name}</i><i class="chip g">${c.sem}・${c.cr} 學分</i></div></button>`).join("")
+        <i class="chip">${TYPES[c.type].name}</i>${c.isNew ? `<i class="chip new">NEW</i>` : ""}<i class="chip g">${c.sem}${c.cr ? `・${c.cr} 學分` : ""}</i></div></button>`).join("")
       : `<div class="empty">這個年級沒有這類課程</div>`}</div></section>`;
   }).join("");
   $("map").querySelectorAll(".course").forEach(b => b.onclick = () => openC(+b.dataset.i));
@@ -248,8 +255,8 @@ function openC(i) {
   const c = COURSES[i], T = TYPES[c.type];
   $("sheet").style.setProperty("--c", col(T.c));
   $("sheet").innerHTML = `<button class="x" aria-label="關閉">✕</button>
-    <h2>${c.ico} ${c.name}</h2><div class="eng">${c.en}</div>
-    <div class="meta"><span class="k">${T.name}</span><span>${GN[c.g]}・${c.sem}</span><span>${c.cr} 學分</span>${c.t ? `<span>${c.t}</span>` : ""}</div>
+    <h2>${c.ico} ${c.name}</h2>${c.en ? `<div class="eng">${c.en}</div>` : ""}
+    <div class="meta"><span class="k">${T.name}</span><span>${GN[c.g]}・${c.sem}</span>${c.cr ? `<span>${c.cr} 學分</span>` : ""}${c.t ? `<span>${c.t}</span>` : ""}</div>
     <p>${c.desc}</p>
     ${c.units.length ? `<h4>上課內容</h4><ul>${c.units.map(u => `<li>${u}</li>`).join("")}</ul>` : ""}
     <h4>評量方式</h4><p style="margin:0">${c.eval}</p>
