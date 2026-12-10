@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜最新消息跑馬燈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B1830; --deep: #070F20;
+    --teal: #3BB3A9; --gold: #F2B705; --coral: #F26B5B; --sky: #5AB0FF; --mint: #4FD1A5;
+    /* 協作平台的嵌入框在手機上會等比例縮得很矮，所以字級跟著框的高度走 */
+    --fs: clamp(11px, 30vh, 22px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  body { font-family: "Noto Sans TC", system-ui, sans-serif; color: #EAF2FF; }
+  .bar {
+    position: fixed; inset: 0; display: flex; align-items: center; overflow: hidden;
+    background: linear-gradient(90deg, var(--deep), var(--navy) 30%, #10264A);
+    border-radius: min(999px, 50vh);
+    border: 1px solid rgba(90,176,255,0.25);
+  }
+  /* 左邊標籤 */
+  .tag {
+    flex: none; height: 100%; display: flex; align-items: center; gap: 0.5em;
+    padding: 0 1.1em 0 1.3em; font: 900 calc(var(--fs) * 0.8) Montserrat, sans-serif; letter-spacing: 0.12em;
+    color: var(--navy); background: var(--gold); position: relative; z-index: 2;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 100%, 0 100%); padding-right: 1.6em;
+  }
+  .tag .zh { font: 900 calc(var(--fs) * 0.85) "Noto Sans TC", sans-serif; letter-spacing: 0.05em; }
+  .dot { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 0 rgba(242,107,91,0.7); animation: ping 1.6s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 0.6em rgba(242,107,91,0); } 100% { box-shadow: 0 0 0 0 rgba(242,107,91,0); } }
+  /* 跑道：內容複製兩份，捲到一半時無縫接回開頭 */
+  .lane {
+    flex: 1; min-width: 0; height: 100%; overflow: hidden; position: relative;
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 94%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 94%, transparent);
+  }
+  .track { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: center; white-space: nowrap; will-change: transform; animation: run var(--dur, 60s) linear infinite; }
+  .bar:hover .track, .track:focus-within { animation-play-state: paused; }
+  @keyframes run { to { transform: translateX(-50%); } }
+  .item {
+    display: inline-flex; align-items: center; gap: 0.45em; padding: 0 1.6em; height: 100%;
+    font-size: var(--fs); font-weight: 500; color: #EAF2FF; text-decoration: none;
+  }
+  .item b { font-weight: 900; color: var(--c, var(--gold)); }
+  .item .k {
+    font-size: 0.72em; font-weight: 700; padding: 0.12em 0.6em; border-radius: 999px;
+    color: var(--c, var(--gold)); border: 1px solid currentColor; letter-spacing: 0.05em;
+  }
+  .item .go { font-size: 0.8em; opacity: 0.6; }
+  a.item:hover { color: #fff; }
+  a.item:hover .go { opacity: 1; }
+  .sep { color: rgba(234,242,255,0.3); font-size: calc(var(--fs) * 0.7); }
+  @media (max-width: 520px) { .tag .en { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .track { animation: none; position: static; overflow-x: auto; }
+    .lane { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tag"><span class="dot"></span><span class="en">LATEST</span><span class="zh">最新消息</span></div>
+  <div class="lane"><div class="track" id="track"></div></div>
+</div>
+<script>
+/* ===== 消息清單：新增、刪除都改這裡 =====
+   kind 小標籤；c 顏色；html 內容（<b> 會變色）；link 點下去開新分頁（可省略）
+   until：這天之後自動不顯示（可省略，格式 YYYY-MM-DD，台灣時間） */
+const SITE = "https://sites.google.com/tssh.ntpc.edu.tw/english/";
+const NEWS = [
+  { kind: "榮譽", c: "--gold",  html: "高二甲班同學榮獲 115 學年度全國高中英語演講比賽<b>北二區優勝</b>（2026/11）", link: SITE + "優異表現" },
+  { kind: "倒數", c: "--coral", countdown: { name: "116 學測", start: "2027-01-22", end: "2027-01-24", sub: "1/22–1/24" } },
+  { kind: "榮譽", c: "--gold",  html: "本校學生榮獲 114 學年度全國高中英文單字大賽<b>北區二等獎</b>", link: SITE + "優異表現" },
+  { kind: "交流", c: "--mint",  html: "新夥伴學校：<b>日本長野高遠高校</b>，國際交流再添一站", link: SITE + "學習資源" },
+  { kind: "新課", c: "--sky",   html: "116 學年度高三新開選修「<b>美感泰度：世界視角與生活設計</b>」", link: SITE + "學習資源" },
+  { kind: "上線", c: "--teal",  html: "學測英文<b>題型攻略卡</b>上線：8 種題型 × 113 學測例題", link: SITE + "學習資源" },
+  { kind: "上線", c: "--teal",  html: "<b>每日一句流行口語</b>：31 部 AI 語言小劇場，每天換一句", link: SITE + "ai-語言小劇場" },
+  { kind: "上線", c: "--teal",  html: "<b>每日單字</b>：118 個學測高頻字每天輪替，還能朗讀" },
+];
+
+const DAY = 86400e3, TW = 8 * 3600e3;
+const twDay = ms => Math.floor((ms + TW) / DAY);          // 台灣日期的天數編號
+const dayOf = s => twDay(Date.parse(s + "T00:00:00+08:00"));
+function countdownHTML(e) {
+  const today = twDay(Date.now()), a = dayOf(e.start), z = dayOf(e.end);
+  if (today > z) return null;                               // 考完就自動消失
+  if (today >= a) return `<b>${e.name}</b>進行中，泰山加油！`;
+  return `距離 <b>${e.name}</b>（${e.sub}）還有 <b>${a - today}</b> 天`;
+}
+function itemHTML(n) {
+  const html = n.countdown ? countdownHTML(n.countdown) : n.html;
+  if (!html) return "";
+  const style = `style="--c:var(${n.c})"`;
+  const inner = `<span class="k">${n.kind}</span><span>${html}</span>`;
+  return n.link
+    ? `<a class="item" ${style} href="${n.link}" target="_blank" rel="noopener">${inner}<span class="go">↗</span></a>`
+    : `<span class="item" ${style}>${inner}</span>`;
+}
+const live = NEWS.filter(n => !n.until || twDay(Date.now()) <= dayOf(n.until));
+const once = live.map(itemHTML).filter(Boolean).join('<span class="sep">◆</span>') + '<span class="sep">◆</span>';
+const track = document.getElementById("track");
+track.innerHTML = once + once;
+
+/* 速度固定（每秒移動約 6 個字寬），不管消息多少、框多大，閱讀速度都一樣 */
+function setSpeed() {
+  const fs = parseFloat(getComputedStyle(track.querySelector(".item") || track).fontSize) || 16;
+  track.style.setProperty("--dur", (track.scrollWidth / 2) / (fs * 6) + "s");
+}
+setSpeed();
+document.fonts && document.fonts.ready.then(setSpeed);
+addEventListener("resize", setSpeed);
+</script>
+</body>
+</html>
