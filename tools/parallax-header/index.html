@@ -29,23 +29,29 @@
     font: 900 64px Montserrat, sans-serif; letter-spacing: 0.32em; color: #F2B705;
     text-shadow: 0 2px 10px rgba(7,15,32,0.6); margin-left: 0.6%;
   }
-  .title .zh { font: 900 300px/1.05 "Noto Sans TC", sans-serif; letter-spacing: 0.04em; }
-  /* 進場：只用 transform（嵌入框動畫被暫停時也不會停在半透明） */
-  .in .stage { animation: zoom 1.8s cubic-bezier(.2,.7,.2,1) both; }
-  .in .t-in { animation: rise 1.4s 0.25s cubic-bezier(.2,.8,.25,1) both; }
-  .in .f-in { animation: rise 1.6s cubic-bezier(.2,.8,.25,1) both; }
-  @keyframes zoom { from { scale: 1.1; } }
-  @keyframes rise { from { translate: 0 6%; } }
+  .title .zh { display: inline-block; font: 900 300px/1.05 "Noto Sans TC", sans-serif; letter-spacing: 0.04em; }
+  .title .zh span { display: inline-block; white-space: pre; transform-origin: 50% 100%; }
+  .title .en { display: block; width: max-content; }
+  /* 進場：只用 transform（嵌入框動畫被暫停時也不會停在半透明）
+     大字一個一個從校舍後面竄上來（標題層在校舍層下面，所以起點被建築擋住），衝過頭再彈回 */
+  .in .stage { animation: zoom 2.2s cubic-bezier(.2,.7,.2,1) both; }
+  .in .zh span { animation: pop 1.25s cubic-bezier(.2,1.45,.4,1) both; animation-delay: calc(0.45s + var(--i) * 0.14s); }
+  .in .en { animation: slide 1.3s 0.2s cubic-bezier(.2,.9,.25,1) both; }
+  .in .f-in { animation: rise 1.8s cubic-bezier(.2,.8,.25,1) both; }
+  @keyframes zoom { from { scale: 1.18; } }
+  @keyframes pop { 0% { translate: 0 175%; rotate: 8deg; } 60% { rotate: -2deg; } 100% { translate: 0 0; rotate: 0deg; } }
+  @keyframes slide { from { translate: -120% 0; letter-spacing: 0.9em; } }
+  @keyframes rise { from { translate: 0 12%; } }
   /* 底部漸層：和協作平台下方內容自然銜接 */
   .shade { position: absolute; inset: auto 0 0 0; height: 18%; background: linear-gradient(transparent, rgba(11,24,48,0.35)); pointer-events: none; }
-  @media (prefers-reduced-motion: reduce) { .in .stage, .in .t-in, .in .f-in { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .in .stage, .in .zh span, .in .en, .in .f-in { animation: none; } }
 </style>
 </head>
 <body>
 <div class="view" id="view">
   <div class="stage" id="stage">
     <div class="layer" data-d="0.25"><img src="layers/bg.webp" alt=""></div>
-    <div class="layer t-in" data-d="0.5"><div class="title" id="title"><div class="en" id="en"></div><div class="zh" id="zh"></div></div></div>
+    <div class="layer" data-d="0.5"><div class="title" id="title"><div class="en" id="en"></div><div class="zh" id="zh"></div></div></div>
     <div class="layer" data-d="0.7"><img src="layers/mid.webp" alt="泰山高中校門"></div>
     <div class="layer f-in" data-d="1.15"><img src="layers/fg.webp" alt=""></div>
   </div>
@@ -54,14 +60,14 @@
 <script>
 const q = new URLSearchParams(location.search);
 const zh = q.get("zh") || "學習資源", en = q.get("en") || "Learning Resources";
-document.getElementById("zh").textContent = zh;
+document.getElementById("zh").innerHTML = [...zh].map((c, i) => `<span style="--i:${i}">${c.replace(/[&<>]/g, "")}</span>`).join("");
 document.getElementById("en").textContent = en.toUpperCase();
 document.title = `泰山高中英文科｜${zh}`;
 /* 標題寬度自動調整：右端剛好伸進校門塔後面約 50px（只擋住一角） */
 const ZW = 1170;
 function sizeTitle() {
   const z = document.getElementById("zh"); z.style.fontSize = "300px";
-  const w = z.scrollWidth; if (w > ZW) z.style.fontSize = Math.floor(300 * ZW / w) + "px";
+  const w = z.offsetWidth; if (w > ZW) z.style.fontSize = Math.floor(300 * ZW / w) + "px";
 }
 sizeTitle(); document.fonts && document.fonts.ready.then(sizeTitle);
 
@@ -81,7 +87,7 @@ addEventListener("resize", fit); fit();
 /* 視差：電腦跟著滑鼠；觸控裝置自動緩慢飄動 */
 const layers = [...document.querySelectorAll(".layer")].map(el => ({ el, d: +el.dataset.d }));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const AMP = 26;                         // 最近一層的最大位移（照片座標 px）
+const AMP = 48;                         // 最近一層的最大位移（照片座標 px）
 let tx = 0, ty = 0, cx = 0, cy = 0, lastMove = -1e9;
 addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse") return;
@@ -90,7 +96,7 @@ addEventListener("pointermove", e => {
 document.addEventListener("mouseleave", () => { tx = ty = 0; });
 function frame(t) {
   if (t - lastMove > 2500) {             // 沒動滑鼠時自動飄
-    tx = Math.sin(t / 3200) * 0.8; ty = Math.sin(t / 4100) * 0.45;
+    tx = Math.sin(t / 2800) * 0.9; ty = Math.sin(t / 3700) * 0.55;
   }
   cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
   for (const L of layers) L.el.style.transform = `translate(${-cx * AMP * L.d}px, ${-cy * AMP * 0.6 * L.d}px)`;
