@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜3D 節慶賀卡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Montserrat:wght@700;800&family=Noto+Serif+TC:wght@700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+JP:wght@700&family=Noto+Sans+JP:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* 3D 節慶賀卡：點一下翻開，中英日三語祝福；依台灣日期自動換聖誕／跨年／新年版本
+     測試用：?phase=xmas | eve | ny */
+  :root {
+    --navy: #0B1830; --deep: #070F20; --gold: #F2B705; --gold2: #FFE08A; --coral: #F26B5B;
+    --pine: #0F4D3A; --pine2: #1B7A57; --paper: #FFF8EA;
+    /* 卡片尺寸跟著嵌入框走：高度優先，攤開後兩頁也不能超出寬度 */
+    --w: min(calc(80vh * 0.72), 44vw);
+    --h: calc(var(--w) / 0.72);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: radial-gradient(ellipse at 50% 120%, #1D3A6B 0%, var(--navy) 45%, var(--deep) 100%);
+    font-family: "Noto Sans TC", system-ui, sans-serif; color: var(--navy);
+    -webkit-tap-highlight-color: transparent; user-select: none;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #snowBack { z-index: 0; } #snowFront { z-index: 3; opacity: 0.7; }
+  .scene { position: fixed; inset: 0; display: grid; place-items: center; perspective: calc(var(--w) * 5); z-index: 2; }
+  .card { position: relative; width: var(--w); height: var(--h); transform-style: preserve-3d; cursor: pointer; }
+  .page, .face { position: absolute; inset: 0; border-radius: calc(var(--w) * 0.03); }
+
+  /* ===== 右頁：祝福文字 ===== */
+  .page.right {
+    background:
+      radial-gradient(circle at 80% 10%, rgba(242,183,5,0.12), transparent 40%),
+      repeating-linear-gradient(45deg, rgba(11,24,48,0.018) 0 2px, transparent 2px 6px),
+      var(--paper);
+    box-shadow: 0 calc(var(--w) * 0.05) calc(var(--w) * 0.12) rgba(0,0,0,0.45);
+    padding: calc(var(--w) * 0.085) calc(var(--w) * 0.08) calc(var(--w) * 0.07);
+    display: flex; flex-direction: column;
+  }
+  .page.right::before {
+    content: ""; position: absolute; inset: calc(var(--w) * 0.03);
+    border: 1.5px solid rgba(201,150,20,0.55); border-radius: calc(var(--w) * 0.02); pointer-events: none;
+  }
+  .langs { display: flex; gap: calc(var(--w) * 0.02); align-items: center; position: relative; z-index: 1; }
+  .langs button {
+    font: 700 calc(var(--w) * 0.038) "Noto Sans TC", sans-serif; color: #8A6A10; background: none; cursor: pointer;
+    border: 1px solid rgba(201,150,20,0.5); border-radius: 999px; padding: 0.25em 0.8em;
+  }
+  .langs button.on { background: var(--navy); color: var(--gold2); border-color: var(--navy); }
+  .langs .say { margin-left: auto; padding: 0.25em 0.6em; }
+  .msg { flex: 1; display: flex; flex-direction: column; justify-content: center; position: relative; }
+  .msg h2 {
+    margin: 0 0 0.45em; color: #B0262F; line-height: 1.2; text-wrap: balance;
+    font: 700 calc(var(--w) * 0.086) "Noto Serif TC", serif;
+  }
+  .msg[data-l="en"] h2 { font: italic 700 calc(var(--w) * 0.098) "Playfair Display", serif; }
+  .msg[data-l="ja"] h2 { font: 700 calc(var(--w) * 0.088) "Noto Serif JP", serif; }
+  .msg p { margin: 0; font-size: calc(var(--w) * 0.05); line-height: 1.75; color: #2A3550; }
+  .msg[data-l="ja"] p { font-family: "Noto Sans JP", sans-serif; }
+  .msg .fade { animation: fadeUp 0.6s ease both; }
+  @keyframes fadeUp { from { translate: 0 0.6em; opacity: 0; } }
+  .sign { position: relative; text-align: right; color: #6B5A2E; font-size: calc(var(--w) * 0.04); line-height: 1.5; }
+  .sign b { display: block; font: 800 calc(var(--w) * 0.038) Montserrat, sans-serif; letter-spacing: 0.12em; color: var(--navy); }
+
+  /* ===== 封面（可翻開）===== */
+  .cover { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; }
+  /* 兩頁都要浮在 .card 平面之前（否則點擊會被 .card 本身接走），封面再比右頁更前面，避免兩面打架 */
+  .page.right { transform: translateZ(1px); }
+  .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+  .face.front {
+    background:
+      radial-gradient(circle at 30% 20%, rgba(255,255,255,0.08), transparent 45%),
+      linear-gradient(160deg, #13305E, var(--navy) 60%, #0A1428);
+    box-shadow: 0 calc(var(--w) * 0.05) calc(var(--w) * 0.12) rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,224,138,0.25);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  .face.front::before {
+    content: ""; position: absolute; inset: calc(var(--w) * 0.035);
+    border: 1.5px solid rgba(255,224,138,0.5); border-radius: calc(var(--w) * 0.02);
+  }
+  .foil {
+    background: linear-gradient(100deg, #C99614 0%, #FFE08A 25%, #F2B705 45%, #FFF6D0 55%, #C99614 75%, #FFE08A 100%);
+    background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 4.5s linear infinite;
+  }
+  @keyframes shine { to { background-position: -250% 0; } }
+  .front .orn { width: 38%; margin-bottom: 4%; filter: drop-shadow(0 4px 12px rgba(242,183,5,0.35)); }
+  .front .t1 { font: italic 700 calc(var(--w) * 0.12) "Playfair Display", serif; line-height: 1.05; }
+  .front .t2 { margin-top: 3%; font: 800 calc(var(--w) * 0.045) Montserrat, sans-serif; letter-spacing: 0.35em; padding-left: 0.35em; }
+  .front .t3 { margin-top: 7%; font: 700 calc(var(--w) * 0.042) "Noto Sans TC", sans-serif; color: rgba(255,248,234,0.8); letter-spacing: 0.15em; }
+  .hint {
+    position: absolute; bottom: 6%; left: 0; right: 0; text-align: center;
+    font: 700 calc(var(--w) * 0.036) "Noto Sans TC", sans-serif; color: var(--gold2); letter-spacing: 0.1em;
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.35; } }
+
+  /* 封面內側（翻開後的左頁）：分層紙雕聖誕樹，每層浮在不同高度 */
+  .face.back {
+    transform: rotateY(180deg); transform-style: preserve-3d; overflow: visible;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(242,183,5,0.18), transparent 55%),
+      linear-gradient(170deg, #12583F, var(--pine) 55%, #0A3528);
+    box-shadow: inset 0 0 0 1px rgba(255,224,138,0.25);
+  }
+  .face.back > * { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .lay { left: 50%; translate: -50% 0; }
+  .tri { width: 0; height: 0; border-style: solid; border-color: transparent; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.35)); }
+  .ground { left: 0; right: 0; bottom: 0; height: 24%; border-radius: 0 0 calc(var(--w) * 0.03) calc(var(--w) * 0.03);
+    background: radial-gradient(ellipse at 50% 0%, #fff 0%, #E8F0FA 60%, #C9D8EC 100%); }
+  .year { left: 0; right: 0; bottom: 6%; text-align: center; font: 800 calc(var(--w) * 0.07) Montserrat, sans-serif; letter-spacing: 0.2em; color: var(--navy); }
+  .star { font-size: calc(var(--w) * 0.11); line-height: 1; color: var(--gold); text-shadow: 0 0 calc(var(--w) * 0.05) rgba(255,224,138,0.9); }
+  .ball { width: calc(var(--w) * 0.04); height: calc(var(--w) * 0.04); border-radius: 50%; box-shadow: 0 0 calc(var(--w) * 0.03) currentColor; background: currentColor; }
+
+  .full {
+    display: none; position: fixed; right: 8px; top: 8px; z-index: 5;
+    font: 700 12px "Noto Sans TC", sans-serif; color: var(--gold2); text-decoration: none;
+    background: rgba(7,15,32,0.6); border: 1px solid rgba(255,224,138,0.4); padding: 3px 9px; border-radius: 999px;
+  }
+  @media (max-height: 420px) { .full { display: block; } }
+  @media (prefers-reduced-motion: reduce) { .foil, .hint, .msg .fade { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="snowBack"></canvas>
+<div class="scene">
+  <div class="card" id="card" role="button" aria-label="打開賀卡">
+    <div class="page right">
+      <div class="langs" id="langs">
+        <button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="ja">日本語</button>
+        <button class="say" id="say" title="朗讀">🔊</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="sign"><b>TSSH ENGLISH</b>泰山高中英文科</div>
+    </div>
+    <div class="cover" id="cover">
+      <div class="face front">
+        <svg class="orn" viewBox="0 0 120 120" aria-hidden="true">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#F2B705"/><stop offset="1" stop-color="#C99614"/></linearGradient></defs>
+          <g fill="none" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round">
+            <path d="M60 8v104M15 34l90 52M15 86l90-52"/>
+            <path d="M60 22l-9-9M60 22l9-9M60 98l-9 9M60 98l9 9M27 41l-12 3M27 41l-3-12M93 79l12-3M93 79l3 12M27 79l-12-3M27 79l-3 12M93 41l12 3M93 41l3-12"/>
+          </g>
+          <circle cx="60" cy="60" r="7" fill="url(#g)"/>
+        </svg>
+        <div class="t1 foil" id="coverTitle">Season's<br>Greetings</div>
+        <div class="t2 foil" id="coverYear">2026 · 2027</div>
+        <div class="t3">泰山高中英文科</div>
+        <div class="hint">點一下打開 · Tap to open</div>
+      </div>
+      <div class="face back" id="inside"></div>
+    </div>
+  </div>
+</div>
+<canvas id="snowFront"></canvas>
+<a class="full" href="./" target="_blank" rel="noopener">全螢幕 ↗</a>
+<script>
+/* ===== 祝福語：依台灣日期自動切換 ===== */
+const MSG = {
+  xmas: {   // ～12/25
+    en: ["Merry Christmas & Happy New Year", "Wishing you a joyful holiday season. Seniors, good luck on the GSAT — you've got this!"],
+    zh: ["聖誕快樂・新年快樂", "泰山英文科祝大家佳節愉快，高三同學學測加油！"],
+    ja: ["メリークリスマス＆よいお年を", "楽しいホリデーシーズンをお過ごしください。高校3年生のみなさん、大学入試（学測）がんばって！"],
+  },
+  eve: {    // 12/26～12/31
+    en: ["Happy New Year!", "Thank you for a wonderful 2026. Seniors, good luck on the GSAT — you've got this!"],
+    zh: ["新年快樂", "謝謝大家陪英文科走過 2026，高三同學學測加油！"],
+    ja: ["よいお年を", "2026年もありがとうございました。高校3年生のみなさん、学測がんばって！"],
+  },
+  ny: {     // 1/1 之後
+    en: ["Happy New Year 2027!", "May the new year bring you joy and growth. Seniors, good luck on the GSAT — you've got this!"],
+    zh: ["新年快樂", "祝大家 2027 年平安喜樂、學習進步，高三同學學測加油！"],
+    ja: ["あけましておめでとうございます", "2027年も笑顔あふれる一年になりますように。高校3年生のみなさん、学測がんばって！"],
+  },
+};
+const VOICE = { en: "en-US", zh: "zh-TW", ja: "ja-JP" };
+const q = new URLSearchParams(location.search);
+const tw = new Date(Date.now() + 8 * 3600e3);              // 台灣時間
+const md = (tw.getUTCMonth() + 1) * 100 + tw.getUTCDate();
+const phase = q.get("phase") || (md <= 1225 && md > 600 ? "xmas" : md > 1225 ? "eve" : "ny");
+if (phase === "ny") { document.getElementById("coverTitle").innerHTML = "Happy<br>New Year"; document.getElementById("coverYear").textContent = "2027"; }
+
+let lang = "en", userPicked = false;
+const msgEl = document.getElementById("msg"), langsEl = document.getElementById("langs");
+function show(l) {
+  lang = l;
+  const [h, p] = MSG[phase][l];
+  msgEl.dataset.l = l;
+  msgEl.innerHTML = `<div class="fade"><h2>${h}</h2><p>${p}</p></div>`;
+  langsEl.querySelectorAll("[data-l]").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+}
+show("en");
+langsEl.addEventListener("click", e => {
+  e.stopPropagation();
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "say") {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const [h, p] = MSG[phase][lang];
+    const u = new SpeechSynthesisUtterance(h + ". " + p); u.lang = VOICE[lang]; u.rate = 0.9;
+    speechSynthesis.speak(u); return;
+  }
+  userPicked = true; show(b.dataset.l);
+});
+// 沒人點的話，三種語言每 5 秒輪流
+const ORDER = ["en", "zh", "ja"];
+setInterval(() => { if (!userPicked && openT > 0.9) show(ORDER[(ORDER.indexOf(lang) + 1) % 3]); }, 5000);
+
+/* ===== 封面左頁：分層紙雕聖誕樹（z 越大浮得越高）===== */
+const W = () => document.getElementById("card").offsetWidth;
+function buildTree() {
+  const w = W(), u = w / 100;
+  const tri = (bw, h, top, z, c) => `<div class="lay tri" style="top:${top * u}px;border-width:0 ${bw * u}px ${h * u}px;border-bottom-color:${c};transform:translateZ(${z * u}px)"></div>`;
+  const ball = (x, y, z, c) => `<div class="ball" style="left:${x}%;top:${y * u}px;color:${c};transform:translateZ(${z * u}px)"></div>`;
+  document.getElementById("inside").innerHTML =
+    `<div class="ground" style="transform:translateZ(${2 * u}px)"></div>` +
+    `<div class="lay" style="top:${106 * u}px;width:${9 * u}px;height:${14 * u}px;background:#6B3E1F;transform:translateZ(${3 * u}px)"></div>` +
+    tri(38, 44, 66, 5, "#145C40") + tri(31, 40, 46, 9, "#1B7A57") + tri(24, 36, 28, 13, "#26976B") +
+    ball(38, 78, 11, "#F26B5B") + ball(58, 92, 7, "#F2B705") + ball(46, 60, 15, "#5AB0FF") + ball(55, 70, 15, "#FFE08A") +
+    ball(33, 100, 7, "#5AB0FF") + ball(64, 104, 7, "#F26B5B") + ball(48, 86, 11, "#FFFFFF") +
+    `<div class="lay star" style="top:${12 * u}px;transform:translateZ(${18 * u}px)">★</div>` +
+    `<div class="year" style="transform:translateZ(${4 * u}px)">${phase === "ny" ? "2027" : "2026 → 2027"}</div>`;
+}
+buildTree(); addEventListener("resize", buildTree);
+
+/* ===== 翻開動畫＋滑鼠／自動傾斜 ===== */
+const card = document.getElementById("card"), cover = document.getElementById("cover");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let target = +(q.get("open") === "1"), openT = target, last = performance.now(), tx = 0, ty = 0, cx = 0, cy = 0, lastMove = -1e9;
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+card.addEventListener("click", () => { target = target ? 0 : 1; });
+setTimeout(() => { if (openT === 0 && target === 0) target = 1; }, 2600);   // 沒人點也會自己打開
+addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  tx = (e.clientX / innerWidth - 0.5) * 2; ty = (e.clientY / innerHeight - 0.5) * 2; lastMove = performance.now();
+});
+function frame(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  const step = dt / 1.5;
+  openT = target > openT ? Math.min(target, openT + step) : Math.max(target, openT - step);
+  if (reduce) openT = target;
+  const e = ease(openT), w = W();
+  if (t - lastMove > 2500) { tx = Math.sin(t / 2600) * 0.6; ty = Math.sin(t / 3400) * 0.4; }
+  cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+  cover.style.transform = `translateZ(3px) rotateY(${-178 * e}deg)`;
+  card.style.transform = `translateX(${w / 2 * e}px) rotateX(${(-cy * 10 + 4 * e).toFixed(2)}deg) rotateY(${(cx * 14).toFixed(2)}deg)`;
+  card.setAttribute("aria-label", target ? "闔上賀卡" : "打開賀卡");
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ===== 雪花：後面一層、前面一層 ===== */
+function snow(id, n, size, speed) {
+  const c = document.getElementById(id), x = c.getContext("2d");
+  let fl = [];
+  const fit = () => { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; };
+  fit(); addEventListener("resize", fit);
+  const count = () => Math.round(n * Math.min(1.5, innerWidth * innerHeight / 500000));
+  const make = y => ({ x: Math.random(), y, r: (0.4 + Math.random()) * size, v: (0.3 + Math.random()) * speed, p: Math.random() * 6 });
+  for (let i = 0; i < count(); i++) fl.push(make(Math.random()));
+  (function tick(t) {
+    x.clearRect(0, 0, c.width, c.height);
+    x.fillStyle = "rgba(255,255,255,0.85)";
+    const d = devicePixelRatio;
+    for (const f of fl) {
+      if (!reduce) { f.y += f.v / 1000; f.x += Math.sin(t / 1500 + f.p) * 0.0003; }
+      if (f.y > 1.02) Object.assign(f, make(-0.02));
+      x.beginPath(); x.arc(f.x * c.width, f.y * c.height, f.r * d, 0, 7); x.fill();
+    }
+    requestAnimationFrame(tick);
+  })(0);
+}
+snow("snowBack", 70, 1.6, 1.2);
+snow("snowFront", 18, 3, 2.2);
+</script>
+</body>
+</html>
