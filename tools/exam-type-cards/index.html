@@ -353,7 +353,10 @@ function renderTabs() {
   $("tabs").innerHTML = DECKS.map((k, i) =>
     `<button class="tab${i === d ? " on" : ""}" role="tab" style="--c:${col(k.c)}" data-i="${i}">${k.name}<small>${k.en}</small></button>`).join("");
   $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => go(+b.dataset.i, 0));
-  $("tabs").querySelector(".on").scrollIntoView({ inline: "center", block: "nearest" });
+  // 只捲分頁列本身；scrollIntoView 會連協作平台整頁一起捲到這個嵌入框
+  const bar = $("tabs"), on = bar.querySelector(".on");
+  const bb = bar.getBoundingClientRect(), ob = on.getBoundingClientRect();
+  bar.scrollLeft += (ob.left + ob.width / 2) - (bb.left + bb.width / 2);
 }
 
 function slideHTML(x) {
