@@ -42,7 +42,7 @@
      兩塊都套同一個 scale(1.06)，裁切範圍才會完全對齊
      .tw 的裁切在外框（固定窗口，塔從窗口底部升上來）；.base 的裁切在圖片上（挖洞跟著校舍一起移動） */
   .win { position: absolute; inset: 0; transform: scale(1.06); }
-  .win img { width: 100%; height: 100%; display: block; }
+  .win img { width: 100%; height: 100%; display: block; transform: none; }   /* 放大只做在 .win，不可再套 .layer img 的 scale，否則兩塊裁切對不齊 */
   .win.tw { clip-path: polygon(64.3% 6.9%, 79.8% 6.9%, 81.3% 55.6%, 61% 55.6%); }
   .win.base img { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
                                  64.3% 6.9%, 79.8% 6.9%, 81.3% 55.1%, 61% 55.1%, 64.3% 6.9%); }
