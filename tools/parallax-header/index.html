@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜3D 分層頁首</title>
+<link rel="preload" as="image" href="layers/bg.webp">
+<link rel="preload" as="image" href="layers/mid.webp">
+<link rel="preload" as="image" href="layers/fg.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Noto+Sans+TC:wght@900&display=swap" rel="stylesheet">
+<style>
+  /* 用法：?zh=學習資源&en=Learning%20Resources
+     圖層由下而上：bg 天空 → 大標題 → mid 校舍與校門塔 → fg 柵欄與地面
+     標題夾在 bg 和 mid 中間，所以會被校門塔擋住一角 */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0B1830; }
+  .view { position: fixed; inset: 0; overflow: hidden; }
+  /* stage 永遠維持照片比例，用 JS 縮放成 cover；所有圖層與標題都以照片座標（%）定位 */
+  .stage { position: absolute; left: 0; top: 0; width: 2000px; height: 1384px; transform-origin: 0 0; }
+  .layer { position: absolute; inset: 0; will-change: transform; }
+  .layer img { width: 100%; height: 100%; display: block; transform: scale(1.06); }
+  .title {
+    position: absolute; left: 9%; top: 4.5%; color: #fff; white-space: nowrap;
+    text-shadow: 0 6px 30px rgba(7,15,32,0.45), 0 2px 6px rgba(7,15,32,0.35);
+  }
+  .title .en {
+    font: 900 64px Montserrat, sans-serif; letter-spacing: 0.32em; color: #F2B705;
+    text-shadow: 0 2px 10px rgba(7,15,32,0.6); margin-left: 0.6%;
+  }
+  .title .zh { font: 900 300px/1.05 "Noto Sans TC", sans-serif; letter-spacing: 0.04em; }
+  /* 進場：只用 transform（嵌入框動畫被暫停時也不會停在半透明） */
+  .in .stage { animation: zoom 1.8s cubic-bezier(.2,.7,.2,1) both; }
+  .in .t-in { animation: rise 1.4s 0.25s cubic-bezier(.2,.8,.25,1) both; }
+  .in .f-in { animation: rise 1.6s cubic-bezier(.2,.8,.25,1) both; }
+  @keyframes zoom { from { scale: 1.1; } }
+  @keyframes rise { from { translate: 0 6%; } }
+  /* 底部漸層：和協作平台下方內容自然銜接 */
+  .shade { position: absolute; inset: auto 0 0 0; height: 18%; background: linear-gradient(transparent, rgba(11,24,48,0.35)); pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .in .stage, .in .t-in, .in .f-in { animation: none; } }
+</style>
+</head>
+<body>
+<div class="view" id="view">
+  <div class="stage" id="stage">
+    <div class="layer" data-d="0.25"><img src="layers/bg.webp" alt=""></div>
+    <div class="layer t-in" data-d="0.5"><div class="title" id="title"><div class="en" id="en"></div><div class="zh" id="zh"></div></div></div>
+    <div class="layer" data-d="0.7"><img src="layers/mid.webp" alt="泰山高中校門"></div>
+    <div class="layer f-in" data-d="1.15"><img src="layers/fg.webp" alt=""></div>
+  </div>
+  <div class="shade"></div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const zh = q.get("zh") || "學習資源", en = q.get("en") || "Learning Resources";
+document.getElementById("zh").textContent = zh;
+document.getElementById("en").textContent = en.toUpperCase();
+document.title = `泰山高中英文科｜${zh}`;
+/* 標題寬度自動調整：右端剛好伸進校門塔後面約 50px（只擋住一角） */
+const ZW = 1170;
+function sizeTitle() {
+  const z = document.getElementById("zh"); z.style.fontSize = "300px";
+  const w = z.scrollWidth; if (w > ZW) z.style.fontSize = Math.floor(300 * ZW / w) + "px";
+}
+sizeTitle(); document.fonts && document.fonts.ready.then(sizeTitle);
+
+/* 照片焦點（0–1）：框比照片扁時，上下要裁掉一部分，焦點決定保留哪裡 */
+const FX = +(q.get("fx") || 0.5), FY = +(q.get("fy") || 0);   // FY=0：保留天空與標題，裁掉下方
+const IW = 2000, IH = 1384;
+const view = document.getElementById("view"), stage = document.getElementById("stage");
+let S = 1;
+function fit() {
+  const W = view.clientWidth, H = view.clientHeight;
+  S = Math.max(W / IW, H / IH);
+  const ox = (W - IW * S) * FX, oy = (H - IH * S) * FY;
+  stage.style.transform = `translate(${ox}px, ${oy}px) scale(${S})`;
+}
+addEventListener("resize", fit); fit();
+
+/* 視差：電腦跟著滑鼠；觸控裝置自動緩慢飄動 */
+const layers = [...document.querySelectorAll(".layer")].map(el => ({ el, d: +el.dataset.d }));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const AMP = 26;                         // 最近一層的最大位移（照片座標 px）
+let tx = 0, ty = 0, cx = 0, cy = 0, lastMove = -1e9;
+addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  tx = (e.clientX / innerWidth - 0.5) * 2; ty = (e.clientY / innerHeight - 0.5) * 2; lastMove = performance.now();
+});
+document.addEventListener("mouseleave", () => { tx = ty = 0; });
+function frame(t) {
+  if (t - lastMove > 2500) {             // 沒動滑鼠時自動飄
+    tx = Math.sin(t / 3200) * 0.8; ty = Math.sin(t / 4100) * 0.45;
+  }
+  cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+  for (const L of layers) L.el.style.transform = `translate(${-cx * AMP * L.d}px, ${-cy * AMP * 0.6 * L.d}px)`;
+  if (!reduce) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* 圖片都載入後才播進場動畫 */
+Promise.all([...document.images].map(i => i.decode().catch(() => {}))).then(() => view.classList.add("in"));
+</script>
+</body>
+</html>
