@@ -12,15 +12,17 @@
     --navy: #0B1830; --deep: #070F20;
     --teal: #3BB3A9; --gold: #F2B705; --coral: #F26B5B; --sky: #5AB0FF; --mint: #4FD1A5;
     /* 協作平台的嵌入框在手機上會等比例縮得很矮，所以字級跟著框的高度走 */
-    --fs: clamp(11px, 30vh, 22px);
+    --bh: min(100vh, 76px);              /* 膠囊高度：框再高也不超過 76px，垂直置中 */
+    --fs: clamp(11px, calc(var(--bh) * 0.3), 22px);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
   body { font-family: "Noto Sans TC", system-ui, sans-serif; color: #EAF2FF; }
   .bar {
-    position: fixed; inset: 0; display: flex; align-items: center; overflow: hidden;
+    position: fixed; left: 0; right: 0; top: 50%; height: var(--bh); translate: 0 -50%;
+    display: flex; align-items: center; overflow: hidden;
     background: linear-gradient(90deg, var(--deep), var(--navy) 30%, #10264A);
-    border-radius: min(999px, 50vh);
+    border-radius: calc(var(--bh) / 2);
     border: 1px solid rgba(90,176,255,0.25);
   }
   /* 左邊標籤 */
