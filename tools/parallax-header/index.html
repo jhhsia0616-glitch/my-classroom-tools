@@ -30,37 +30,69 @@
     text-shadow: 0 2px 10px rgba(7,15,32,0.6); margin-left: 0.6%;
   }
   .title .zh { display: inline-block; font: 900 300px/1.05 "Noto Sans TC", sans-serif; letter-spacing: 0.04em; }
+  /* 大字只在約屋頂線以上看得到：校舍還沒升上來時，飛行中的字也不會露出來 */
+  .title .zh { clip-path: inset(-40% -10% -22% -10%); }
   .title .zh span { display: inline-block; white-space: pre; transform-origin: 50% 100%; }
   .title .en { display: block; width: max-content; }
-  /* 進場：只用 transform（嵌入框動畫被暫停時也不會停在半透明）
-     大字一個一個從校舍後面竄上來（標題層在校舍層下面，所以起點被建築擋住），衝過頭再彈回 */
-  .in .stage { animation: zoom 2.2s cubic-bezier(.2,.7,.2,1) both; }
-  .in .zh span { animation: pop 1.25s cubic-bezier(.2,1.45,.4,1) both; animation-delay: calc(0.45s + var(--i) * 0.14s); }
-  .in .en { animation: slide 1.3s 0.2s cubic-bezier(.2,.9,.25,1) both; }
-  .in .f-in { animation: rise 1.8s cubic-bezier(.2,.8,.25,1) both; }
-  @keyframes zoom { from { scale: 1.18; } }
-  @keyframes pop { 0% { translate: 0 175%; rotate: 8deg; } 60% { rotate: -2deg; } 100% { translate: 0 0; rotate: 0deg; } }
+  /* ===== 進場：校門一塊一塊組起來（約 3.5 秒）=====
+     只用 transform 類屬性（translate／scale／rotate），嵌入框動畫被暫停時也不會停在半透明
+     動畫一開始就掛上但先暫停（停在起點），圖片解碼完加 .in 才一起播，避免先閃一下完成圖 */
+  .view:not(.in) .a { animation-play-state: paused !important; }
+  /* 校舍層拆兩塊：.base＝校舍與警衛室（挖掉塔的位置）、.tw＝校門塔（只在塔的窗口裡出現）
+     兩塊都套同一個 scale(1.06)，裁切範圍才會完全對齊
+     .tw 的裁切在外框（固定窗口，塔從窗口底部升上來）；.base 的裁切在圖片上（挖洞跟著校舍一起移動） */
+  .win { position: absolute; inset: 0; transform: scale(1.06); }
+  .win img { width: 100%; height: 100%; display: block; }
+  .win.tw { clip-path: polygon(64.3% 6.9%, 79.8% 6.9%, 81.3% 55.6%, 61% 55.6%); }
+  .win.base img { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+                                 64.3% 6.9%, 79.8% 6.9%, 81.3% 55.1%, 61% 55.1%, 64.3% 6.9%); }
+  /* 塔身掃過一道金光（遮罩用校舍圖本身，只亮在建築上、不亮天空） */
+  .glint {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    -webkit-mask: url(layers/mid.webp) 0 0 / 100% 100%; mask: url(layers/mid.webp) 0 0 / 100% 100%;
+  }
+  .glint::before {
+    content: ""; position: absolute; top: -10%; bottom: -10%; left: 52%; width: 9%;
+    background: linear-gradient(90deg, transparent, rgba(255,246,210,0.95) 45%, #fff 50%, rgba(255,246,210,0.95) 55%, transparent);
+    mix-blend-mode: plus-lighter; transform: skewX(-18deg); translate: -40% 0;
+    animation: glint 1.6s 1.95s ease-in-out both;
+  }
+  .view:not(.in) .glint::before { animation-play-state: paused; }
+  .stage.a      { animation: zoom 2.8s cubic-bezier(.2,.7,.2,1) both; }
+  .base img.a   { animation: up 1s 0.15s cubic-bezier(.2,1.15,.35,1) both; --from: 70%; }
+  .tw img.a     { animation: up 1.15s 0.8s cubic-bezier(.25,1.35,.4,1) both; --from: 78%; }
+  .fgimg.a      { animation: up 1s 1.15s cubic-bezier(.2,1.1,.35,1) both; --from: 60%; }
+  .view.in      { animation: thud 0.45s 1.75s ease-out both; }      /* 塔落定時整個畫面震一下 */
+  .en.a         { animation: slide 1.2s 1.55s cubic-bezier(.2,.9,.25,1) both; }
+  .zh span.a    { animation: pop 1.25s cubic-bezier(.2,1.45,.4,1) both; animation-delay: calc(1.75s + var(--i) * 0.14s); }
+  @keyframes zoom  { from { scale: 1.3; } }
+  @keyframes up    { from { translate: 0 var(--from); } }
+  @keyframes glint { to { translate: 820px 0; } }
+  @keyframes thud  { 0%, 100% { translate: 0 0; } 25% { translate: 0 0.9%; } 55% { translate: 0 -0.4%; } 80% { translate: 0 0.15%; } }
+  @keyframes pop   { 0% { translate: 0 175%; rotate: 8deg; } 60% { rotate: -2deg; } 100% { translate: 0 0; rotate: 0deg; } }
   @keyframes slide { from { translate: -120% 0; letter-spacing: 0.9em; } }
-  @keyframes rise { from { translate: 0 12%; } }
   /* 底部漸層：和協作平台下方內容自然銜接 */
   .shade { position: absolute; inset: auto 0 0 0; height: 18%; background: linear-gradient(transparent, rgba(11,24,48,0.35)); pointer-events: none; }
-  @media (prefers-reduced-motion: reduce) { .in .stage, .in .zh span, .in .en, .in .f-in { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .a, .view.in { animation: none !important; } .glint { display: none; } }
 </style>
 </head>
 <body>
 <div class="view" id="view">
-  <div class="stage" id="stage">
+  <div class="stage a" id="stage">
     <div class="layer" data-d="0.25"><img src="layers/bg.webp" alt=""></div>
-    <div class="layer" data-d="0.5"><div class="title" id="title"><div class="en" id="en"></div><div class="zh" id="zh"></div></div></div>
-    <div class="layer" data-d="0.7"><img src="layers/mid.webp" alt="泰山高中校門"></div>
-    <div class="layer f-in" data-d="1.15"><img src="layers/fg.webp" alt=""></div>
+    <div class="layer" data-d="0.5"><div class="title" id="title"><div class="en a" id="en"></div><div class="zh" id="zh"></div></div></div>
+    <div class="layer" data-d="0.7">
+      <div class="win tw"><img class="a" src="layers/mid.webp" alt=""><div class="glint"></div></div>
+      <div class="win base"><img class="a" src="layers/mid.webp" alt="泰山高中校門"></div>
+    </div>
+    <div class="layer" data-d="1.15"><img class="fgimg a" src="layers/fg.webp" alt=""></div>
   </div>
   <div class="shade"></div>
 </div>
 <script>
 const q = new URLSearchParams(location.search);
 const zh = q.get("zh") || "學習資源", en = q.get("en") || "Learning Resources";
-document.getElementById("zh").innerHTML = [...zh].map((c, i) => `<span style="--i:${i}">${c.replace(/[&<>]/g, "")}</span>`).join("");
+document.getElementById("zh").innerHTML = [...zh].map((c, i) => `<span class="a" style="--i:${i}">${c.replace(/[&<>]/g, "")}</span>`).join("");
 document.getElementById("en").textContent = en.toUpperCase();
 document.title = `泰山高中英文科｜${zh}`;
 /* 標題寬度自動調整：右端剛好伸進校門塔後面約 50px（只擋住一角） */
