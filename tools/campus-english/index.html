@@ -37,6 +37,8 @@
   .mapbox { display: flex; flex-direction: column; }
   .maphead { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--dim); margin-bottom: 6px; }
   svg { width: 100%; height: auto; display: block; }
+  /* 桌機：地圖填滿卡片剩下的高度並置中（嵌入框很高時不留大片空白） */
+  @media (min-width: 861px) { .mapbox svg { flex: 1 1 0; min-height: 260px; height: 100%; } }
   .bld rect { fill: #24406E; stroke: #5D7FB5; stroke-width: 2; rx: 8; transition: fill .2s, stroke .2s; }
   .bld.q { cursor: pointer; }
   .bld.q:hover rect { fill: #2F5590; stroke: var(--sky); }
