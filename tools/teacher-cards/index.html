@@ -138,6 +138,8 @@
   .team { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: var(--deep); transition: translate 0.6s cubic-bezier(.6,0,.3,1); }
   body.wallview .team { translate: 0 -100%; }
   .team .stage { position: absolute; transform-origin: 50% 45%; }
+  /* 框很高時照片上下的空間：用同一張照片模糊填滿 */
+  .team .blurbg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(26px) brightness(0.45) saturate(1.1); }
   .team.in .stage { animation: kb 2.6s cubic-bezier(.2,.7,.2,1); }
   @keyframes kb { from { transform: scale(1.18); filter: blur(10px) brightness(0.6); } }
   .team .stage img { width: 100%; height: 100%; display: block; }
@@ -177,6 +179,7 @@
 <canvas id="bg"></canvas>
 
 <div class="team" id="team">
+  <img class="blurbg" src="img/team.webp" alt="">
   <div class="stage" id="stage"><img src="img/team.webp" alt="泰山高中英文科師資團體照"></div>
   <div class="spot" id="spot"></div>
   <div class="shade"></div>
@@ -328,12 +331,12 @@ const team = $("team"), stage = $("stage"), tag = $("tag"), spot = $("spot");
 let sc = 1, ox = 0, oy = 0;
 function fitTeam() {
   const W = innerWidth, H = innerHeight;
-  sc = Math.max(W / IW, H / IH) * 1.0;
-  // 框很扁時（寬遠大於高），放大一點讓人物填滿；聚焦在人群
-  const peopleH = 820; if (H / sc > peopleH * 1.25 && W / H < 1.2) sc = Math.max(sc, W / 1500);
+  // 盡量填滿畫面，但不能放大到把最左、最右的老師切掉（人群約在 x 300～1780）
+  sc = Math.min(Math.max(W / IW, H / IH), W / 1560);
   const w = IW * sc, h = IH * sc;
-  ox = Math.min(0, Math.max(W - w, W / 2 - FOCUS[0] * sc));
-  oy = Math.min(0, Math.max(H - h, H / 2 - FOCUS[1] * sc));
+  const place = (view, size, f) => size <= view ? (view - size) / 2 : Math.min(0, Math.max(view - size, view / 2 - f));
+  ox = place(W, w, FOCUS[0] * sc);
+  oy = place(H, h, FOCUS[1] * sc);
   Object.assign(stage.style, { width: w + "px", height: h + "px", left: ox + "px", top: oy + "px" });
   stage.querySelectorAll(".face-hit").forEach((el, i) => {
     const [x, y] = FACES[i], r = 46 * sc;
