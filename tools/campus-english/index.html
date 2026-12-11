@@ -171,7 +171,9 @@ function play(file, text, btn) {
 }
 
 /* ===== 模式切換 ===== */
-let mode = "listen";
+/* 網址參數 ?mode=guide／sit 可指定一進來的模式（國際交流頁用 guide） */
+let mode = ["listen", "sit", "guide"].includes(new URLSearchParams(location.search).get("mode")) ? new URLSearchParams(location.search).get("mode") : "listen";
+document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.m === mode));
 $("tabs").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   mode = b.dataset.m;
