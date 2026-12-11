@@ -133,10 +133,57 @@
   }
   @media (max-height: 300px) { .head .en, .foot { display: none; } .tab { padding: 0.25em 0.7em; } }
   @media (prefers-reduced-motion: reduce) { .card, .inner { animation: none !important; transition: none; } }
+
+  /* ===== 團體照畫面（一進來先看到；點老師切到名片牆並翻開那張名片） ===== */
+  .team { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: var(--deep); transition: translate 0.6s cubic-bezier(.6,0,.3,1); }
+  body.wallview .team { translate: 0 -100%; }
+  .team .stage { position: absolute; transform-origin: 50% 45%; }
+  .team.in .stage { animation: kb 2.6s cubic-bezier(.2,.7,.2,1); }
+  @keyframes kb { from { transform: scale(1.18); filter: blur(10px) brightness(0.6); } }
+  .team .stage img { width: 100%; height: 100%; display: block; }
+  /* 聚光燈：滑到某位老師時，其他地方變暗 */
+  .team .spot { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+    background: radial-gradient(circle var(--r, 70px) at var(--x, 50%) var(--y, 50%), transparent 70%, rgba(4,9,22,0.62) 100%); }
+  .team.hot .spot { opacity: 1; }
+  .face-hit { position: absolute; border-radius: 50%; cursor: pointer; translate: -50% -50%; }
+  .face-hit::after { content: ""; position: absolute; inset: -6%; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 18px rgba(242,183,5,0.8); opacity: 0; scale: 0.8; transition: opacity 0.2s, scale 0.25s; }
+  .face-hit.on::after { opacity: 1; scale: 1; }
+  .nametag { position: absolute; z-index: 3; pointer-events: none; translate: -50% -100%; padding: 5px 12px 6px; border-radius: 10px; white-space: nowrap;
+    background: rgba(7,15,32,0.88); border: 1px solid var(--gold); box-shadow: 0 6px 18px rgba(0,0,0,0.5); text-align: center; opacity: 0; scale: 0.85; transition: opacity 0.2s, scale 0.2s; }
+  .nametag.on { opacity: 1; scale: 1; }
+  .nametag b { display: block; font: 800 clamp(13px, 1.5vw, 18px) Montserrat, sans-serif; color: var(--gold); }
+  .nametag span { font-size: clamp(10px, 1vw, 12px); color: #CFE0F5; }
+  .team .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7,15,32,0.75), transparent 28%, transparent 72%, rgba(7,15,32,0.85)); }
+  .team .title { position: absolute; left: clamp(14px, 2.5vw, 34px); top: clamp(10px, 2.2vh, 26px); pointer-events: none; }
+  .team .title .en { font: 800 clamp(10px, 1.2vw, 14px) Montserrat, sans-serif; letter-spacing: 0.35em; color: var(--teal); }
+  .team .title .zh { font-weight: 900; font-size: clamp(20px, 3vw, 38px); text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+  .team .title .zh b { color: var(--gold); }
+  .team .title .count { font: 800 clamp(11px, 1.2vw, 15px) Montserrat, sans-serif; color: #CFE0F5; letter-spacing: 0.08em; }
+  .team .title .count b { color: var(--gold); font-size: 1.5em; }
+  .team.in .title > * { animation: up 0.8s cubic-bezier(.2,.8,.2,1) backwards; }
+  .team.in .title .zh { animation-delay: 0.9s; } .team.in .title .en { animation-delay: 0.75s; } .team.in .title .count { animation-delay: 1.1s; }
+  @keyframes up { from { translate: 0 24px; } }
+  .team .bar { position: absolute; left: 0; right: 0; bottom: clamp(8px, 2vh, 20px); padding: 0 clamp(14px, 2.5vw, 34px); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .team .bar .tip { font-size: clamp(11px, 1.1vw, 14px); color: #DDE8F7; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
+  .gowall { font: inherit; font-weight: 900; font-size: clamp(12px, 1.2vw, 15px); padding: 0.55em 1.3em; border-radius: 999px; border: 0; cursor: pointer; background: var(--gold); color: var(--navy); box-shadow: 0 6px 20px rgba(0,0,0,0.4); flex-shrink: 0; }
+  .gowall:hover { filter: brightness(1.08); }
+  @media (max-height: 420px) { .team .title .en { display: none; } .team .title .zh { font-size: clamp(14px, 4.2vh, 20px); } .team .title .count { font-size: 10px; } .team .title { top: 6px; left: 10px; } }
+  .tab.team-tab { background: rgba(59,179,169,0.18); border-color: rgba(59,179,169,0.6); }
+  .card.glow .face { box-shadow: 0 0 0 2px var(--gold), 0 0 26px rgba(242,183,5,0.75); }
+  @media (prefers-reduced-motion: reduce) { .team .stage, .team .title > * { animation: none !important; } .team { transition: none; } }
 </style>
 </head>
 <body>
 <canvas id="bg"></canvas>
+
+<div class="team" id="team">
+  <div class="stage" id="stage"><img src="img/team.webp" alt="泰山高中英文科師資團體照"></div>
+  <div class="spot" id="spot"></div>
+  <div class="shade"></div>
+  <div class="nametag" id="tag"><b></b><span></span></div>
+  <div class="title"><div class="en">MEET OUR TEAM</div><div class="zh">英文科<b>師資團隊</b></div><div class="count"><b id="cnt">0</b> TEACHERS · ONE TEAM</div></div>
+  <div class="bar"><span class="tip" id="ttip">滑鼠移到老師身上看名字，點一下看他的名片</span><button class="gowall" id="gowall">看名片牆 →</button></div>
+</div>
 
 <div class="top">
   <div class="head">
@@ -196,6 +243,9 @@ const $ = (id) => document.getElementById(id);
 
 function renderTabs() {
   $("tabs").innerHTML = "";
+  const tb = document.createElement("button");
+  tb.className = "tab team-tab"; tb.textContent = "👥 團體照"; tb.onclick = () => showTeam();
+  $("tabs").appendChild(tb);
   FILTERS.forEach((f) => {
     const b = document.createElement("button");
     b.className = "tab" + (f.id === filter ? " on" : "");
@@ -265,6 +315,78 @@ function layout() {
 }
 addEventListener("resize", layout);
 renderTabs(); build();
+
+/* ===== 團體照：照片中每位老師臉的位置（原圖 2000×1334 的座標比例），t = T 陣列的第幾位（從 0 起） ===== */
+const FACES = [
+  // 後排左起
+  [405, 505, 15], [545, 500, 14], [685, 515, 4], [795, 540, 7], [920, 480, 5], [1070, 535, 16], [1240, 510, 12], [1405, 490, 9], [1555, 515, 6],
+  // 前排左起
+  [455, 635, 13], [610, 655, 1], [790, 655, 0], [940, 670, 11], [1165, 590, 8], [1310, 635, 10], [1495, 615, 3], [1665, 625, 2],
+];
+const IW = 2000, IH = 1334, FOCUS = [1040, 760];   // 畫面裁切時盡量以老師群為中心
+const team = $("team"), stage = $("stage"), tag = $("tag"), spot = $("spot");
+let sc = 1, ox = 0, oy = 0;
+function fitTeam() {
+  const W = innerWidth, H = innerHeight;
+  sc = Math.max(W / IW, H / IH) * 1.0;
+  // 框很扁時（寬遠大於高），放大一點讓人物填滿；聚焦在人群
+  const peopleH = 820; if (H / sc > peopleH * 1.25 && W / H < 1.2) sc = Math.max(sc, W / 1500);
+  const w = IW * sc, h = IH * sc;
+  ox = Math.min(0, Math.max(W - w, W / 2 - FOCUS[0] * sc));
+  oy = Math.min(0, Math.max(H - h, H / 2 - FOCUS[1] * sc));
+  Object.assign(stage.style, { width: w + "px", height: h + "px", left: ox + "px", top: oy + "px" });
+  stage.querySelectorAll(".face-hit").forEach((el, i) => {
+    const [x, y] = FACES[i], r = 46 * sc;
+    Object.assign(el.style, { left: x * sc + "px", top: y * sc + "px", width: r * 2 + "px", height: r * 2.3 + "px" });
+  });
+}
+FACES.forEach(([x, y, ti], i) => {
+  const h = document.createElement("div");
+  h.className = "face-hit"; h.setAttribute("aria-label", T[ti].name);
+  h.addEventListener("pointerenter", () => showFace(i, h));
+  h.addEventListener("pointerleave", () => { if (FINE) hideFace(h); });
+  h.addEventListener("click", (e) => { e.stopPropagation(); pickTeacher(ti); });
+  stage.appendChild(h);
+});
+function showFace(i, h) {
+  const [x, y, ti] = FACES[i], t = T[ti];
+  stage.querySelectorAll(".face-hit.on").forEach((e) => e.classList.remove("on"));
+  h.classList.add("on");
+  const px = ox + x * sc, py = oy + y * sc;
+  spot.style.setProperty("--x", px + "px"); spot.style.setProperty("--y", py + "px"); spot.style.setProperty("--r", 120 * sc + "px");
+  team.classList.add("hot");
+  tag.querySelector("b").textContent = t.name;
+  tag.querySelector("span").textContent = "教 " + gradesOf(t).join("・") + (t.el ? "・開設選修" : "");
+  tag.style.left = px + "px"; tag.style.top = (py - 62 * sc) + "px"; tag.classList.add("on");
+}
+function hideFace(h) { h.classList.remove("on"); team.classList.remove("hot"); tag.classList.remove("on"); }
+function showWall() { document.body.classList.add("wallview"); layout(); }
+function showTeam() { document.body.classList.remove("wallview"); }
+function pickTeacher(ti) {
+  const card = $("wall").children[ti];
+  if (!FINE) {   // 手機：直接開那位老師的詳細資料卡，不離開團體照
+    card.click(); return;
+  }
+  filter = "all"; renderTabs(); applyFilter();
+  showWall();
+  [...$("wall").children].forEach((c) => c.classList.remove("flip", "glow"));
+  setTimeout(() => {
+    card.classList.add("glow");
+    if (card.clientWidth >= 160 && card.clientHeight >= 180) card.classList.add("flip"); else card.click();
+    setTimeout(() => card.classList.remove("glow"), 3500);
+  }, 650);
+}
+$("gowall").onclick = showWall;
+if (!FINE) $("ttip").textContent = "點老師看名字和任教班級";
+addEventListener("resize", fitTeam);
+fitTeam();
+// 進場：照片由模糊拉近變清楚，數字往上跳
+const io = new IntersectionObserver((es) => {
+  if (!es.some((e) => e.isIntersecting)) return;
+  io.disconnect(); team.classList.add("in");
+  let n = 0; const total = T.length, tick = setInterval(() => { $("cnt").textContent = ++n; if (n >= total) clearInterval(tick); }, 1300 / total);
+}, { threshold: 0.2 });
+io.observe(team);
 
 /* 背景粒子 */
 const cv = $("bg"), ctx = cv.getContext("2d");
