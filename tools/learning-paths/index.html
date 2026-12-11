@@ -92,23 +92,23 @@
 const PATHS = [
   { key: "career", ico: "💼", c: "#F2B705", tag: "CAREER",
     zh: "職場英語", en: "Career Readiness English", img: "img/career.webp",
-    desc: "把英文用在未來的工作現場，從求職到上班都說得出口。",
-    items: ["英文自我介紹與履歷", "模擬面試問答", "職場情境對話：接待、電話、簡報"] },
+    desc: "走進飯店等真實職場，看見英文在工作現場怎麼用。", pos: "center 40%",
+    items: ["飯店與企業職場參訪", "英文自我介紹與模擬面試", "職場情境對話：接待、電話、簡報"] },
   { key: "univ", ico: "🎓", c: "#5AB0FF", tag: "UNIVERSITY",
     zh: "大學資源", en: "University Partnerships", img: "img/university.webp",
-    desc: "和策略聯盟大學合作，提早接觸大學的課程與老師。",
-    items: ["大學老師開設第二外語（日、法、德、韓、拉丁文）", "大學講座與營隊", "升學與選系資訊"] },
+    desc: "大學教授到校開講，提早體驗大學外語系的課。",
+    items: ["大學應外系講座：外語配音表達技巧", "策略聯盟大學開設第二外語", "升學與選系資訊"] },
   { key: "diverse", ico: "🎙️", c: "#F26B5B", tag: "DIVERSE",
     zh: "多元學習", en: "Diverse Learning", img: "img/diverse.webp",
-    desc: "跳出課本，用錄音、影片和交流活動實際使用英文。",
-    items: ["AI 語言小劇場：配音與錄音", "英文 MV 大賽", "國際交流與線上互動"] },
+    desc: "走進錄音室錄 Podcast，用聲音和影片實際說英文。",
+    items: ["錄音室 Podcast 錄製", "AI 語言小劇場與英文 MV 大賽", "國際交流與線上互動"] },
 ];
 const touch = matchMedia("(hover: none)").matches;
 document.getElementById("tip").textContent = touch ? "點一下卡片看內容" : "滑鼠移到卡片上看內容";
 const grid = document.getElementById("grid");
 grid.innerHTML = PATHS.map((p, i) => `
   <div class="card" tabindex="0" style="--c:${p.c}; --i:${i}" aria-label="${p.zh} ${p.en}">
-    <img src="${p.img}" alt="${p.zh}" onerror="this.remove()">
+    <img src="${p.img}" alt="${p.zh}" style="object-position:${p.pos || "center"}" onerror="this.remove()">
     <div class="sheen"></div>
     <span class="tag">${p.tag}</span><span class="ico">${p.ico}</span>
     <div class="info">
