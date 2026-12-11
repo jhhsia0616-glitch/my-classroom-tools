@@ -35,7 +35,7 @@
 - `tools/vox-promo-video/`：英文科 60 秒 Vox 風格宣傳短片（Remotion 剪貼動畫、英文旁白＋雙語字幕、合成音效，旁白在 lines.json）
 - `tools/teacher-cards/`：師資陣容名片牆（18 張翻面名片，背面列任教班級與開設選修，只用英文稱呼、照片沿用 teacher-sketch/img，資料在 T 陣列，換學期更新）
 - `tools/exam-type-cards/`：學習資源頁學測英文題型攻略卡（8 種題型 × 速覽／步驟／113 例題點開看答案／易錯點，例題出自大考中心 113 學測並標註出處，資料在 DECKS 陣列，文字稿在 文字稿.md）
-- `tools/gsat-countdown/`：首頁學測倒數＋每日單字（倒數依大考中心公布日程，日期在 EVENTS 陣列，換年度要改；118 個高頻字在 words.js，依台灣日期每天輪替，可朗讀）
+- `tools/gsat-countdown/`：首頁學測倒數＋每日單字（倒數依大考中心公布日程，日期在 EVENTS 陣列，換年度要改；118 個高頻字在 words.js，依台灣日期每天輪替；發音是預錄的 Samantha 音檔 audio/<單字>.m4a，加字後要在 Mac 跑 scripts/make-audio.py）
 - `tools/elective-map/`：學習資源頁英文科課程地圖（高一到高三分欄，校訂必修／多元選修／加深加廣必選／高三應用選修 12 門，點開看內容與評量，依 115 課程計畫書，資料在 COURSES 陣列，換學年更新）
 - `tools/parallax-header/`：內頁 3D 分層頁首（校門照片用 Nano Banana 拆成天空／校舍校門塔／柵欄地面三層，大標題夾在天空與校門塔之間；滑鼠視差＋自動飄動；頁名用網址參數 ?zh=&en= 一個工具通用各頁）
 - `tools/news-ticker/`：首頁最新消息跑馬燈（8 則：榮譽／學測倒數自動算天數／交流／新課／網站新功能，滑鼠移上去暫停、點了開新分頁，可設 until 到期自動下架，資料在 NEWS 陣列）

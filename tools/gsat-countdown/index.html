@@ -165,8 +165,19 @@ function showWord(anim) {
       <button class="say" id="say" aria-label="朗讀"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button></div>
     <div class="mean"><i>${w[1]}</i>${w[2]}</div>
     <div class="ex"><div class="en">${ex}</div><div class="zh">${w[4]}</div></div>`;
-  $("say").onclick = () => speak(w[0] + ". " + w[3].replace(/\*/g, ""));
+  $("say").onclick = () => play(w);
   if (anim) { const c = $("wd"); c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); }
+}
+/* 發音：優先播預錄音檔 audio/<單字>.m4a（Mac 的 Samantha 語音，scripts/make-audio.py 產生）
+   瀏覽器內建語音在 Apple 裝置常挑到沙啞男聲；音檔播不了才退回內建語音。加字後要重跑腳本 */
+let player = null;
+function play(w) {
+  if (player) { player.pause(); player = null; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const b = $("say"); b.classList.add("on");
+  player = new Audio(`audio/${encodeURIComponent(w[0])}.m4a`);
+  player.onended = () => b.classList.remove("on");
+  player.play().catch(() => { b.classList.remove("on"); speak(w[0] + ". " + w[3].replace(/\*/g, "")); });
 }
 function speak(t) {
   if (!("speechSynthesis" in window)) return;
