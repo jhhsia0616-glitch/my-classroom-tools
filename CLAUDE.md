@@ -39,8 +39,8 @@
 - `tools/elective-map/`：學習資源頁英文科課程地圖（高一到高三分欄，校訂必修／多元選修／加深加廣必選／高三應用選修 12 門，點開看內容與評量，依 115 課程計畫書，資料在 COURSES 陣列，換學年更新）
 - `tools/parallax-header/`：內頁 3D 分層頁首（校門照片用 Nano Banana 拆成天空／校舍校門塔／柵欄地面三層，大標題夾在天空與校門塔之間；滑鼠視差＋自動飄動；頁名用網址參數 ?zh=&en= 一個工具通用各頁）
 - `tools/news-ticker/`：首頁最新消息跑馬燈（8 則：榮譽／學測倒數自動算天數／交流／新課／網站新功能，滑鼠移上去暫停、點了開新分頁，可設 until 到期自動下架，資料在 NEWS 陣列）
-- `tools/greeting-card/`：首頁 3D 節慶賀卡（點開翻頁、紙雕聖誕樹、飄雪；中英日三語自動輪播可朗讀；依台灣日期自動換聖誕／跨年／新年祝福，祝福語在 MSG，過節後從網站撤下或改成下個節日）
-- `tools/campus-english/`：校園英文挑戰（搭配學校 3D 校園導覽 tssh-campus-tour.pages.dev：聽力找地點／情境題／導覽員卡片，17 個處室的位置依該導覽整理，資料在 places.js；預錄 Samantha 音檔在 audio/，改句子後刪舊檔再跑 scripts/make-audio.py）
+- `tools/greeting-card/`：首頁 3D 節慶賀卡（12/11 已從網站撤下，首頁位置改放 campus-english；明年要用再嵌回去。點開翻頁、紙雕聖誕樹、飄雪；中英日三語自動輪播可朗讀；依台灣日期自動換聖誕／跨年／新年祝福，祝福語在 MSG，過節後從網站撤下或改成下個節日）
+- `tools/campus-english/`：首頁校園英文挑戰（嵌入網址加 ?mode=guide 直接開導覽員卡片；搭配學校 3D 校園導覽 tssh-campus-tour.pages.dev：聽力找地點／情境題／導覽員卡片，17 個處室的位置依該導覽整理，資料在 places.js；預錄 Samantha 音檔在 audio/，改句子後刪舊檔再跑 scripts/make-audio.py）
 
 ## 工作注意事項
 - 學生資料一律去識別化（只用座號 + 班級代號）
