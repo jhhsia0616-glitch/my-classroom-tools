@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜校園英文挑戰 Campus English Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="places.js"></script>
+<style>
+  :root {
+    --navy: #0B1830; --deep: #070F20; --panel: rgba(255,255,255,0.06); --line: rgba(255,255,255,0.12);
+    --teal: #3BB3A9; --gold: #F2B705; --coral: #F26B5B; --sky: #5AB0FF; --mint: #4FD1A5; --ink: #EAF2FF; --dim: #9FB0CC;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif; color: var(--ink);
+    background: radial-gradient(ellipse at 30% 0%, #16305A, var(--navy) 55%, var(--deep));
+    display: flex; flex-direction: column; height: 100%;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 20px 10px; }
+  .brand small { display: block; font: 800 11px Montserrat, sans-serif; letter-spacing: 0.25em; color: var(--teal); }
+  .brand b { font-size: 22px; font-weight: 900; }
+  .brand b span { color: var(--gold); }
+  .tabs { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .tabs button { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 14px; }
+  .tabs button.on { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+  .tour { font-size: 13px; color: var(--sky); text-decoration: none; border: 1px solid rgba(90,176,255,0.4); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+  main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 1fr); gap: 16px; padding: 4px 20px 20px; min-height: 0; }
+  @media (max-width: 860px) { body { height: auto; min-height: 100%; } main { grid-template-columns: 1fr; } .panel { overflow: visible; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; position: relative; }
+
+  /* ===== 校園示意圖 ===== */
+  .mapbox { display: flex; flex-direction: column; }
+  .maphead { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--dim); margin-bottom: 6px; }
+  svg { width: 100%; height: auto; display: block; }
+  .bld rect { fill: #24406E; stroke: #5D7FB5; stroke-width: 2; rx: 8; transition: fill .2s, stroke .2s; }
+  .bld.q { cursor: pointer; }
+  .bld.q:hover rect { fill: #2F5590; stroke: var(--sky); }
+  .bld.off rect { fill: #1A2B4A; stroke: #2E4468; }
+  .bld text { fill: var(--ink); font-size: 15px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+  .bld text.en { font-size: 10.5px; font-weight: 500; fill: var(--dim); }
+  .bld.off text { fill: #6F83A6; }
+  .bld.pick rect { fill: #3A5FA0; stroke: var(--gold); stroke-width: 3.5; }
+  .bld.good rect { fill: #1F6B56; stroke: var(--mint); stroke-width: 4; }
+  .bld.bad rect { fill: #6B2A2A; stroke: var(--coral); stroke-width: 4; }
+  .bld.hi rect { fill: #6A5410; stroke: var(--gold); stroke-width: 4; animation: glow 1.2s ease-in-out infinite alternate; }
+  @keyframes glow { to { stroke-width: 7; } }
+  .floors { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .floors .lab { font-size: 13px; color: var(--dim); margin-right: 4px; }
+  .floors button { min-width: 46px; padding: 7px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font: 800 14px Montserrat, sans-serif; }
+  .floors button.pick { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+  .floors button:disabled { opacity: 0.3; cursor: default; }
+
+  /* ===== 右側題目區 ===== */
+  .panel { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; min-height: 0; }
+  .mapbox { min-height: 0; overflow-y: auto; }
+  .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); }
+  .meta b { color: var(--gold); font-family: Montserrat, sans-serif; }
+  .prog { height: 6px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+  .prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--gold)); transition: width .4s; }
+  .q { font-size: 20px; font-weight: 700; line-height: 1.5; }
+  .q .en { font-size: 19px; }
+  .hint { font-size: 14px; color: var(--dim); }
+  .play { display: inline-flex; align-items: center; gap: 8px; background: var(--teal); color: #04241F; border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 900; font-size: 16px; }
+  .play.on { box-shadow: 0 0 0 5px rgba(59,179,169,0.3); }
+  .ghost { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 13px; color: var(--dim); }
+  .opts { display: grid; gap: 8px; }
+  .opts button { text-align: left; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 16px; }
+  .opts button:hover:not(:disabled) { border-color: var(--sky); }
+  .opts button.good { border-color: var(--mint); background: rgba(79,209,165,0.15); }
+  .opts button.bad { border-color: var(--coral); background: rgba(242,107,91,0.15); }
+  .opts button small { display: block; font-weight: 500; font-size: 12px; color: var(--dim); }
+  .fb { border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.6; display: none; }
+  .fb.show { display: block; }
+  .fb.good { background: rgba(79,209,165,0.12); border: 1px solid rgba(79,209,165,0.45); }
+  .fb.bad { background: rgba(242,107,91,0.12); border: 1px solid rgba(242,107,91,0.45); }
+  .fb .big { font-weight: 900; font-size: 17px; display: block; margin-bottom: 2px; }
+  .fb .zh { color: var(--dim); font-size: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .next { margin-left: auto; background: var(--gold); color: var(--navy); border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 900; font-size: 15px; }
+  .check { background: var(--sky); color: var(--navy); border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 900; font-size: 15px; }
+  .check:disabled { opacity: 0.35; cursor: default; }
+  .done { text-align: center; padding: 10px 0; }
+  .done .score { font: 900 64px Montserrat, sans-serif; color: var(--gold); line-height: 1; }
+  .done p { color: var(--dim); }
+
+  /* 導覽員卡片 */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 700; }
+  .chips button.on { background: var(--sky); color: var(--navy); border-color: var(--sky); }
+  .guide h3 { margin: 0; font: 900 24px Montserrat, "Noto Sans TC", sans-serif; color: var(--gold); }
+  .guide .zhname { color: var(--dim); font-size: 14px; margin-bottom: 8px; }
+  .line { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px dashed var(--line); }
+  .line p { margin: 0; flex: 1; font-size: 16px; line-height: 1.55; }
+  .line p small { display: block; font-size: 12px; color: var(--teal); font-weight: 700; letter-spacing: 0.05em; }
+  .say { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(59,179,169,0.18); color: var(--teal); font-size: 15px; }
+  .say.on { background: var(--teal); color: var(--navy); }
+  .phr { font-size: 14px; }
+  .phr .line p { font-size: 15px; }
+  .phr .zh { color: var(--dim); font-size: 13px; }
+  footer { text-align: center; font-size: 12px; color: #6F83A6; padding: 0 20px 14px; }
+  footer a { color: #8FB4E8; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><small>CAMPUS ENGLISH CHALLENGE</small><b>校園<span>英文挑戰</span></b></div>
+  <div class="tabs" id="tabs">
+    <button data-m="listen" class="on">🎧 聽力找地點</button>
+    <button data-m="sit">💡 情境題</button>
+    <button data-m="guide">🗺️ 導覽員卡片</button>
+  </div>
+  <a class="tour" href="https://tssh-campus-tour.pages.dev" target="_blank" rel="noopener">🏫 學校 3D 校園導覽（可切英文）↗</a>
+</header>
+<main>
+  <section class="card mapbox">
+    <div class="maphead"><span id="mapTip">聽完句子，點地圖上的大樓，再選樓層</span><span>示意圖・非實際比例</span></div>
+    <svg id="map" viewBox="30 20 770 500" role="img" aria-label="泰山高中校園示意圖">
+      <ellipse cx="655" cy="250" rx="92" ry="48" fill="#1E5E8F" stroke="#3E8BC4" stroke-width="2"/>
+      <ellipse cx="655" cy="250" rx="62" ry="24" fill="#2F7F5F"/>
+      <text x="655" y="255" text-anchor="middle" font-size="13" fill="#CFE6FF" font-weight="700">操場 Track</text>
+      <path d="M690 40 L800 40 L800 175 L770 175" fill="none" stroke="#3A4F72" stroke-width="16" stroke-linecap="round"/>
+      <text x="742" y="190" text-anchor="middle" font-size="12" fill="#F2B705" font-weight="700">校門 Main Gate</text>
+      <text x="745" y="70" text-anchor="middle" font-size="11" fill="#8FA3C4">辭修路 Cixiu Rd.</text>
+      <g id="blds"></g>
+    </svg>
+    <div class="floors" id="floors"></div>
+  </section>
+  <section class="card panel" id="panel"></section>
+</main>
+<footer>處室位置依學校「<a href="https://tssh-campus-tour.pages.dev" target="_blank" rel="noopener">3D 校園導覽</a>」整理・泰山高中英文科</footer>
+<script>
+const $ = id => document.getElementById(id);
+const B = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
+const ORD = { B1: "B1", "1F": "1F", "2F": "2F", "3F": "3F", "4F": "4F", "5F": "5F", "6F": "6F" };
+const FLOORS = ["B1", "1F", "2F", "3F", "4F", "5F", "6F"];
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const placeName = p => `${p.en}（${p.zh}）`;
+const where = p => p.f === "gate" ? `校門口（${B[p.b].zh}）` : `${B[p.b].zh} ${p.f}`;
+
+/* ===== 地圖 ===== */
+$("blds").innerHTML = BUILDINGS.map(b => `
+  <g class="bld ${b.quiz === false ? "off" : "q"}" data-b="${b.id}">
+    <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>
+    <text x="${b.x + b.w / 2}" y="${b.y + b.h / 2 + (b.h > 45 ? -2 : 5)}">${b.zh}</text>
+    ${b.h > 45 ? `<text class="en" x="${b.x + b.w / 2}" y="${b.y + b.h / 2 + 14}">${b.en.replace(" Building", "")}</text>` : ""}
+  </g>`).join("");
+const mapEls = Object.fromEntries([...document.querySelectorAll(".bld")].map(g => [g.dataset.b, g]));
+function clearMap() { Object.values(mapEls).forEach(g => g.classList.remove("pick", "good", "bad", "hi")); }
+function mark(id, cls) { if (mapEls[id]) mapEls[id].classList.add(cls); }
+
+/* ===== 發音：預錄 Samantha 音檔，播不了才用瀏覽器語音 ===== */
+let player = null, playingBtn = null;
+function play(file, text, btn) {
+  if (player) player.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (playingBtn) playingBtn.classList.remove("on");
+  playingBtn = btn || null; if (btn) btn.classList.add("on");
+  const off = () => btn && btn.classList.remove("on");
+  player = new Audio(`audio/${file}.m4a`);
+  player.onended = off;
+  player.play().catch(() => {
+    off();
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.9; speechSynthesis.speak(u);
+  });
+}
+
+/* ===== 模式切換 ===== */
+let mode = "listen";
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  mode = b.dataset.m;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  start();
+});
+
+/* ===== 測驗共用：10 題一輪 ===== */
+const N = 10;
+let deck = [], qi = 0, score = 0, answered = false, pickB = null, pickF = null;
+function start() {
+  if (player) player.pause();
+  clearMap(); $("floors").innerHTML = "";
+  if (mode === "guide") return guide();
+  deck = shuffle(PLACES).slice(0, N); qi = 0; score = 0;
+  ask();
+}
+function header() {
+  return `<div class="meta"><span>第 <b>${qi + 1}</b> / ${N} 題</span><span>得分 <b>${score}</b></span></div>
+          <div class="prog"><i style="width:${qi / N * 100}%"></i></div>`;
+}
+function ask() {
+  answered = false; pickB = pickF = null; clearMap();
+  if (qi >= N) return finish();
+  const p = deck[qi];
+  if (mode === "listen") {
+    $("mapTip").textContent = "聽完句子，點地圖上的大樓，再選樓層";
+    $("panel").innerHTML = header() + `
+      <div class="q">Listen. Where is it?<div class="hint">聽英文句子，在地圖上點出大樓並選樓層。</div></div>
+      <div class="row"><button class="play" id="pl">🔊 播放句子</button><button class="ghost" id="show">看文字</button></div>
+      <div class="hint" id="txt" hidden></div>
+      <div class="row"><span class="hint" id="pickTxt">還沒選擇</span><button class="check" id="ck" disabled>確定</button></div>
+      <div class="fb" id="fb"></div>`;
+    const pl = $("pl"); pl.onclick = () => play(`${p.id}-loc`, p.loc, pl);
+    $("show").onclick = () => { $("txt").hidden = false; $("txt").textContent = p.loc; };
+    $("ck").onclick = checkListen;
+    drawFloors(null);
+    setTimeout(() => play(`${p.id}-loc`, p.loc, pl), 350);
+  } else {
+    $("mapTip").textContent = "答完會在地圖上標出位置";
+    const opts = shuffle([p, ...shuffle(PLACES.filter(x => x.id !== p.id)).slice(0, 3)]);
+    $("panel").innerHTML = header() + `
+      <div class="q"><span class="en">${p.sit}</span></div>
+      <div class="row"><button class="play" id="pl">🔊 聽題目</button></div>
+      <div class="opts" id="opts">${opts.map(o => `<button data-id="${o.id}">${o.en}<small>${o.zh}</small></button>`).join("")}</div>
+      <div class="fb" id="fb"></div>`;
+    const pl = $("pl"); pl.onclick = () => play(`${p.id}-sit`, p.sit, pl);
+    $("opts").onclick = e => { const b = e.target.closest("button"); if (b && !answered) checkSit(b); };
+  }
+}
+/* 聽力題：點大樓 → 選樓層 */
+$("map").addEventListener("click", e => {
+  const g = e.target.closest(".bld.q"); if (!g) return;
+  if (mode === "guide") return;            // 導覽模式點地圖不做事（用上方按鈕選地點）
+  if (mode !== "listen" || answered) return;
+  pickB = g.dataset.b; pickF = null;
+  clearMap(); mark(pickB, "pick"); drawFloors(pickB); updatePick();
+});
+function drawFloors(bid) {
+  if (mode !== "listen") { $("floors").innerHTML = ""; return; }
+  if (!bid) { $("floors").innerHTML = `<span class="lab">樓層：先點大樓</span>`; return; }
+  if (bid === "guard") { pickF = "gate"; $("floors").innerHTML = `<span class="lab">警衛室在校門口，不用選樓層</span>`; return updatePick(); }
+  $("floors").innerHTML = `<span class="lab">樓層</span>` + FLOORS.map(f => `<button data-f="${f}">${f}</button>`).join("");
+  $("floors").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (answered) return;
+    pickF = b.dataset.f; $("floors").querySelectorAll("button").forEach(x => x.classList.toggle("pick", x === b)); updatePick();
+  });
+}
+function updatePick() {
+  if (!$("pickTxt")) return;
+  $("pickTxt").textContent = pickB ? `${B[pickB].zh}${pickF && pickF !== "gate" ? " " + pickF : pickF === "gate" ? "（校門口）" : "，請選樓層"}` : "還沒選擇";
+  $("ck").disabled = !(pickB && pickF);
+}
+function checkListen() {
+  if (answered) return; answered = true;
+  const p = deck[qi], okB = pickB === p.b, okF = pickF === p.f, ok = okB && okF;
+  if (ok) score++;
+  clearMap(); mark(p.b, "good"); if (!okB) mark(pickB, "bad");
+  $("floors").querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.f === p.f) b.classList.add("pick"); });
+  feedback(ok, p, ok ? "Great job! 答對了" : !okB ? "大樓不對喔" : "大樓對了，樓層不對");
+}
+function checkSit(btn) {
+  answered = true;
+  const p = deck[qi], ok = btn.dataset.id === p.id;
+  if (ok) score++;
+  $("opts").querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.id === p.id) b.classList.add("good"); });
+  if (!ok) btn.classList.add("bad");
+  mark(p.b, "hi");
+  feedback(ok, p, ok ? "Great job! 答對了" : `答案是 ${p.en}`);
+}
+function feedback(ok, p, title) {
+  const fb = $("fb");
+  fb.className = "fb show " + (ok ? "good" : "bad");
+  fb.innerHTML = `<span class="big">${ok ? "✅" : "❌"} ${title}</span>
+    ${p.loc}<br><span class="zh">${placeName(p)}在${where(p)}</span>
+    <div class="row" style="margin-top:8px"><button class="ghost" id="again">🔊 再聽一次</button><button class="next" id="nx">${qi + 1 < N ? "下一題 →" : "看成績"}</button></div>`;
+  const ag = $("again"); ag.onclick = () => play(`${p.id}-loc`, p.loc, ag);
+  $("nx").onclick = () => { qi++; ask(); };
+  document.querySelector(".prog i").style.width = `${(qi + 1) / N * 100}%`;
+  document.querySelector(".meta b + b, .meta span:last-child b").textContent = score;
+}
+function finish() {
+  clearMap(); $("floors").innerHTML = "";
+  const msg = score >= 9 ? "太厲害了！你可以當校園導覽員了 🎉" : score >= 6 ? "不錯喔！再挑戰一次拿滿分吧 💪" : "多練幾次，打開學校 3D 導覽對照看看 🏫";
+  $("panel").innerHTML = `<div class="done"><div class="hint">${mode === "listen" ? "聽力找地點" : "情境題"}・本輪成績</div>
+    <div class="score">${score}<span style="font-size:26px;color:var(--dim)"> / ${N}</span></div><p>${msg}</p>
+    <button class="next" id="re" style="margin:0">再玩一次</button></div>`;
+  $("re").onclick = start;
+}
+
+/* ===== 導覽員卡片 ===== */
+let gi = 0;
+function guide() {
+  $("mapTip").textContent = "選一個地點，地圖會標出位置";
+  $("floors").innerHTML = "";
+  const p = PLACES[gi];
+  clearMap(); mark(p.b, "hi");
+  $("panel").innerHTML = `
+    <div class="chips" id="chips">${PLACES.map((x, i) => `<button data-i="${i}" class="${i === gi ? "on" : ""}">${x.zh}</button>`).join("")}</div>
+    <div class="guide">
+      <h3>${p.en}</h3><div class="zhname">${p.zh}・${where(p)}</div>
+      <div class="line"><button class="say" data-f="${p.id}-loc" data-t="${p.loc}">🔊</button><p><small>WHERE IS IT?</small>${p.loc}</p></div>
+      <div class="line"><button class="say" data-f="${p.id}-intro" data-t="${p.intro}">🔊</button><p><small>WHAT IS IT FOR?</small>${p.intro}</p></div>
+      <div class="line"><button class="say" data-f="${p.id}-sit" data-t="${p.sit}">🔊</button><p><small>WHEN DO YOU GO THERE?</small>${p.sit}</p></div>
+    </div>
+    <div class="phr"><div class="hint" style="margin:6px 0 2px">導覽員常用句型</div>
+      ${PHRASES.map(x => `<div class="line"><button class="say" data-f="${x.id}" data-t="${x.en}">🔊</button><p>${x.en}<br><span class="zh">${x.zh}</span></p></div>`).join("")}
+    </div>`;
+  $("chips").onclick = e => { const b = e.target.closest("button"); if (b) { gi = +b.dataset.i; guide(); } };
+  $("panel").querySelectorAll(".say").forEach(b => b.onclick = () => play(b.dataset.f, b.dataset.t, b));
+}
+
+start();
+</script>
+</body>
+</html>
