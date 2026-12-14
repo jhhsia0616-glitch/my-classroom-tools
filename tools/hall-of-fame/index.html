@@ -46,8 +46,9 @@
   }
   @keyframes shine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 
-  .medals { display: flex; gap: clamp(20px, 6vw, 90px); z-index: 2; flex-wrap: wrap; justify-content: center; }
-  .award { display: flex; flex-direction: column; align-items: center; min-width: var(--m); cursor: pointer; }
+  /* 獎牌一律排成一排（手機縮小的嵌入框很矮，換行會把後面的獎牌切掉） */
+  .medals { display: flex; gap: clamp(10px, 4.5vw, 90px); z-index: 2; flex-wrap: nowrap; justify-content: center; }
+  .award { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 31vw; cursor: pointer; }
   :root { --m: clamp(110px, min(22vw, 40vh), 230px); }
 
   /* 綬帶 */
@@ -103,7 +104,7 @@
   .back .year { font-family: Montserrat, sans-serif; font-weight: 800; font-size: calc(var(--m) * 0.075); color: var(--gold); }
   .back .detail { font-weight: 700; font-size: calc(var(--m) * 0.068); line-height: 1.45; margin-top: 4px; }
 
-  .label { margin-top: calc(var(--m) * 0.1); text-align: center; }
+  .label { margin-top: calc(var(--m) * 0.1); text-align: center; text-wrap: balance; word-break: keep-all; }
   .label .t { font-weight: 900; font-size: clamp(13px, calc(var(--m) * 0.1), 22px); }
   .label .s { font-size: clamp(10px, calc(var(--m) * 0.065), 14px); opacity: 0.65; margin-top: 2px; }
   .tip { font-size: clamp(10px, min(1.2vw, 2.2vh), 13px); opacity: 0.5; z-index: 2; }
@@ -134,8 +135,9 @@
 /* ===== 得獎資料：新得獎加一筆，放最前面 =====
    rank=獎牌上的大字、kind=比賽類別、title/sub=下方說明、year/detail=獎牌背面、ribbon=綬帶顏色 */
 const AWARDS = [
+  { icon: "🏆", rank: "二等獎", kind: "英文單字", title: "115 英文單字比賽 北區二等獎", sub: "高三癸・全國高中英文單字比賽", year: "2026 / 12", detail: "115 學年度全國高級中等學校學生英文單字比賽北區決賽", ribbon: "linear-gradient(90deg,#B8860B,#F2B705)" },
   { icon: "🎤", rank: "優勝", kind: "英語演講", title: "英語演講比賽 北二區優勝", sub: "全國高中英語演講比賽", year: "2026 / 11", detail: "115 學年度全國高中英語演講比賽北二區決賽", ribbon: "linear-gradient(90deg,#C8102E,#F26B5B)" },
-  { icon: "📖", rank: "二等獎", kind: "英文單字", title: "英文單字比賽 北區二等獎", sub: "全國高中英文單字大賽", year: "114 學年度", detail: "全國高中英文單字大賽北區二等獎", ribbon: "linear-gradient(90deg,#1F3A68,#3BB3A9)" },
+  { icon: "📖", rank: "二等獎", kind: "英文單字", title: "114 英文單字大賽 北區二等獎", sub: "全國高中英文單字大賽", year: "114 學年度", detail: "全國高中英文單字大賽北區二等獎", ribbon: "linear-gradient(90deg,#1F3A68,#3BB3A9)" },
 ];
 
 const box = document.getElementById("medals");
