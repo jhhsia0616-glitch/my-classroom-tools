@@ -31,6 +31,7 @@
 - `tools/resource-wall/`：學習資源頁英語自學資源牆（本校 Easy test＋14 個免費網站分 4 類、篩選、隨機推薦，矮框改橫向滑動，資料在 RES 陣列）
 - `tools/student-works/`：優異表現頁學生作品影片牆（沿用 theater-wall 版型，12 部：職場／成果短片＋歷屆 MV 大賽精選輯＋108 英文 MV 大賽，只標班級代號，資料在 VIDEOS 陣列）
 - `tools/hall-of-fame/`：優異表現頁榮譽榜（聚光燈舞台＋金牌翻轉＋彩帶，獎項資料在 AWARDS 陣列，不含學生姓名）
+- `tools/award-posters/`：優異表現頁得獎海報牆（取代協作平台上大小不一的海報圖；同尺寸深色框、說明列、點開放大；圖片在 img/，**學生姓名先模糊再放進來**，網站只寫班級；資料在 POSTERS 陣列，新的放最前面）
 - `tools/vibe-check-video/`：AI 語言小劇場流行口語教學短片 vibe check（Remotion，macOS 語音配音、雙語字幕，台詞集中在 lines.json）
 - `tools/vox-promo-video/`：英文科 60 秒 Vox 風格宣傳短片（Remotion 剪貼動畫、英文旁白＋雙語字幕、合成音效，旁白在 lines.json）
 - `tools/teacher-cards/`：師資陣容名片牆（18 張翻面名片，背面列任教班級與開設選修，只用英文稱呼、照片沿用 teacher-sketch/img，資料在 T 陣列，換學期更新；一進來先看團體照 img/team.webp，滑過老師顯示名字、點了翻開那張名片，臉的位置在 FACES 陣列，換照片要重標）
