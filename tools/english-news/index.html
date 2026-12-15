@@ -36,17 +36,32 @@
   .shot { position: absolute; inset: 0; }
   .shot img { position: absolute; }
   .shot .base { inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .shot .mo { left: var(--mx); top: var(--my); width: var(--mw); height: var(--mh); opacity: 0; }
-  .cam[data-m="1"] .t1, .cam[data-m="2"] .t2 { opacity: 1; }
   .cam:not(.noimg) .wall { display: none; }
   .ph { position: absolute; inset: 0; display: none; }
   .ph svg { position: absolute; right: 12%; bottom: 0; height: 88%; }
   .cam.noimg .ph { display: block; }
   .cam.noimg .shot { display: none; }
-  #phMouth { transition: ry .06s; }
-  .cam.noimg[data-m] #phMouth { ry: 7; }
 
   /* 畫面左上台標、右上時間 */
+  /* 旁白時的全螢幕新聞畫面 */
+  .vo { position: absolute; inset: 0; z-index: 3; overflow: hidden; clip-path: inset(0 100% 0 0); transition: clip-path .6s cubic-bezier(.7,0,.25,1);
+    background: radial-gradient(70% 90% at 22% 45%, var(--c1, #4f46e5), transparent 70%), linear-gradient(135deg, var(--c2, #1e1b4b), #050a1c); }
+  .vo.on { clip-path: inset(0 0 0 0); }
+  .vo::before { content: ""; position: absolute; inset: -20%;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 6cqw), repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 6cqw);
+    animation: grid 18s linear infinite; }
+  @keyframes grid { to { transform: translate(6cqw, 6cqw); } }
+  .vo-ic { position: absolute; left: 7cqw; top: 11cqw; font-size: 17cqw; line-height: 1; filter: drop-shadow(0 1.5cqw 3cqw rgba(0,0,0,.5)); animation: float 6s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-1.5cqw) rotate(-4deg); } }
+  .vo-txt { position: absolute; left: 34cqw; right: 5cqw; top: 11.5cqw; }
+  .vo-tag { display: inline-block; background: #ffcf33; color: #111; font-weight: 800; font-size: 1.4cqw; letter-spacing: .14em; padding: .3cqw 1cqw; border-radius: .3cqw; }
+  .vo-txt b { display: block; font-size: 5.6cqw; font-weight: 900; line-height: 1.08; margin-top: 1.3cqw; text-shadow: 0 .4cqw 2cqw rgba(0,0,0,.45); }
+  .vo-txt small { display: block; font-size: 2.2cqw; color: #dbe6ff; margin-top: 1cqw; }
+  .vo-txt.pop b { animation: pop .6s cubic-bezier(.2,.9,.3,1.2) both; }
+  .vo-txt.pop small { animation: pop .6s .12s cubic-bezier(.2,.9,.3,1.2) both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(2cqw); } }
+  .mic { display: flex; gap: .3cqw; align-items: flex-end; height: 1.9cqw; margin-left: .4cqw; }
+  .mic i { width: .4cqw; height: 15%; background: #ffcf33; border-radius: .2cqw; transition: height .08s; }
   .bug { position: absolute; top: 3.2cqw; left: 3.2cqw; display: flex; align-items: center; gap: 1cqw; z-index: 5; }
   .live { background: #e11d2e; font-weight: 800; font-size: 1.5cqw; letter-spacing: .1em; padding: .4cqw 1cqw; border-radius: .4cqw; display: flex; align-items: center; gap: .6cqw; }
   .live i { width: .8cqw; height: .8cqw; border-radius: 50%; background: #fff; animation: rec 1.2s infinite; }
@@ -170,9 +185,10 @@
           <path d="M82 148 L100 190 L118 148Z" fill="#fff"/><path d="M96 158 L100 200 L104 158Z" fill="#e11d2e"/>
         </svg>
       </div>
-      <div class="shot"><img class="base" id="imgBase" alt="TSSH English News 主播"><img class="mo t1" id="imgT1" alt=""><img class="mo t2" id="imgT2" alt=""></div>
+      <div class="shot"><img class="base" id="imgBase" alt="TSSH English News 主播"></div>
     </div>
-    <div class="bug"><span class="live"><i></i>LIVE</span><span class="logo">TSSH <b>ENGLISH</b> NEWS</span></div>
+    <div class="vo" id="vo"><span class="vo-ic" id="voIc"></span><div class="vo-txt" id="voTxt"><span class="vo-tag" id="voTag"></span><b id="voBig"></b><small id="voSmall"></small></div></div>
+    <div class="bug"><span class="live"><i></i>LIVE</span><span class="logo">TSSH <b>ENGLISH</b> NEWS</span><span class="mic" id="mic"><i></i><i></i><i></i><i></i><i></i></span></div>
     <div class="clock"><b id="clk">--:--</b><br><span id="ed"></span></div>
     <div class="ots" id="ots"><span class="ic" id="otsIc"></span><span class="tg" id="otsTg"></span><span class="tt" id="otsTt"></span></div>
     <div class="lower">
@@ -205,19 +221,17 @@
 <script src="news.js"></script>
 <script>
 // 主播：AI 生成的虛構人物（不可用真實學生照片）。img/anchor.webp 是整張 16:9 攝影棚照片，
-// anchor-talk1/2.webp 是半開／張嘴的嘴巴小圖，MOUTH 是它在照片上的位置（百分比），換照片要重量
-const MOUTH = { x: 68.5, y: 33.333, w: 5.5, h: 8.444 };
+// 主播只在開場、結尾、每則第一句出現（不做對嘴）；其他句子切到全螢幕新聞畫面配旁白
+const COLORS = { SPACE: ["#4f46e5", "#1e1b4b"], CLIMATE: ["#0891b2", "#082f49"], ENVIRONMENT: ["#16a34a", "#052e16"] };
 const $ = id => document.getElementById(id);
 const cam = $("cam");
-["x", "y", "w", "h"].forEach(k => cam.style.setProperty("--m" + k, MOUTH[k] + "%"));
 const load = (el, src) => new Promise(ok => { el.onload = () => ok(true); el.onerror = () => ok(false); el.src = src; });
 load($("imgBase"), "img/anchor.webp").then(ok => { if (ok) cam.classList.remove("noimg"); });
-load($("imgT1"), "img/anchor-talk1.webp"); load($("imgT2"), "img/anchor-talk2.webp");
 
 // ---- 播報順序：開場 → 每則新聞的每一句 → 結尾 ----
 const slug = w => w.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const SEG = [{ s: -1, src: "audio/intro.m4a", ...INTRO }];
-STORIES.forEach((st, si) => st.sents.forEach((x, i) => SEG.push({ s: si, i, src: `audio/${st.id}-${i + 1}.m4a`, en: x.en, zh: x.zh })));
+STORIES.forEach((st, si) => st.sents.forEach((x, i) => SEG.push({ s: si, i, src: `audio/${st.id}-${i + 1}.m4a`, en: x.en, zh: x.zh, big: x.big, small: x.small })));
 SEG.push({ s: -2, src: "audio/outro.m4a", ...OUTRO });
 
 $("ed").textContent = EDITION.label;
@@ -275,11 +289,19 @@ function render(seg) {
     $("hl").classList.remove("on");
     setTimeout(() => { $("hlH").textContent = hlText; $("hlK").textContent = hlK; $("hl").classList.add("on"); }, $("hlH").textContent ? 450 : 0);
   }
-  const ots = $("ots");
-  if (si >= 0 && $("otsTt").textContent !== STORIES[si].title) {
-    ots.classList.remove("on");
-    setTimeout(() => { $("otsIc").textContent = STORIES[si].icon; $("otsTg").textContent = STORIES[si].tag; $("otsTt").textContent = STORIES[si].title; ots.classList.add("on"); }, 500);
-  } else if (si < 0) ots.classList.remove("on");
+  const anchorShot = si < 0 || seg.i === 0 || !seg.big, ots = $("ots"), vo = $("vo");
+  ots.classList.remove("on");
+  if (anchorShot) {
+    vo.classList.remove("on");
+    if (si >= 0) setTimeout(() => { $("otsIc").textContent = STORIES[si].icon; $("otsTg").textContent = STORIES[si].tag; $("otsTt").textContent = STORIES[si].title; ots.classList.add("on"); }, 500);
+  } else {
+    const st = STORIES[si], c = COLORS[st.tag] || COLORS.SPACE;
+    vo.style.setProperty("--c1", c[0]); vo.style.setProperty("--c2", c[1]);
+    $("voIc").textContent = st.icon; $("voTag").textContent = st.tag;
+    $("voBig").textContent = seg.big; $("voSmall").textContent = seg.small || "";
+    const tx = $("voTxt"); tx.classList.remove("pop"); void tx.offsetWidth; tx.classList.add("pop");
+    vo.classList.add("on");
+  }
   document.querySelectorAll(".item").forEach((b, i) => b.classList.toggle("cur", i === si));
   if (si >= 0) showVocab(si);
   document.querySelectorAll(".card").forEach(c => c.classList.toggle("hot", new RegExp(`\\b${c.dataset.w.replace(/e$/, "")}`, "i").test(seg.en)));
@@ -325,19 +347,20 @@ $("bV").onclick = () => document.body.classList.add("showV");
 $("closeV").onclick = () => document.body.classList.remove("showV");
 showVocab(0);
 
-// ---- 對嘴：依聲音大小切換閉嘴／半開／張開；沒有分析器就用節奏模擬 ----
-let level = 0, mouth = 0, holdUntil = 0;
+// ---- 台標旁的麥克風音量條 ----
+let level = 0;
+const bars = [...document.querySelectorAll("#mic i")];
 function frame(t) {
-  let m = 0;
+  let v = 0;
   if (!audio.paused && !audio.ended) {
     if (analyser) {
       analyser.getByteTimeDomainData(buf);
-      let sum = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
-      level = level * .45 + Math.sqrt(sum / buf.length) * .55;
-      m = level > .19 ? 2 : level > .07 ? 1 : 0;
-    } else { const w = Math.sin(t / 55) + Math.sin(t / 23); m = w > .9 ? 2 : w > 0 ? 1 : 0; }
+      let sum = 0; for (let i = 0; i < buf.length; i++) { const d = (buf[i] - 128) / 128; sum += d * d; }
+      v = Math.sqrt(sum / buf.length) * 4;
+    } else v = .5 + .4 * Math.sin(t / 90);
   }
-  if (m !== mouth && t >= holdUntil) { mouth = m; holdUntil = t + 55; if (m) cam.dataset.m = m; else delete cam.dataset.m; }
+  level = level * .6 + Math.min(v, 1) * .4;
+  bars.forEach((b, i) => b.style.height = (15 + level * 85 * (.55 + .45 * Math.abs(Math.sin(t / 120 + i * 1.7)))) + "%");
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
