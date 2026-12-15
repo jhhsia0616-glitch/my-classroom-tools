@@ -90,8 +90,11 @@
   <div class="shade"></div>
 </div>
 <script>
+// 協作平台有時會把網址裡的中文改成 &#26178; 這種編碼（連 & 一起編碼），這裡還原回中文
 const q = new URLSearchParams(location.search);
-const zh = q.get("zh") || "學習資源", en = q.get("en") || "Learning Resources";
+const fix = s => s && s.replace(/&?#x([0-9a-f]+);?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+                     .replace(/&?#(\d+);?/g, (_, n) => String.fromCodePoint(+n)).trim();
+const zh = fix(q.get("zh")) || "學習資源", en = fix(q.get("en")) || "Learning Resources";
 document.getElementById("zh").innerHTML = [...zh].map((c, i) => `<span class="a" style="--i:${i}">${c.replace(/[&<>]/g, "")}</span>`).join("");
 document.getElementById("en").textContent = en.toUpperCase();
 document.title = `泰山高中英文科｜${zh}`;
