@@ -126,6 +126,19 @@
   .bar .prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e11d2e, #ffcf33); transition: width .4s; }
   .bar .vocabBtn { display: none; }
 
+  /* 控制列下方：跟讀全文稿（嵌入框夠高才看得到） */
+  .script { flex: 1 1 0; min-height: 0; width: 100%; max-width: var(--sw, 100%); overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
+    border-top: 1px solid rgba(255,255,255,.08); padding-top: 6px; }
+  .script h4 { font-size: 12px; letter-spacing: .14em; color: #ffcf33; padding: 0 2px 4px; position: sticky; top: 0; background: #060b1a; z-index: 1; }
+  .script mark { background: none; color: #ffcf33; font-weight: 700; }
+  .script button { text-align: left; background: none; border: 0; border-left: 3px solid transparent; color: #8fa0c8; font: inherit; font-size: 14px;
+    line-height: 1.45; padding: 3px 8px; cursor: pointer; border-radius: 0 6px 6px 0; transition: color .2s, background .2s; }
+  .script button:hover { color: #fff; background: rgba(255,255,255,.04); }
+  .script button.cur { color: #fff; border-left-color: #ffcf33; background: rgba(255,207,51,.08); }
+  .script button small { display: block; font-size: 12px; color: #6b7aa3; }
+  .script:not(.zh) button small { display: none; }
+  @media (max-height: 600px) { .script { display: none; } }
+
   /* 右側：新聞列表＋單字卡 */
   .side { width: 300px; flex: none; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .side h3 { font-size: 13px; letter-spacing: .14em; color: #ffcf33; display: flex; justify-content: space-between; align-items: baseline; }
@@ -207,6 +220,7 @@
     <button id="bZh" title="中文翻譯">中文</button>
     <button id="bV" class="vocabBtn">📚 單字</button>
   </div>
+  <div class="script" id="script"></div>
 </div>
 
 <aside class="side" id="side">
@@ -279,6 +293,7 @@ function mark(en, si) {
   words.forEach(w => { const stem = w.replace(/e$/, ""); h = h.replace(new RegExp(`\\b(${stem}\\w*)`, "i"), "<mark>$1</mark>"); });
   return h;
 }
+let otsTimer = null;
 function render(seg) {
   const si = seg.s;
   $("ccEn").innerHTML = mark(seg.en, si); $("ccZh").textContent = seg.zh;
@@ -290,10 +305,10 @@ function render(seg) {
     setTimeout(() => { $("hlH").textContent = hlText; $("hlK").textContent = hlK; $("hl").classList.add("on"); }, $("hlH").textContent ? 450 : 0);
   }
   const anchorShot = si < 0 || seg.i === 0 || !seg.big, ots = $("ots"), vo = $("vo");
-  ots.classList.remove("on");
+  ots.classList.remove("on"); clearTimeout(otsTimer);
   if (anchorShot) {
     vo.classList.remove("on");
-    if (si >= 0) setTimeout(() => { $("otsIc").textContent = STORIES[si].icon; $("otsTg").textContent = STORIES[si].tag; $("otsTt").textContent = STORIES[si].title; ots.classList.add("on"); }, 500);
+    if (si >= 0) otsTimer = setTimeout(() => { $("otsIc").textContent = STORIES[si].icon; $("otsTg").textContent = STORIES[si].tag; $("otsTt").textContent = STORIES[si].title; ots.classList.add("on"); }, 500);
   } else {
     const st = STORIES[si], c = COLORS[st.tag] || COLORS.SPACE;
     vo.style.setProperty("--c1", c[0]); vo.style.setProperty("--c2", c[1]);
@@ -303,10 +318,24 @@ function render(seg) {
     vo.classList.add("on");
   }
   document.querySelectorAll(".item").forEach((b, i) => b.classList.toggle("cur", i === si));
+  showScript(seg);
   if (si >= 0) showVocab(si);
   document.querySelectorAll(".card").forEach(c => c.classList.toggle("hot", new RegExp(`\\b${c.dataset.w.replace(/e$/, "")}`, "i").test(seg.en)));
   $("prog").style.width = (cur / (SEG.length - 1) * 100) + "%";
 }
+let scriptKey = null;
+function showScript(seg) {
+  const box = $("script"), key = seg.s;
+  if (scriptKey !== key) {
+    scriptKey = key;
+    const list = SEG.map((x, n) => [x, n]).filter(([x]) => x.s === key);
+    const title = key >= 0 ? `📄 SCRIPT　${STORIES[key].title}` : "📄 SCRIPT";
+    box.innerHTML = `<h4>${title}</h4>` + list.map(([x, n]) => `<button data-n="${n}">${mark(x.en, x.s)}<small>${x.zh}</small></button>`).join("");
+  }
+  box.querySelectorAll("button").forEach(b => b.classList.toggle("cur", +b.dataset.n === cur));
+  const c = box.querySelector(".cur"); if (c) c.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+$("script").onclick = e => { const b = e.target.closest("button"); if (b) { start(); playSeg(+b.dataset.n); } };
 function playSeg(n) {
   clearTimeout(timer);
   cur = Math.max(0, Math.min(n, SEG.length - 1));
@@ -341,11 +370,12 @@ const storyOf = n => SEG[n].s;
 $("bNext").onclick = () => { const s = storyOf(cur); const n = SEG.findIndex((x, i) => i > cur && x.s !== s); start(); playSeg(n < 0 ? SEG.length - 1 : n); };
 $("bPrev").onclick = () => { const s = storyOf(cur); let first = SEG.findIndex(x => x.s === s); if (cur === first || SEG[cur].i === 0) { first = SEG.findIndex(x => x.s === storyOf(Math.max(0, first - 1))); } start(); playSeg(first); };
 $("bCC").onclick = () => { $("bCC").classList.toggle("on"); $("cc").classList.toggle("hide", !$("bCC").classList.contains("on")); };
-$("bZh").onclick = () => { $("bZh").classList.toggle("on"); $("cc").classList.toggle("nozh", !$("bZh").classList.contains("on")); };
+$("bZh").onclick = () => { const on = $("bZh").classList.toggle("on"); $("cc").classList.toggle("nozh", !on); $("script").classList.toggle("zh", on); };
 $("cc").classList.add("nozh");
 $("bV").onclick = () => document.body.classList.add("showV");
 $("closeV").onclick = () => document.body.classList.remove("showV");
 showVocab(0);
+showScript(SEG[0]);
 
 // ---- 台標旁的麥克風音量條 ----
 let level = 0;
