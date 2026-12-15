@@ -43,6 +43,7 @@
 - `tools/greeting-card/`：首頁 3D 節慶賀卡（12/11 已從網站撤下，首頁位置改放 campus-english；明年要用再嵌回去。點開翻頁、紙雕聖誕樹、飄雪；中英日三語自動輪播可朗讀；依台灣日期自動換聖誕／跨年／新年祝福，祝福語在 MSG，過節後從網站撤下或改成下個節日）
 - `tools/learning-paths/`：學習資源頁三條學習路徑卡片（職場英語／大學資源／多元學習；深色玻璃卡片，滑鼠移上去傾斜發光並展開說明，手機點一下展開；卡片高度跟嵌入框走；文字在 PATHS 陣列，照片放 img/career|university|diverse.webp）
 - `tools/campus-english/`：首頁校園英文挑戰（嵌入網址加 ?mode=guide 直接開導覽員卡片；搭配學校 3D 校園導覽 tssh-campus-tour.pages.dev：聽力找地點／情境題／導覽員卡片，17 個處室的位置依該導覽整理，資料在 places.js；預錄 Samantha 音檔在 audio/，改句子後刪舊檔再跑 scripts/make-audio.py）
+- `papermorph-books/`（**不進版控**）：用 Papermorph skill（`/papermorph`，裝在 `.claude/skills/papermorph/`）把課本 PDF 做成動畫課；課本有版權、只給班上用，整個資料夾和 `*.pdf` 都 gitignore；目前有 `kyoto-l05`（L5 Kyoto，金閣寺段已定稿，其他段在 `books/kyoto-l05/chapters.md`）；預覽從 repo 根目錄跑 `python3 .claude/skills/papermorph/scripts/serve.py 8765 papermorph-books/site`
 
 ## 工作注意事項
 - 學生資料一律去識別化（只用座號 + 班級代號）

@@ -23,3 +23,14 @@ node_modules/
 
 # 改版參考截圖（含他校學生照片，不進公開 repo）
 docs/english-site-redesign/references/
+
+# 課本 PDF（出版社版權，不進公開 repo；Papermorph 等工具用的原稿放本機就好）
+*.pdf
+*.PDF
+books/*/pages/
+
+# Skill 安裝紀錄（skill 本體在 .claude/ 不上傳，這份也留本機）
+skills-lock.json
+
+# Papermorph 課程（課本有版權、只給班上用，整個資料夾不進公開 repo）
+papermorph-books/
