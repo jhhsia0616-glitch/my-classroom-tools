@@ -33,17 +33,16 @@
   .wall { position: absolute; left: 0; right: 0; top: 0; height: 70%;
     background: repeating-linear-gradient(90deg, transparent 0 7.6%, rgba(140,190,255,.10) 7.6% 7.9%),
                 linear-gradient(180deg, transparent 55%, rgba(140,190,255,.12) 55% 56%, transparent 56%); }
-  .anchor { position: absolute; right: 8%; bottom: 6%; height: 96%; aspect-ratio: 782 / 850; transform-origin: 50% 100%; animation: sway 7s ease-in-out infinite; }
-  @keyframes sway { 50% { transform: translateY(.5%) rotate(.35deg); } }
-  .anchor img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .anchor .t1, .anchor .t2 { opacity: 0; }
+  .shot { position: absolute; inset: 0; }
+  .shot img { position: absolute; }
+  .shot .base { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shot .mo { left: var(--mx); top: var(--my); width: var(--mw); height: var(--mh); opacity: 0; }
   .cam[data-m="1"] .t1, .cam[data-m="2"] .t2 { opacity: 1; }
-  .desk { position: absolute; left: 0; right: 0; bottom: 0; height: 15%;
-    background: linear-gradient(180deg, #3a64c4 0, #16307a 6%, #0a1636 100%); box-shadow: 0 -.2cqw 0 rgba(150,200,255,.7), 0 -1cqw 3cqw rgba(0,0,0,.45); }
+  .cam:not(.noimg) .wall { display: none; }
   .ph { position: absolute; inset: 0; display: none; }
   .ph svg { position: absolute; right: 12%; bottom: 0; height: 88%; }
   .cam.noimg .ph { display: block; }
-  .cam.noimg .anchor { display: none; }
+  .cam.noimg .shot { display: none; }
   #phMouth { transition: ry .06s; }
   .cam.noimg[data-m] #phMouth { ry: 7; }
 
@@ -171,8 +170,7 @@
           <path d="M82 148 L100 190 L118 148Z" fill="#fff"/><path d="M96 158 L100 200 L104 158Z" fill="#e11d2e"/>
         </svg>
       </div>
-      <div class="anchor"><img id="imgBase" alt="TSSH English News 主播"><img class="t1" id="imgT1" alt=""><img class="t2" id="imgT2" alt=""></div>
-      <div class="desk"></div>
+      <div class="shot"><img class="base" id="imgBase" alt="TSSH English News 主播"><img class="mo t1" id="imgT1" alt=""><img class="mo t2" id="imgT2" alt=""></div>
     </div>
     <div class="bug"><span class="live"><i></i>LIVE</span><span class="logo">TSSH <b>ENGLISH</b> NEWS</span></div>
     <div class="clock"><b id="clk">--:--</b><br><span id="ed"></span></div>
@@ -206,9 +204,12 @@
 
 <script src="news.js"></script>
 <script>
-// 主播：去背照片 img/anchor.webp（閉嘴）＋ anchor-talk1.webp（半開）＋ anchor-talk2.webp（張開）
+// 主播：AI 生成的虛構人物（不可用真實學生照片）。img/anchor.webp 是整張 16:9 攝影棚照片，
+// anchor-talk1/2.webp 是半開／張嘴的嘴巴小圖，MOUTH 是它在照片上的位置（百分比），換照片要重量
+const MOUTH = { x: 68.5, y: 33.333, w: 5.5, h: 8.444 };
 const $ = id => document.getElementById(id);
 const cam = $("cam");
+["x", "y", "w", "h"].forEach(k => cam.style.setProperty("--m" + k, MOUTH[k] + "%"));
 const load = (el, src) => new Promise(ok => { el.onload = () => ok(true); el.onerror = () => ok(false); el.src = src; });
 load($("imgBase"), "img/anchor.webp").then(ok => { if (ok) cam.classList.remove("noimg"); });
 load($("imgT1"), "img/anchor-talk1.webp"); load($("imgT2"), "img/anchor-talk2.webp");
