@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜TSSH English News 時事英文主播台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: #060b1a; color: #fff; overflow: hidden;
+    display: flex; gap: 14px; padding: 12px;
+  }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  /* ===== 攝影棚畫面 ===== */
+  .stage {
+    position: relative; aspect-ratio: 16 / 9; width: min(100%, calc((100vh - 72px) * 16 / 9)); flex: none;
+    border-radius: 12px; overflow: hidden; background: #0b1636;
+    box-shadow: 0 10px 40px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
+    container-type: inline-size;
+  }
+  .cam { position: absolute; inset: 0; transform-origin: 62% 40%; animation: push 30s ease-in-out infinite alternate;
+    background:
+      radial-gradient(38% 55% at 66% 36%, rgba(90,150,255,.5), transparent 70%),
+      radial-gradient(1.6% 2.8% at 14% 18%, rgba(255,255,255,.35), transparent),
+      radial-gradient(2.4% 4.2% at 30% 10%, rgba(255,207,51,.25), transparent),
+      radial-gradient(1.4% 2.5% at 92% 52%, rgba(255,255,255,.3), transparent),
+      radial-gradient(2% 3.5% at 48% 6%, rgba(120,200,255,.35), transparent),
+      linear-gradient(180deg, #16306f 0%, #0c1a44 60%, #081130 100%); }
+  @keyframes push { from { transform: scale(1); } to { transform: scale(1.045); } }
+  .wall { position: absolute; left: 0; right: 0; top: 0; height: 70%;
+    background: repeating-linear-gradient(90deg, transparent 0 7.6%, rgba(140,190,255,.10) 7.6% 7.9%),
+                linear-gradient(180deg, transparent 55%, rgba(140,190,255,.12) 55% 56%, transparent 56%); }
+  .anchor { position: absolute; right: 8%; bottom: 6%; height: 96%; aspect-ratio: 782 / 850; transform-origin: 50% 100%; animation: sway 7s ease-in-out infinite; }
+  @keyframes sway { 50% { transform: translateY(.5%) rotate(.35deg); } }
+  .anchor img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .anchor .t1, .anchor .t2 { opacity: 0; }
+  .cam[data-m="1"] .t1, .cam[data-m="2"] .t2 { opacity: 1; }
+  .desk { position: absolute; left: 0; right: 0; bottom: 0; height: 15%;
+    background: linear-gradient(180deg, #3a64c4 0, #16307a 6%, #0a1636 100%); box-shadow: 0 -.2cqw 0 rgba(150,200,255,.7), 0 -1cqw 3cqw rgba(0,0,0,.45); }
+  .ph { position: absolute; inset: 0; display: none; }
+  .ph svg { position: absolute; right: 12%; bottom: 0; height: 88%; }
+  .cam.noimg .ph { display: block; }
+  .cam.noimg .anchor { display: none; }
+  #phMouth { transition: ry .06s; }
+  .cam.noimg[data-m] #phMouth { ry: 7; }
+
+  /* 畫面左上台標、右上時間 */
+  .bug { position: absolute; top: 3.2cqw; left: 3.2cqw; display: flex; align-items: center; gap: 1cqw; z-index: 5; }
+  .live { background: #e11d2e; font-weight: 800; font-size: 1.5cqw; letter-spacing: .1em; padding: .4cqw 1cqw; border-radius: .4cqw; display: flex; align-items: center; gap: .6cqw; }
+  .live i { width: .8cqw; height: .8cqw; border-radius: 50%; background: #fff; animation: rec 1.2s infinite; }
+  @keyframes rec { 50% { opacity: .2; } }
+  .logo { font-weight: 800; font-size: 1.7cqw; letter-spacing: .06em; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+  .logo b { color: #ffcf33; }
+  .clock { position: absolute; top: 3.2cqw; right: 3.2cqw; z-index: 5; text-align: right; font-size: 1.4cqw; line-height: 1.35;
+    background: rgba(6,11,26,.55); backdrop-filter: blur(6px); padding: .6cqw 1.2cqw; border-radius: .6cqw; }
+  .clock b { font-size: 2cqw; font-variant-numeric: tabular-nums; }
+
+  /* 主播肩後的新聞圖卡 */
+  .ots { position: absolute; left: 3.2cqw; top: 9cqw; width: 34cqw; aspect-ratio: 16/10; z-index: 4;
+    border-radius: 1cqw; overflow: hidden; background: linear-gradient(135deg, #1d4ed8, #0b1d4f);
+    box-shadow: 0 1cqw 3cqw rgba(0,0,0,.5), inset 0 0 0 .15cqw rgba(255,255,255,.25);
+    display: flex; flex-direction: column; justify-content: flex-end; padding: 2cqw;
+    transform: perspective(60cqw) rotateY(10deg) translateX(-130%); transition: transform .7s cubic-bezier(.2,.9,.3,1.1); }
+  .ots.on { transform: perspective(60cqw) rotateY(10deg) translateX(0); }
+  .ots .ic { position: absolute; right: 1.5cqw; top: .8cqw; font-size: 10cqw; filter: drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.4)); }
+  .ots .tg { align-self: flex-start; background: #ffcf33; color: #111; font-weight: 800; font-size: 1.3cqw; letter-spacing: .12em; padding: .3cqw .9cqw; border-radius: .3cqw; margin-bottom: .8cqw; }
+  .ots .tt { font-weight: 800; font-size: 2.3cqw; line-height: 1.2; text-shadow: 0 .2cqw .8cqw rgba(0,0,0,.5); }
+
+  /* 下方標題列＋字幕 */
+  .lower { position: absolute; left: 3.2cqw; right: 3.2cqw; bottom: 6.2cqw; z-index: 6; }
+  .hl { display: flex; align-items: stretch; transform: translateX(-110%); transition: transform .6s cubic-bezier(.2,.9,.3,1); }
+  .hl.on { transform: none; }
+  .hl .k { background: #e11d2e; font-weight: 800; font-size: 1.6cqw; letter-spacing: .1em; padding: .8cqw 1.4cqw; display: flex; align-items: center; white-space: nowrap; }
+  .hl .h { background: rgba(255,255,255,.96); color: #0b1636; font-weight: 800; font-size: 2.1cqw; padding: .8cqw 1.6cqw; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cc { margin-top: .6cqw; background: rgba(6,11,26,.82); backdrop-filter: blur(4px); padding: 1cqw 1.6cqw; border-left: .5cqw solid #ffcf33;
+    min-height: 5.6cqw; display: flex; flex-direction: column; justify-content: center; }
+  .cc .en { font-size: 2.15cqw; font-weight: 600; line-height: 1.35; }
+  .cc .en mark { background: none; color: #ffcf33; font-weight: 800; }
+  .cc .zh { font-size: 1.75cqw; color: #cfd8ee; margin-top: .3cqw; }
+  .cc.nozh .zh { display: none; }
+  .cc:empty, .cc.hide { visibility: hidden; }
+
+  /* 最底下跑馬燈 */
+  .ticker { position: absolute; left: 0; right: 0; bottom: 0; height: 4.4cqw; z-index: 6; display: flex; align-items: center;
+    background: #0b1636; border-top: .2cqw solid #ffcf33; font-size: 1.6cqw; overflow: hidden; }
+  .ticker .k { background: #ffcf33; color: #0b1636; font-weight: 800; height: 100%; display: flex; align-items: center; padding: 0 1.4cqw; letter-spacing: .08em; flex: none; z-index: 1; }
+  .ticker .run { display: flex; white-space: nowrap; animation: run 40s linear infinite; }
+  .ticker .run span { padding: 0 2.5cqw; }
+  .ticker .run span::before { content: "◆"; color: #ffcf33; margin-right: 1.2cqw; font-size: 1.1cqw; vertical-align: .15em; }
+  @keyframes run { to { transform: translateX(-50%); } }
+
+  /* 開始播報大按鈕 */
+  .start { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6cqw;
+    background: radial-gradient(circle, rgba(6,11,26,.35), rgba(6,11,26,.8)); border: 0; color: #fff; cursor: pointer; font: inherit; }
+  .start .pb { width: 11cqw; height: 11cqw; border-radius: 50%; background: #e11d2e; display: grid; place-items: center; font-size: 4.5cqw;
+    box-shadow: 0 0 0 0 rgba(225,29,46,.6); animation: pulse 1.8s infinite; padding-left: .8cqw; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 3cqw rgba(225,29,46,0); } 100% { box-shadow: 0 0 0 0 rgba(225,29,46,0); } }
+  .start b { font-size: 2.8cqw; letter-spacing: .05em; text-shadow: 0 .2cqw 1cqw rgba(0,0,0,.6); }
+  .start small { font-size: 1.6cqw; color: #cfd8ee; }
+  .start.gone { display: none; }
+
+  /* 播放控制列 */
+  .bar { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; width: 100%; max-width: var(--sw, 100%); }
+  .bar button { background: #14214a; color: #fff; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; height: 36px; padding: 0 12px;
+    font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; transition: background .2s; }
+  .bar button:hover { background: #1f3170; }
+  .bar button.on { background: #ffcf33; color: #0b1636; border-color: #ffcf33; font-weight: 700; }
+  .bar .prog { flex: 1; min-width: 40px; height: 6px; border-radius: 3px; background: #14214a; overflow: hidden; }
+  .bar .prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e11d2e, #ffcf33); transition: width .4s; }
+  .bar .vocabBtn { display: none; }
+
+  /* 右側：新聞列表＋單字卡 */
+  .side { width: 300px; flex: none; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .side h3 { font-size: 13px; letter-spacing: .14em; color: #ffcf33; display: flex; justify-content: space-between; align-items: baseline; }
+  .side h3 small { color: #8fa0c8; letter-spacing: 0; font-weight: 400; }
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .item { display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; background: #0f1a3d; border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px; padding: 8px 10px; color: #fff; font: inherit; cursor: pointer; transition: border-color .2s, background .2s; }
+  .item:hover { background: #15224d; }
+  .item.cur { border-color: #e11d2e; background: #1a1f45; }
+  .item .ic { font-size: 22px; flex: none; }
+  .item b { display: block; font-size: 13.5px; line-height: 1.3; }
+  .item small { color: #8fa0c8; font-size: 12px; }
+  .item.cur small::before { content: "● 播報中　"; color: #ff5b68; }
+  .vocab { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; padding-right: 2px; }
+  .card { perspective: 600px; height: 104px; cursor: pointer; border: 0; background: none; font: inherit; color: inherit; }
+  .card .in { position: relative; width: 100%; height: 100%; transition: transform .5s; transform-style: preserve-3d; }
+  .card.flip .in { transform: rotateY(180deg); }
+  .card .f, .card .b { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .card .f { background: linear-gradient(160deg, #1b2b63, #101a3d); border: 1px solid rgba(255,207,51,.35); }
+  .card .f b { font-size: 17px; color: #ffcf33; }
+  .card .f small { color: #8fa0c8; font-size: 12px; margin-top: 2px; }
+  .card .f em { font-style: normal; font-size: 11px; color: #8fa0c8; margin-top: 6px; }
+  .card .b { background: #fff; color: #0b1636; transform: rotateY(180deg); }
+  .card .b b { font-size: 15px; }
+  .card .b span { font-size: 11.5px; line-height: 1.35; margin-top: 4px; color: #334; }
+  .card.hot .f { box-shadow: 0 0 0 2px #ffcf33, 0 0 16px rgba(255,207,51,.5); }
+  .src { font-size: 11px; color: #6b7aa3; }
+  .closeV { display: none; }
+
+  /* 窄的嵌入框（手機）：單字卡改成按鈕叫出 */
+  @media (max-width: 760px) {
+    body { padding: 6px; }
+    .stage { width: min(100%, calc((100vh - 48px) * 16 / 9)); }
+    .side { position: fixed; inset: 0; width: auto; z-index: 20; background: #060b1a; padding: 12px; display: none; }
+    .side h3 { padding-right: 34px; }
+    body.showV .side { display: flex; }
+    .bar .vocabBtn { display: inline-block; }
+    .closeV { display: block; position: absolute; top: 8px; right: 10px; background: none; border: 0; color: #fff; font-size: 22px; cursor: pointer; }
+    .vocab { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    .bar button { height: 30px; padding: 0 9px; font-size: 12.5px; }
+  }
+  @media (max-height: 360px) { .list { display: none; } .side h3.lh { display: none; } }
+</style>
+</head>
+<body>
+<div class="main">
+  <div class="stage" id="stage">
+    <div class="cam noimg" id="cam">
+      <div class="wall"></div>
+      <div class="ph">
+        <svg viewBox="0 0 200 260" aria-hidden="true">
+          <ellipse cx="100" cy="80" rx="42" ry="50" fill="#e9c4a6"/>
+          <path d="M58 70 Q60 20 100 22 Q142 20 144 72 Q140 40 100 42 Q62 42 58 70Z" fill="#2a1d18"/>
+          <ellipse cx="84" cy="78" rx="4" ry="5" fill="#222"/><ellipse cx="116" cy="78" rx="4" ry="5" fill="#222"/>
+          <ellipse id="phMouth" cx="100" cy="106" rx="11" ry="2.5" fill="#8a3a3a"/>
+          <path d="M20 260 Q22 150 100 145 Q178 150 180 260Z" fill="#1d2a52"/>
+          <path d="M82 148 L100 190 L118 148Z" fill="#fff"/><path d="M96 158 L100 200 L104 158Z" fill="#e11d2e"/>
+        </svg>
+      </div>
+      <div class="anchor"><img id="imgBase" alt="TSSH English News 主播"><img class="t1" id="imgT1" alt=""><img class="t2" id="imgT2" alt=""></div>
+      <div class="desk"></div>
+    </div>
+    <div class="bug"><span class="live"><i></i>LIVE</span><span class="logo">TSSH <b>ENGLISH</b> NEWS</span></div>
+    <div class="clock"><b id="clk">--:--</b><br><span id="ed"></span></div>
+    <div class="ots" id="ots"><span class="ic" id="otsIc"></span><span class="tg" id="otsTg"></span><span class="tt" id="otsTt"></span></div>
+    <div class="lower">
+      <div class="hl" id="hl"><span class="k" id="hlK">TOP STORIES</span><span class="h" id="hlH"></span></div>
+      <div class="cc hide" id="cc"><div class="en" id="ccEn"></div><div class="zh" id="ccZh"></div></div>
+    </div>
+    <div class="ticker"><span class="k">HEADLINES</span><div class="run" id="run"></div></div>
+    <button class="start" id="start"><span class="pb">▶</span><b>開始播報 Watch the News</b><small id="startSub"></small></button>
+  </div>
+  <div class="bar" id="bar">
+    <button id="bPlay">⏸ 暫停</button>
+    <button id="bPrev" title="上一則">⏮</button>
+    <button id="bNext" title="下一則">⏭</button>
+    <div class="prog"><i id="prog"></i></div>
+    <button id="bCC" class="on" title="英文字幕">CC</button>
+    <button id="bZh" title="中文翻譯">中文</button>
+    <button id="bV" class="vocabBtn">📚 單字</button>
+  </div>
+</div>
+
+<aside class="side" id="side">
+  <button class="closeV" id="closeV" aria-label="關閉">✕</button>
+  <h3 class="lh">TODAY'S STORIES <small id="sideDate"></small></h3>
+  <div class="list" id="list"></div>
+  <h3>KEY WORDS <small>點卡片聽發音、看中文</small></h3>
+  <div class="vocab" id="vocab"></div>
+  <div class="src" id="src"></div>
+</aside>
+
+<script src="news.js"></script>
+<script>
+// 主播：去背照片 img/anchor.webp（閉嘴）＋ anchor-talk1.webp（半開）＋ anchor-talk2.webp（張開）
+const $ = id => document.getElementById(id);
+const cam = $("cam");
+const load = (el, src) => new Promise(ok => { el.onload = () => ok(true); el.onerror = () => ok(false); el.src = src; });
+load($("imgBase"), "img/anchor.webp").then(ok => { if (ok) cam.classList.remove("noimg"); });
+load($("imgT1"), "img/anchor-talk1.webp"); load($("imgT2"), "img/anchor-talk2.webp");
+
+// ---- 播報順序：開場 → 每則新聞的每一句 → 結尾 ----
+const slug = w => w.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const SEG = [{ s: -1, src: "audio/intro.m4a", ...INTRO }];
+STORIES.forEach((st, si) => st.sents.forEach((x, i) => SEG.push({ s: si, i, src: `audio/${st.id}-${i + 1}.m4a`, en: x.en, zh: x.zh })));
+SEG.push({ s: -2, src: "audio/outro.m4a", ...OUTRO });
+
+$("ed").textContent = EDITION.label;
+$("sideDate").textContent = EDITION.label;
+$("startSub").textContent = `${EDITION.label}・${STORIES.length} 則新聞・約 ${Math.round(SEG.length * 6 / 60)} 分鐘`;
+const heads = STORIES.map(s => s.title);
+$("run").innerHTML = [...heads, ...heads].map(h => `<span>${h}</span>`).join("");
+setInterval(tick, 1000); tick();
+function tick() { $("clk").textContent = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit" }).format(new Date()) + " TPE"; }
+
+$("list").innerHTML = STORIES.map((s, i) => `<button class="item" data-i="${i}"><span class="ic">${s.icon}</span><span><b>${s.title}</b><small>${s.zh}</small></span></button>`).join("");
+$("list").onclick = e => { const b = e.target.closest(".item"); if (b) { jumpStory(+b.dataset.i); if (innerWidth <= 760) document.body.classList.remove("showV"); } };
+
+let shownStory = null;
+function showVocab(si) {
+  const st = STORIES[Math.max(si, 0)];
+  if (shownStory === st) return; shownStory = st;
+  $("vocab").innerHTML = st.words.map(w => `<button class="card" data-w="${w.w}"><div class="in">
+    <div class="f"><b>${w.w}</b><small>${w.pos}</small><em>🔊 點我</em></div>
+    <div class="b"><b>${w.zh}</b><span>${w.ex}</span></div></div></button>`).join("");
+  $("src").textContent = `資料來源：${st.src}（${st.date}），英文稿為本科改寫`;
+}
+const wordAudio = new Audio();
+$("vocab").onclick = e => {
+  const c = e.target.closest(".card"); if (!c) return;
+  c.classList.toggle("flip");
+  wordAudio.src = `audio/w-${slug(c.dataset.w)}.m4a`; wordAudio.play().catch(() => {});
+};
+
+// ---- 播放 ----
+const audio = new Audio(); audio.preload = "auto";
+let cur = 0, playing = false, timer = null, ctx = null, analyser = null, buf = null;
+function setupAnalyser() {
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const node = ctx.createMediaElementSource(audio);
+    analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+    node.connect(analyser); analyser.connect(ctx.destination);
+    buf = new Uint8Array(analyser.fftSize);
+  } catch (e) { analyser = null; }
+}
+function mark(en, si) {
+  const words = si >= 0 ? STORIES[si].words.map(w => w.w) : [];
+  let h = en;
+  words.forEach(w => { const stem = w.replace(/e$/, ""); h = h.replace(new RegExp(`\\b(${stem}\\w*)`, "i"), "<mark>$1</mark>"); });
+  return h;
+}
+function render(seg) {
+  const si = seg.s;
+  $("ccEn").innerHTML = mark(seg.en, si); $("ccZh").textContent = seg.zh;
+  $("cc").classList.toggle("hide", !$("bCC").classList.contains("on"));
+  const hlText = si >= 0 ? STORIES[si].title : si === -1 ? `Today's top stories・${EDITION.label}` : "Thanks for watching";
+  const hlK = si >= 0 ? STORIES[si].tag : si === -1 ? "TOP STORIES" : "SEE YOU";
+  if ($("hlH").textContent !== hlText) {
+    $("hl").classList.remove("on");
+    setTimeout(() => { $("hlH").textContent = hlText; $("hlK").textContent = hlK; $("hl").classList.add("on"); }, $("hlH").textContent ? 450 : 0);
+  }
+  const ots = $("ots");
+  if (si >= 0 && $("otsTt").textContent !== STORIES[si].title) {
+    ots.classList.remove("on");
+    setTimeout(() => { $("otsIc").textContent = STORIES[si].icon; $("otsTg").textContent = STORIES[si].tag; $("otsTt").textContent = STORIES[si].title; ots.classList.add("on"); }, 500);
+  } else if (si < 0) ots.classList.remove("on");
+  document.querySelectorAll(".item").forEach((b, i) => b.classList.toggle("cur", i === si));
+  if (si >= 0) showVocab(si);
+  document.querySelectorAll(".card").forEach(c => c.classList.toggle("hot", new RegExp(`\\b${c.dataset.w.replace(/e$/, "")}`, "i").test(seg.en)));
+  $("prog").style.width = (cur / (SEG.length - 1) * 100) + "%";
+}
+function playSeg(n) {
+  clearTimeout(timer);
+  cur = Math.max(0, Math.min(n, SEG.length - 1));
+  const seg = SEG[cur]; render(seg);
+  audio.src = seg.src; audio.playbackRate = 1;
+  if (playing) audio.play().catch(() => {});
+}
+audio.onended = () => {
+  if (cur >= SEG.length - 1) { playing = false; $("bPlay").textContent = "↻ 重播"; return; }
+  const next = SEG[cur + 1], gap = next.s !== SEG[cur].s ? 1300 : 450;
+  timer = setTimeout(() => playSeg(cur + 1), gap);
+};
+function jumpStory(si) {
+  if (!playing) start();
+  playSeg(SEG.findIndex(x => x.s === si));
+}
+function start() {
+  $("start").classList.add("gone");
+  if (!ctx) setupAnalyser();
+  if (ctx && ctx.state === "suspended") ctx.resume();
+  playing = true; $("bPlay").textContent = "⏸ 暫停";
+}
+$("start").onclick = () => { start(); playSeg(0); };
+$("bPlay").onclick = () => {
+  if ($("start").classList.contains("gone") === false) return $("start").click();
+  if (!playing && cur >= SEG.length - 1 && audio.ended) { start(); return playSeg(0); }
+  playing = !playing;
+  $("bPlay").textContent = playing ? "⏸ 暫停" : "▶ 繼續";
+  if (playing) { if (ctx) ctx.resume(); audio.paused && !audio.ended ? audio.play() : playSeg(cur); } else { clearTimeout(timer); audio.pause(); }
+};
+const storyOf = n => SEG[n].s;
+$("bNext").onclick = () => { const s = storyOf(cur); const n = SEG.findIndex((x, i) => i > cur && x.s !== s); start(); playSeg(n < 0 ? SEG.length - 1 : n); };
+$("bPrev").onclick = () => { const s = storyOf(cur); let first = SEG.findIndex(x => x.s === s); if (cur === first || SEG[cur].i === 0) { first = SEG.findIndex(x => x.s === storyOf(Math.max(0, first - 1))); } start(); playSeg(first); };
+$("bCC").onclick = () => { $("bCC").classList.toggle("on"); $("cc").classList.toggle("hide", !$("bCC").classList.contains("on")); };
+$("bZh").onclick = () => { $("bZh").classList.toggle("on"); $("cc").classList.toggle("nozh", !$("bZh").classList.contains("on")); };
+$("cc").classList.add("nozh");
+$("bV").onclick = () => document.body.classList.add("showV");
+$("closeV").onclick = () => document.body.classList.remove("showV");
+showVocab(0);
+
+// ---- 對嘴：依聲音大小切換閉嘴／半開／張開；沒有分析器就用節奏模擬 ----
+let level = 0, mouth = 0, holdUntil = 0;
+function frame(t) {
+  let m = 0;
+  if (!audio.paused && !audio.ended) {
+    if (analyser) {
+      analyser.getByteTimeDomainData(buf);
+      let sum = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+      level = level * .45 + Math.sqrt(sum / buf.length) * .55;
+      m = level > .19 ? 2 : level > .07 ? 1 : 0;
+    } else { const w = Math.sin(t / 55) + Math.sin(t / 23); m = w > .9 ? 2 : w > 0 ? 1 : 0; }
+  }
+  if (m !== mouth && t >= holdUntil) { mouth = m; holdUntil = t + 55; if (m) cam.dataset.m = m; else delete cam.dataset.m; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// 控制列寬度跟著畫面
+new ResizeObserver(() => document.querySelector(".main").style.setProperty("--sw", $("stage").offsetWidth + "px")).observe($("stage"));
+</script>
+</body>
+</html>
