@@ -94,7 +94,12 @@
 const q = new URLSearchParams(location.search);
 const fix = s => s && s.replace(/&?#x([0-9a-f]+);?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
                      .replace(/&?#(\d+);?/g, (_, n) => String.fromCodePoint(+n)).trim();
-const zh = fix(q.get("zh")) || "學習資源", en = fix(q.get("en")) || "Learning Resources";
+/* iPhone 上協作平台會把網址裡「直接打的中文」弄壞（英文不會壞）→ 英文頁名在表裡就直接用表裡的中文（新頁要加一筆） */
+const ZH_BY_EN = { "current events": "時事英文", "ai mini theater": "AI 語言小劇場", "our teachers": "師資陣容",
+  "learning resources": "學習資源", "achievements": "優異表現" };
+const en = fix(q.get("en")) || "Learning Resources";
+const raw = fix(q.get("zh"));
+const zh = ZH_BY_EN[en.toLowerCase()] || (raw && /[\u3400-\u9fff]|^[\x20-\x7e]+$/.test(raw) ? raw : "學習資源");
 document.getElementById("zh").innerHTML = [...zh].map((c, i) => `<span class="a" style="--i:${i}">${c.replace(/[&<>]/g, "")}</span>`).join("");
 document.getElementById("en").textContent = en.toUpperCase();
 document.title = `泰山高中英文科｜${zh}`;
