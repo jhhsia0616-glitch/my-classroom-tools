@@ -68,6 +68,8 @@
     border: 1.5px solid rgba(59,179,169,0.5);
     min-height: 0;
   }
+  .detail .src { display: inline-block; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--mint, #6BE3A0); text-decoration: none; }
+  .detail .src:hover { text-decoration: underline; }
   .detail .theme { font-weight: 900; font-size: clamp(14px, min(1.7vw, 3.2vh), 20px); color: var(--gold); }
   .stats { display: flex; gap: 18px; margin-top: 8px; flex-wrap: wrap; }
   .stat .v { font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(15px, min(2vw, 3.8vh), 26px); }
@@ -134,7 +136,7 @@ const SCHOOLS = [
   { flag: "🇰🇷", zh: "韓國驪江高中", en: "Yeogang High School", theme: "友誼不斷線：雲端再相聚", lon: 127.63, lat: 37.3, tz: "Asia/Seoul", color: "#7FD6FF", labelLeft: true, labelDy: 18 },
   { flag: "🇰🇷", zh: "首爾東丘高中", en: "Donggu High School, Seoul", theme: "本學期新夥伴：與首爾連線", lon: 126.98, lat: 37.57, tz: "Asia/Seoul", color: "#B49CFF", labelLeft: true, labelDy: -6, isNew: true },
   { flag: "🇯🇵", zh: "日本上田高校", en: "Nagano Prefectural Ueda High School", theme: "本學期新夥伴：與長野上田連線", lon: 138.25, lat: 36.4, tz: "Asia/Tokyo", color: "#FFB86B", labelDy: -6, isNew: true },
-  { flag: "🇯🇵", zh: "日本高遠高校", en: "Nagano Prefectural Takato High School", theme: "本學期新夥伴：與長野高遠連線", lon: 138.06, lat: 35.83, tz: "Asia/Tokyo", color: "#6BE3A0", labelDy: 60, isNew: true },
+  { flag: "🇯🇵", zh: "日本高遠高校", en: "Nagano Prefectural Takato High School", theme: "12/17 師生來泰山研修：歡迎會、阿美族文化課、雷射課", link: "https://takatohs.i-school.jp/plugin/blogs/show/32/101/1527", linkText: "高遠高校官網報導", lon: 138.06, lat: 35.83, tz: "Asia/Tokyo", color: "#6BE3A0", labelDy: 60, isNew: true },
   { flag: "🇦🇺", zh: "澳洲柯林達中學", en: "Corinda State High School", theme: "跨越赤道的青春連線", lon: 152.98, lat: -27.54, tz: "Australia/Brisbane", color: "#F2B705" },
 ];
 
@@ -275,6 +277,7 @@ function renderList() {
   }
   const s = SCHOOLS[selected];
   d.innerHTML = `<div class="theme">${s.flag} ${s.theme}</div>
+    ${s.link ? `<a class="src" href="${s.link}" target="_blank" rel="noopener">📰 ${s.linkText || "相關報導"} ↗</a>` : ""}
     <div class="stats">
       <div class="stat"><div class="v">${km(HOME, s).toLocaleString()}</div><div class="k">距離泰山（公里）</div></div>
       <div class="stat"><div class="v" data-tz="${s.tz}">${localTime(s.tz)}</div><div class="k">當地現在時間</div></div>
