@@ -146,6 +146,8 @@
   .list { display: flex; flex-direction: column; gap: 6px; }
   .item { display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; background: #0f1a3d; border: 1px solid rgba(255,255,255,.08);
     border-radius: 10px; padding: 8px 10px; color: #fff; font: inherit; cursor: pointer; transition: border-color .2s, background .2s; }
+  .grp { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: #ffcf33; margin: 6px 0 0; }
+  .grp:first-child { margin-top: 0; }
   .item:hover { background: #15224d; }
   .item.cur { border-color: #e11d2e; background: #1a1f45; }
   .item .ic { font-size: 22px; flex: none; }
@@ -236,8 +238,9 @@
 <script>
 // 主播：AI 生成的虛構人物（不可用真實學生照片）。img/anchor.webp 是整張 16:9 攝影棚照片，
 // 主播只在開場、結尾、每則第一句出現（不做對嘴）；其他句子切到全螢幕新聞畫面配旁白
-const COLORS = { SPACE: ["#4f46e5", "#1e1b4b"], CLIMATE: ["#0891b2", "#082f49"], ENVIRONMENT: ["#16a34a", "#052e16"] };
+const COLORS = { SPORTS: ["#ea580c", "#431407"], EDUCATION: ["#db2777", "#500724"], SCIENCE: ["#a16207", "#2a1a05"], SPACE: ["#4f46e5", "#1e1b4b"], CLIMATE: ["#0891b2", "#082f49"], ENVIRONMENT: ["#16a34a", "#052e16"] };
 const $ = id => document.getElementById(id);
+const tagOf = st => st.local ? `TAIWAN · ${st.tag}` : st.tag;   // 台灣新聞標籤加 TAIWAN
 const cam = $("cam");
 const load = (el, src) => new Promise(ok => { el.onload = () => ok(true); el.onerror = () => ok(false); el.src = src; });
 load($("imgBase"), "img/anchor.webp").then(ok => { if (ok) cam.classList.remove("noimg"); });
@@ -256,7 +259,7 @@ $("run").innerHTML = [...heads, ...heads].map(h => `<span>${h}</span>`).join("")
 setInterval(tick, 1000); tick();
 function tick() { $("clk").textContent = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit" }).format(new Date()) + " TPE"; }
 
-$("list").innerHTML = STORIES.map((s, i) => `<button class="item" data-i="${i}"><span class="ic">${s.icon}</span><span><b>${s.title}</b><small>${s.zh}</small></span></button>`).join("");
+$("list").innerHTML = STORIES.map((s, i) => (i === STORIES.findIndex(x => !!x.local === !!s.local) && STORIES.some(x => !x.local) && STORIES.some(x => x.local) ? `<div class="grp">${s.local ? "🇹🇼 台灣新聞 Taiwan" : "🌏 國際新聞 World"}</div>` : "") + `<button class="item" data-i="${i}"><span class="ic">${s.icon}</span><span><b>${s.title}</b><small>${s.zh}</small></span></button>`).join("");
 $("list").onclick = e => { const b = e.target.closest(".item"); if (b) { jumpStory(+b.dataset.i); if (innerWidth <= 760) document.body.classList.remove("showV"); } };
 
 let shownStory = null;
@@ -299,7 +302,7 @@ function render(seg) {
   $("ccEn").innerHTML = mark(seg.en, si); $("ccZh").textContent = seg.zh;
   $("cc").classList.toggle("hide", !$("bCC").classList.contains("on"));
   const hlText = si >= 0 ? STORIES[si].title : si === -1 ? `Today's top stories・${EDITION.label}` : "Thanks for watching";
-  const hlK = si >= 0 ? STORIES[si].tag : si === -1 ? "TOP STORIES" : "SEE YOU";
+  const hlK = si >= 0 ? tagOf(STORIES[si]) : si === -1 ? "TOP STORIES" : "SEE YOU";
   if ($("hlH").textContent !== hlText) {
     $("hl").classList.remove("on");
     setTimeout(() => { $("hlH").textContent = hlText; $("hlK").textContent = hlK; $("hl").classList.add("on"); }, $("hlH").textContent ? 450 : 0);
@@ -308,11 +311,11 @@ function render(seg) {
   ots.classList.remove("on"); clearTimeout(otsTimer);
   if (anchorShot) {
     vo.classList.remove("on");
-    if (si >= 0) otsTimer = setTimeout(() => { $("otsIc").textContent = STORIES[si].icon; $("otsTg").textContent = STORIES[si].tag; $("otsTt").textContent = STORIES[si].title; ots.classList.add("on"); }, 500);
+    if (si >= 0) otsTimer = setTimeout(() => { $("otsIc").textContent = STORIES[si].icon; $("otsTg").textContent = tagOf(STORIES[si]); $("otsTt").textContent = STORIES[si].title; ots.classList.add("on"); }, 500);
   } else {
     const st = STORIES[si], c = COLORS[st.tag] || COLORS.SPACE;
     vo.style.setProperty("--c1", c[0]); vo.style.setProperty("--c2", c[1]);
-    $("voIc").textContent = st.icon; $("voTag").textContent = st.tag;
+    $("voIc").textContent = st.icon; $("voTag").textContent = tagOf(st);
     $("voBig").textContent = seg.big; $("voSmall").textContent = seg.small || "";
     const tx = $("voTxt"); tx.classList.remove("pop"); void tx.offsetWidth; tx.classList.add("pop");
     vo.classList.add("on");
