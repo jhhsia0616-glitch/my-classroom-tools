@@ -43,7 +43,7 @@
 - `tools/greeting-card/`：首頁 3D 節慶賀卡（12/11 已從網站撤下，首頁位置改放 campus-english；明年要用再嵌回去。點開翻頁、紙雕聖誕樹、飄雪；中英日三語自動輪播可朗讀；依台灣日期自動換聖誕／跨年／新年祝福，祝福語在 MSG，過節後從網站撤下或改成下個節日）
 - `tools/learning-paths/`：學習資源頁三條學習路徑卡片（職場英語／大學資源／多元學習；深色玻璃卡片，滑鼠移上去傾斜發光並展開說明，手機點一下展開；卡片高度跟嵌入框走；文字在 PATHS 陣列，照片放 img/career|university|diverse.webp）
 - `tools/campus-english/`：首頁校園英文挑戰（嵌入網址加 ?mode=guide 直接開導覽員卡片；搭配學校 3D 校園導覽 tssh-campus-tour.pages.dev：聽力找地點／情境題／導覽員卡片，17 個處室的位置依該導覽整理，資料在 places.js；預錄 Samantha 音檔在 audio/，改句子後刪舊檔再跑 scripts/make-audio.py）
-- `tools/english-news/`：時事英文主播台（TSSH English News：新聞台畫面＋英文字幕／中文切換＋重點單字卡；主播只在開場、結尾、每則第一句出現（**不做對嘴，照片對嘴不自然已放棄**），其他句子切全螢幕新聞畫面配旁白，畫面大字是 news.js 每句的 big/small；稿子**用自己的話改寫、老師審過才上線**，每次「更新新聞」整批換 STORIES 並刪舊音檔再跑 scripts/make-audio.py；主播 img/anchor.webp 是 AI 生成的 16:9 攝影棚照片，**不可用真實學生照片**）
+- `tools/english-news/`：時事英文主播台（TSSH English News：新聞台畫面＋英文字幕／中文切換＋重點單字卡；主播只在開場、結尾、每則第一句出現（**不做對嘴，照片對嘴不自然已放棄**），其他句子切全螢幕新聞畫面配旁白，畫面大字是 news.js 每句的 big/small；稿子**用自己的話改寫、老師審過才上線**，台灣新聞加 `local: true`（排前面、標籤 TAIWAN·類別、側欄分台灣／國際），每次「更新新聞」整批換 STORIES（台灣＋國際都要） 並刪舊音檔再跑 scripts/make-audio.py；主播 img/anchor.webp 是 AI 生成的 16:9 攝影棚照片，**不可用真實學生照片**）
 - `papermorph-books/`（**不進版控**）：用 Papermorph skill（`/papermorph`，裝在 `.claude/skills/papermorph/`）把課本 PDF 做成動畫課；課本有版權、只給班上用，整個資料夾和 `*.pdf` 都 gitignore；目前有 `kyoto-l05`（L5 Kyoto，金閣寺段已定稿，其他段在 `books/kyoto-l05/chapters.md`）；預覽從 repo 根目錄跑 `python3 .claude/skills/papermorph/scripts/serve.py 8765 papermorph-books/site`
 
 ## 工作注意事項
