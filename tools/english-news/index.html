@@ -238,7 +238,7 @@
 <script>
 // 主播：AI 生成的虛構人物（不可用真實學生照片）。img/anchor.webp 是整張 16:9 攝影棚照片，
 // 主播只在開場、結尾、每則第一句出現（不做對嘴）；其他句子切到全螢幕新聞畫面配旁白
-const COLORS = { SPORTS: ["#ea580c", "#431407"], EDUCATION: ["#db2777", "#500724"], SCIENCE: ["#a16207", "#2a1a05"], SPACE: ["#4f46e5", "#1e1b4b"], CLIMATE: ["#0891b2", "#082f49"], ENVIRONMENT: ["#16a34a", "#052e16"] };
+const COLORS = { SPORTS: ["#ea580c", "#431407"], EDUCATION: ["#db2777", "#500724"], SCIENCE: ["#a16207", "#2a1a05"], WEATHER: ["#0284c7", "#0c1e3a"], TRAVEL: ["#059669", "#022c22"], NATURE: ["#65a30d", "#1a2e05"], TECHNOLOGY: ["#7c3aed", "#2e1065"], SPACE: ["#4f46e5", "#1e1b4b"], CLIMATE: ["#0891b2", "#082f49"], ENVIRONMENT: ["#16a34a", "#052e16"] };
 const $ = id => document.getElementById(id);
 const tagOf = st => st.local ? `TAIWAN · ${st.tag}` : st.tag;   // 台灣新聞標籤加 TAIWAN
 const cam = $("cam");
