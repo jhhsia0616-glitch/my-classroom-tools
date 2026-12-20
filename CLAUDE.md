@@ -25,7 +25,7 @@
 - `tools/ai-hero-banner/`：英文科網站 AI 動態主視覺橫幅（神經網路粒子＋打字機標語，GitHub Pages 發佈後嵌入 Google 協作平台）
 - `tools/daily-slang-card/`：每日一句流行口語翻轉卡（31 句對應 AI 語言小劇場，瀏覽器語音朗讀，GitHub Pages 發佈後嵌入網站）
 - `tools/exchange-globe/`：國際交流 3D 地球儀（從泰山連線到美日韓澳 7 所夥伴學校，顯示距離與當地時間，學校資料在 SCHOOLS 陣列）
-- `tools/teacher-sketch/`：師資陣容素描動畫（已從網站撤下，改用 teacher-cards；但 img/ 是名片牆的照片來源，不可刪；肖像已獲同意公開）
+- `tools/teacher-sketch/`：師資陣容素描動畫（已從網站撤下，改用 teacher-cards；但 img/ 是師資照片原檔（展廊內嵌的就是這些），不可刪；肖像已獲同意公開）
 - `tools/theater-wall/`：AI 語言小劇場 3D 影片牆（coverflow 輪播 31 部影片，可篩選英／日語、點擊播放，嵌入網站）
 - `tools/home-nav/`：首頁科技風互動導覽（6 張玻璃卡片＋粒子背景，取代原插畫圖卡；嵌入框不能切換整頁，連結一律新分頁開啟，資料在 CARDS 陣列）
 - `tools/resource-wall/`：學習資源頁英語自學資源牆（本校 Easy test＋14 個免費網站分 4 類、篩選、隨機推薦，矮框改橫向滑動，資料在 RES 陣列）
@@ -34,7 +34,7 @@
 - `tools/award-posters/`：優異表現頁得獎海報牆（取代協作平台上大小不一的海報圖；同尺寸深色框、說明列、點開放大；圖片在 img/，**學生姓名先模糊再放進來**，網站只寫班級；資料在 POSTERS 陣列，新的放最前面）
 - `tools/vibe-check-video/`：AI 語言小劇場流行口語教學短片 vibe check（Remotion，macOS 語音配音、雙語字幕，台詞集中在 lines.json）
 - `tools/vox-promo-video/`：英文科 60 秒 Vox 風格宣傳短片（Remotion 剪貼動畫、英文旁白＋雙語字幕、合成音效，旁白在 lines.json）
-- `tools/teacher-cards/`：師資陣容名片牆（18 張翻面名片，背面列任教班級與開設選修，只用英文稱呼、照片沿用 teacher-sketch/img，資料在 T 陣列，換學期更新；一進來先看團體照 img/team.webp，滑過老師顯示名字、點了翻開那張名片，臉的位置在 FACES 陣列，換照片要重標）
+- `tools/teacher-cards/`：師資陣容 **3D 師資展廊**（12/20 從名片牆改版，three.js 圓形展廳、可全螢幕、手機在協作平台可放大瀏覽；老師資料在 T 陣列、團體照臉位置在 FACES，換學期更新；照片以 base64 內嵌在 index.html 的 src 陣列（檔案約 1.5MB），只用英文稱呼）
 - `tools/exam-type-cards/`：學習資源頁學測英文題型攻略卡（8 種題型 × 速覽／步驟／113 例題點開看答案／易錯點，例題出自大考中心 113 學測並標註出處，資料在 DECKS 陣列，文字稿在 文字稿.md）
 - `tools/gsat-countdown/`：首頁學測倒數＋每日單字（倒數依大考中心公布日程，日期在 EVENTS 陣列，換年度要改；118 個高頻字在 words.js，依台灣日期每天輪替；發音是預錄的 Samantha 音檔 audio/<單字>.m4a，加字後要在 Mac 跑 scripts/make-audio.py）
 - `tools/elective-map/`：學習資源頁英文科課程地圖（高一到高三分欄，校訂必修／多元選修／加深加廣必選／高三應用選修 12 門，點開看內容與評量，依 115 課程計畫書，資料在 COURSES 陣列，換學年更新）
