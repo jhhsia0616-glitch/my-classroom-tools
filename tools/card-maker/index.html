@@ -72,6 +72,16 @@
     #cv { max-height: none; width: 100%; }
     .ed { overflow: visible; }
   }
+  /* 手機上的協作平台會把嵌入框縮成很矮（約 500×290）→ 只顯示卡片＋「開新分頁」按鈕，到完整頁面再編輯 */
+  .open { display: none; text-decoration: none; }
+  @media (max-width: 760px) and (max-height: 430px) {
+    html, body { height: 100%; overflow: hidden; }
+    .app { height: 100%; padding: 8px; }
+    .ed { display: none; }
+    #cv { width: auto; max-height: calc(100vh - 58px); }
+    #save2, .tip { display: none; }
+    .open { display: inline-block; }
+  }
 </style>
 </head>
 <body>
@@ -95,7 +105,7 @@
   </aside>
   <main class="stage">
     <canvas id="cv" width="1200" height="840"></canvas>
-    <div class="under"><span class="tip" id="tip"></span><button class="btn pri" id="save2">💾 存成圖片</button></div>
+    <div class="under"><span class="tip" id="tip"></span><button class="btn pri" id="save2">💾 存成圖片</button><a class="btn pri open" id="open" target="_blank" rel="noopener">✏️ 開始做卡片（開新分頁）</a></div>
   </main>
 </div>
 <div class="modal" id="modal"><div class="box">
@@ -298,6 +308,7 @@ $("save").onclick = $("save2").onclick = () => {
   $("dl").download = `english-card-${occ.id}.png`;
   $("modal").classList.add("on");
 };
+$("open").href = location.href.split("#")[0];
 $("close").onclick = () => $("modal").classList.remove("on");
 $("modal").onclick = e => { if (e.target.id === "modal") $("modal").classList.remove("on"); };
 
