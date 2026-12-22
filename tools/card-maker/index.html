@@ -10,7 +10,7 @@
 <style>
   /* 學生英文賀卡編輯器：選場合、選卡面、點英文祝福句、寫自己的話 → 存成圖片
      卡片只在瀏覽器裡畫（canvas），不上傳、不儲存任何資料
-     場合與句子在 OCCASIONS，卡面在 THEMES；網址加 ?o=thanks 可指定預設場合 */
+     場合與句子在 OCCASIONS，卡面在 THEMES；網址加 ?o=thanks 可指定預設場合，沒指定就依日期挑（seasonal） */
   :root { --navy: #0B1830; --deep: #070F20; --panel: #101F3D; --line: rgba(255,255,255,.1);
           --gold: #F2B705; --gold2: #FFE08A; --ink: #EAF2FF; --dim: #9FB0CC; }
   * { box-sizing: border-box; }
@@ -152,7 +152,15 @@ const THEMES = {
 const $ = id => document.getElementById(id);
 const cv = $("cv"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
 const q = new URLSearchParams(location.search);
-let occ = OCCASIONS.find(o => o.id === q.get("o")) || OCCASIONS[0], theme = occ.theme;
+// 沒指定 ?o= 時依台灣日期挑：12/15–1/3 新年、1/4–2/20 春節（到元宵；換年度要改 LUNAR_END）、其他時間感謝
+const LUNAR_END = "02-20";
+function seasonal() {
+  const md = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", month: "2-digit", day: "2-digit" }).format(new Date());
+  if (md >= "12-15" || md <= "01-03") return "newyear";
+  if (md <= LUNAR_END) return "lunar";
+  return "thanks";
+}
+let occ = OCCASIONS.find(o => o.id === (q.get("o") || seasonal())) || OCCASIONS[0], theme = occ.theme;
 
 // 每個場合的固定亂數，讓裝飾位置不會每打一個字就跳動
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
