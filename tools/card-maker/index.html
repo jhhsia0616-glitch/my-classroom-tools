@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜英文賀卡編輯器 Card Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@600;800&family=Montserrat:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 學生英文賀卡編輯器：選場合、選卡面、點英文祝福句、寫自己的話 → 存成圖片
+     卡片只在瀏覽器裡畫（canvas），不上傳、不儲存任何資料
+     場合與句子在 OCCASIONS，卡面在 THEMES；網址加 ?o=thanks 可指定預設場合 */
+  :root { --navy: #0B1830; --deep: #070F20; --panel: #101F3D; --line: rgba(255,255,255,.1);
+          --gold: #F2B705; --gold2: #FFE08A; --ink: #EAF2FF; --dim: #9FB0CC; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: radial-gradient(ellipse at 70% 120%, #1D3A6B 0%, var(--navy) 50%, var(--deep) 100%);
+         color: var(--ink); font-family: "Noto Sans TC", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  .app { height: 100%; display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 18px; padding: 16px; }
+  .ed { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px; overflow-y: auto;
+        display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; scrollbar-color: #2b3d66 transparent; }
+  .hd { display: flex; align-items: baseline; gap: 8px; }
+  .hd b { font: 800 13px Montserrat, sans-serif; letter-spacing: .14em; color: var(--gold); }
+  .hd span { font-weight: 900; font-size: 18px; }
+  .lab { font-size: 12.5px; font-weight: 700; color: var(--dim); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .lab small { font-weight: 500; }
+  .occ { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .occ button, .th button { border: 1px solid var(--line); background: #0B1733; color: var(--ink); border-radius: 10px; cursor: pointer; font: inherit; }
+  .occ button { padding: 7px 2px; font-size: 12px; line-height: 1.25; }
+  .occ button i { display: block; font-style: normal; font-size: 20px; }
+  .occ button.on, .th button.on { border-color: var(--gold); background: #1b2547; box-shadow: 0 0 0 1px var(--gold) inset; }
+  .th { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .th button { height: 34px; padding: 0; overflow: hidden; }
+  .th button span { display: block; width: 100%; height: 100%; }
+  input, textarea { width: 100%; background: #0B1733; border: 1px solid var(--line); border-radius: 10px; color: var(--ink);
+                    font: 600 14.5px Nunito, "Noto Sans TC", sans-serif; padding: 9px 11px; outline: none; }
+  input:focus, textarea:focus { border-color: var(--gold); }
+  textarea { resize: none; height: 96px; line-height: 1.45; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ph { display: flex; flex-direction: column; gap: 5px; }
+  .ph button { text-align: left; border: 1px dashed rgba(242,183,5,.35); background: transparent; color: var(--ink); border-radius: 9px;
+               padding: 6px 9px; cursor: pointer; font: 600 13.5px Nunito, sans-serif; line-height: 1.35; }
+  .ph button small { display: block; color: var(--dim); font: 500 11.5px "Noto Sans TC", sans-serif; }
+  .ph button:hover { background: rgba(242,183,5,.08); border-style: solid; }
+  .ph button.used { opacity: .45; }
+  .ph button::before { content: "＋ "; color: var(--gold); }
+  .acts { display: flex; gap: 8px; }
+  .btn { flex: 1; border: 0; border-radius: 10px; padding: 10px 8px; font: 800 14px "Noto Sans TC", sans-serif; cursor: pointer; }
+  .btn.pri { background: linear-gradient(135deg, var(--gold2), var(--gold)); color: var(--navy); }
+  .btn.sec { background: #1a2950; color: var(--ink); flex: 0 0 auto; padding: 10px 14px; }
+  .note { font-size: 11.5px; color: var(--dim); line-height: 1.5; }
+  .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; min-width: 0; gap: 10px; }
+  #cv { max-width: 100%; max-height: calc(100% - 34px); aspect-ratio: 10 / 7; border-radius: 14px;
+        box-shadow: 0 18px 50px rgba(0,0,0,.5); background: #fff; }
+  .under { display: flex; align-items: center; gap: 12px; }
+  .under .btn { flex: 0 0 auto; padding: 7px 14px; font-size: 13px; }
+  .tip { font-size: 12.5px; color: var(--dim); }
+  .tip b { color: var(--gold2); font-weight: 700; }
+  .modal { position: fixed; inset: 0; background: rgba(4,9,20,.86); display: none; place-items: center; z-index: 9; padding: 16px; }
+  .modal.on { display: grid; }
+  .modal .box { max-width: min(900px, 100%); text-align: center; }
+  .modal img { max-width: 100%; max-height: calc(100vh - 140px); border-radius: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.6); }
+  .modal p { margin: 10px 0; font-size: 13.5px; color: var(--ink); }
+  .modal .acts { justify-content: center; }
+  .modal a.btn { text-decoration: none; flex: 0 0 auto; padding: 10px 18px; }
+  /* 窄框：上下排，卡片在上 */
+  @media (max-width: 760px) {
+    html, body { height: auto; }
+    .app { grid-template-columns: 1fr; height: auto; padding: 10px; gap: 10px; }
+    .stage { order: -1; }
+    #cv { max-height: none; width: 100%; }
+    .ed { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="ed">
+    <div class="hd"><b>CARD MAKER</b><span>英文賀卡編輯器</span></div>
+    <div><div class="lab">1. 選場合</div><div class="occ" id="occ"></div></div>
+    <div><div class="lab">2. 選卡面</div><div class="th" id="th"></div></div>
+    <div class="row">
+      <div><div class="lab">To 給誰</div><input id="to" maxlength="24" placeholder="e.g. Ms. Lin"></div>
+      <div><div class="lab">From 你的名字</div><input id="from" maxlength="24" placeholder="e.g. Amy"></div>
+    </div>
+    <div><div class="lab">3. 點句子加進卡片 <small>可以再自己改</small></div><div class="ph" id="ph"></div></div>
+    <div><div class="lab">4. 寫你的話 <small id="cnt"></small></div>
+      <textarea id="msg" maxlength="220" placeholder="Write your message in English…"></textarea></div>
+    <div class="acts">
+      <button class="btn sec" id="clr">清空</button>
+      <button class="btn pri" id="save">💾 存成圖片</button>
+    </div>
+    <div class="note">🔒 卡片只在你的瀏覽器裡產生，不會上傳或儲存。名字建議用英文名或暱稱。</div>
+  </aside>
+  <main class="stage">
+    <canvas id="cv" width="1200" height="840"></canvas>
+    <div class="under"><span class="tip" id="tip"></span><button class="btn pri" id="save2">💾 存成圖片</button></div>
+  </main>
+</div>
+<div class="modal" id="modal"><div class="box">
+  <img id="out" alt="你的英文賀卡">
+  <p>電腦：按「下載」　手機：<b>長按圖片</b>就能儲存或分享</p>
+  <div class="acts"><a class="btn pri" id="dl" download="english-card.png">⬇ 下載</a><button class="btn sec" id="close">關閉</button></div>
+</div></div>
+
+<script>
+/* ===== 場合與祝福句（自編常用句；加句子照格式加一行）=====
+   title 卡片大標；theme 預設卡面；p 是 [英文, 中文] */
+const OCCASIONS = [
+  { id: "newyear", icon: "🎆", zh: "新年", title: "Happy New Year!", theme: "night", p: [
+    ["Happy New Year!", "新年快樂！"],
+    ["Wishing you a happy and healthy new year.", "祝你新的一年快樂又健康。"],
+    ["May all your dreams come true in the new year.", "願你新的一年美夢成真。"],
+    ["Here's to new beginnings!", "為新的開始乾杯！"],
+    ["Thank you for being part of my year.", "謝謝你陪我度過這一年。"] ] },
+  { id: "lunar", icon: "🧧", zh: "春節", title: "Happy Lunar New Year!", theme: "red", p: [
+    ["Happy Lunar New Year!", "新春快樂！"],
+    ["Wishing you good luck and good health this year.", "祝你今年好運又健康。"],
+    ["May your year be full of joy and success.", "願你這一年充滿歡樂與成功。"],
+    ["Have a wonderful time with your family.", "祝你和家人共度美好時光。"],
+    ["Don't eat too many snacks over the holiday!", "過年別吃太多零食喔！"] ] },
+  { id: "thanks", icon: "💐", zh: "感謝", title: "Thank You!", theme: "cream", p: [
+    ["Thank you for everything you've done for me.", "謝謝你為我做的一切。"],
+    ["I really appreciate your help and patience.", "真的很感謝你的幫忙和耐心。"],
+    ["You made learning English fun.", "你讓學英文變得很有趣。"],
+    ["I couldn't have done it without you.", "沒有你我做不到。"],
+    ["You are the best!", "你最棒了！"] ] },
+  { id: "birthday", icon: "🎂", zh: "生日", title: "Happy Birthday!", theme: "candy", p: [
+    ["Happy birthday!", "生日快樂！"],
+    ["Hope your day is as amazing as you are.", "希望你的生日跟你一樣棒。"],
+    ["Wishing you lots of fun and laughter.", "祝你有滿滿的歡樂和笑聲。"],
+    ["Have a fantastic year ahead!", "祝你接下來的一年精彩無比！"],
+    ["Let's celebrate together!", "一起慶祝吧！"] ] },
+  { id: "friend", icon: "🌏", zh: "交流", title: "Nice to Meet You!", theme: "sky", p: [
+    ["It was so nice to meet you!", "很高興認識你！"],
+    ["Thank you for sharing your culture with me.", "謝謝你跟我分享你們的文化。"],
+    ["I hope we can stay in touch.", "希望我們能保持聯絡。"],
+    ["I hope to see you again soon.", "希望很快能再見到你。"],
+    ["Welcome to Taiwan!", "歡迎來到台灣！"] ] },
+];
+
+/* ===== 卡面：bg 背景、ink 文字色、acc 強調色、deco 裝飾 ===== */
+const THEMES = {
+  night: { bg: ["#0B1830", "#1D3A6B"], ink: "#FFF8EA", acc: "#F2B705", box: "rgba(255,255,255,.08)", deco: "fireworks", sw: "linear-gradient(135deg,#0B1830,#2a4a85)" },
+  red:   { bg: ["#9F1239", "#E11D48"], ink: "#FFF7E6", acc: "#FCD34D", box: "rgba(0,0,0,.14)", deco: "lanterns", sw: "linear-gradient(135deg,#9F1239,#f43f5e)" },
+  cream: { bg: ["#FFF8EA", "#FDE7C7"], ink: "#3B2A1A", acc: "#D97706", box: "rgba(255,255,255,.6)", deco: "flowers", sw: "linear-gradient(135deg,#FFF8EA,#f9d29d)" },
+  candy: { bg: ["#FCE7F3", "#E0E7FF"], ink: "#3B1D4A", acc: "#DB2777", box: "rgba(255,255,255,.62)", deco: "balloons", sw: "linear-gradient(135deg,#fbcfe8,#c7d2fe)" },
+  sky:   { bg: ["#E0F2FE", "#BAE6FD"], ink: "#0C2A4A", acc: "#0284C7", box: "rgba(255,255,255,.6)", deco: "planes", sw: "linear-gradient(135deg,#e0f2fe,#7dd3fc)" },
+};
+
+const $ = id => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+const q = new URLSearchParams(location.search);
+let occ = OCCASIONS.find(o => o.id === q.get("o")) || OCCASIONS[0], theme = occ.theme;
+
+// 每個場合的固定亂數，讓裝飾位置不會每打一個字就跳動
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+
+$("occ").innerHTML = OCCASIONS.map(o => `<button data-id="${o.id}"><i>${o.icon}</i>${o.zh}</button>`).join("");
+$("th").innerHTML = Object.entries(THEMES).map(([k, t]) => `<button data-k="${k}" aria-label="${k}"><span style="background:${t.sw}"></span></button>`).join("");
+$("occ").onclick = e => { const b = e.target.closest("button"); if (!b) return; occ = OCCASIONS.find(o => o.id === b.dataset.id); theme = occ.theme; ui(); };
+$("th").onclick = e => { const b = e.target.closest("button"); if (!b) return; theme = b.dataset.k; ui(); };
+$("ph").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const m = $("msg"), add = occ.p[+b.dataset.i][0];
+  if ((m.value + " " + add).length > 220) return;
+  m.value = (m.value.trim() ? m.value.trim() + " " : "") + add; draw();
+};
+["to", "from", "msg"].forEach(id => $(id).addEventListener("input", draw));
+$("clr").onclick = () => { $("msg").value = ""; draw(); };
+
+function ui() {
+  document.querySelectorAll("#occ button").forEach(b => b.classList.toggle("on", b.dataset.id === occ.id));
+  document.querySelectorAll("#th button").forEach(b => b.classList.toggle("on", b.dataset.k === theme));
+  $("ph").innerHTML = occ.p.map(([en, zh], i) => `<button data-i="${i}">${en}<small>${zh}</small></button>`).join("");
+  draw();
+}
+
+/* ---------- 畫卡片 ---------- */
+function draw() {
+  const t = THEMES[theme], msg = $("msg").value.trim(), to = $("to").value.trim(), from = $("from").value.trim();
+  $("cnt").textContent = `${$("msg").value.length} / 220`;
+  document.querySelectorAll("#ph button").forEach(b => b.classList.toggle("used", msg.includes(occ.p[+b.dataset.i][0])));
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, t.bg[0]); g.addColorStop(1, t.bg[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  DECO[t.deco](t, rng(occ.id.length * 7919 + theme.length * 104729));
+  // 外框
+  ctx.strokeStyle = t.acc; ctx.globalAlpha = .55; ctx.lineWidth = 4; rr(28, 28, W - 56, H - 56, 26); ctx.stroke(); ctx.globalAlpha = 1;
+  // 大標
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = t.acc;
+  ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+  fitFont(occ.title, "700 {s}px 'Dancing Script', cursive", 112, W - 440); ctx.fillText(occ.title, W / 2, 190);
+  ctx.shadowColor = "transparent";
+  // 內文框
+  const bx = 120, by = 240, bw = W - 240, bh = 470;
+  ctx.fillStyle = t.box; rr(bx, by, bw, bh, 22); ctx.fill();
+  ctx.fillStyle = t.ink; ctx.textAlign = "left";
+  const pad = 46; let y = by + 70;
+  ctx.font = "800 38px Nunito, 'Noto Sans TC', sans-serif"; ctx.fillText(`Dear ${to || "…"},`, bx + pad, y);
+  // 內文：自動換行、太長就縮字
+  const body = msg || "Click a sentence on the left, or write your own message here.";
+  ctx.globalAlpha = msg ? 1 : .45;
+  let size = 36, lines;
+  while (true) { ctx.font = `600 ${size}px Nunito, 'Noto Sans TC', sans-serif`; lines = wrap(body, bw - pad * 2); if (lines.length * size * 1.42 <= bh - 190 || size <= 22) break; size -= 2; }
+  y += 30;
+  lines.forEach(l => { y += size * 1.42; ctx.fillText(l, bx + pad, y); });
+  ctx.globalAlpha = 1;
+  ctx.textAlign = "right"; ctx.font = "700 40px 'Dancing Script', 'Noto Sans TC', cursive"; ctx.fillStyle = t.acc;
+  ctx.fillText(from ? `Love, ${from}` : "Love, …", bx + bw - pad, by + bh - 44);
+  ctx.textAlign = "center"; ctx.font = "700 18px Montserrat, sans-serif"; ctx.fillStyle = t.ink; ctx.globalAlpha = .5;
+  ctx.fillText("TSSH ENGLISH  ·  CARD MAKER", W / 2, H - 52); ctx.globalAlpha = 1;
+  $("tip").innerHTML = msg ? `寫好了嗎？存成圖片就可以傳給對方` : `點左邊的句子，或自己寫一段英文`;
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function fitFont(text, tpl, max, width) { let s = max; do { ctx.font = tpl.replace("{s}", s); s -= 4; } while (ctx.measureText(text).width > width && s > 40); }
+function wrap(text, width) {
+  // 英文用空白斷行；中文等沒空白的字一個字一個字斷
+  const tokens = text.match(/[　-鿿＀-￯]|[^\s　-鿿＀-￯]+|\s+/g) || [];
+  const out = []; let line = "";
+  for (const tk of tokens) {
+    if (/^\s+$/.test(tk)) { if (line) line += " "; continue; }
+    const test = line + tk;
+    if (ctx.measureText(test).width > width && line.trim()) { out.push(line.trim()); line = tk; } else line = test;
+  }
+  if (line.trim()) out.push(line.trim());
+  return out;
+}
+
+/* ---------- 裝飾（全部用程式畫，不用外部圖片）---------- */
+const DECO = {
+  fireworks(t, r) {
+    for (let i = 0; i < 120; i++) { ctx.fillStyle = `rgba(255,255,255,${.2 + r() * .6})`; ctx.beginPath(); ctx.arc(r() * W, r() * H, r() * 2 + .4, 0, 7); ctx.fill(); }
+    [[100, 112, 56, "#F2B705"], [1100, 112, 62, "#F472B6"], [1110, 760, 46, "#60A5FA"], [92, 760, 42, "#34D399"]].forEach(([x, y, R, c]) => {
+      ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.lineCap = "round";
+      for (let a = 0; a < 18; a++) { const th = a / 18 * Math.PI * 2; ctx.globalAlpha = .75;
+        ctx.beginPath(); ctx.moveTo(x + Math.cos(th) * R * .3, y + Math.sin(th) * R * .3); ctx.lineTo(x + Math.cos(th) * R, y + Math.sin(th) * R); ctx.stroke();
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + Math.cos(th) * R * 1.12, y + Math.sin(th) * R * 1.12, 4, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1; });
+  },
+  lanterns(t, r) {
+    ctx.fillStyle = "rgba(252,211,77,.14)";
+    for (let i = 0; i < 26; i++) { const x = r() * W, y = r() * H, s = 10 + r() * 16; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); }
+    [[70, 60, .8], [1130, 60, .8], [175, 30, .62], [1025, 30, .62]].forEach(([x, top, k]) => {
+      const len = 70 * k, rx = 46 * k, ry = 56 * k, cy = top + len + ry;
+      ctx.strokeStyle = "#FCD34D"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cy - ry); ctx.stroke();
+      ctx.fillStyle = "#DC2626"; ctx.beginPath(); ctx.ellipse(x, cy, rx, ry, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(252,211,77,.7)"; ctx.lineWidth = 2;
+      [-.5, 0, .5].forEach(f => { ctx.beginPath(); ctx.ellipse(x, cy, rx * Math.abs(f) + .01, ry, 0, 0, 7); ctx.stroke(); });
+      ctx.fillStyle = "#FCD34D"; ctx.fillRect(x - rx * .45, cy - ry - 8 * k, rx * .9, 12 * k); ctx.fillRect(x - rx * .45, cy + ry - 4 * k, rx * .9, 12 * k);
+      ctx.strokeStyle = "#FCD34D"; ctx.beginPath(); ctx.moveTo(x, cy + ry + 8 * k); ctx.lineTo(x, cy + ry + 46 * k); ctx.stroke();
+    });
+  },
+  flowers(t, r) {
+    const pal = ["#F59E0B", "#FB7185", "#F472B6", "#FBBF24"];
+    [[80, 90], [170, 60], [1120, 100], [1040, 60], [90, 760], [1110, 760], [190, 790], [1010, 790]].forEach(([x, y], i) => {
+      const c = pal[i % pal.length], s = 26 + r() * 14;
+      ctx.fillStyle = "#65A30D"; ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(x + s, y + s * .6, s * .9, s * .35, .6, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = c; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * s * .6, y + Math.sin(a) * s * .6, s * .5, s * .32, a, 0, 7); ctx.fill(); }
+      ctx.fillStyle = "#FFF7ED"; ctx.beginPath(); ctx.arc(x, y, s * .32, 0, 7); ctx.fill();
+    });
+    for (let i = 0; i < 40; i++) { ctx.fillStyle = `rgba(217,119,6,${.08 + r() * .12})`; ctx.beginPath(); ctx.arc(r() * W, r() * H, 3 + r() * 5, 0, 7); ctx.fill(); }
+  },
+  balloons(t, r) {
+    const pal = ["#F472B6", "#818CF8", "#FBBF24", "#34D399", "#F87171"];
+    for (let i = 0; i < 70; i++) { ctx.fillStyle = pal[i % 5]; ctx.globalAlpha = .55; ctx.save(); ctx.translate(r() * W, r() * H); ctx.rotate(r() * 3); ctx.fillRect(-6, -3, 12, 6); ctx.restore(); }
+    ctx.globalAlpha = 1;
+    [[95, 150, 0], [175, 110, 1], [1105, 150, 2], [1025, 110, 3], [1090, 640, 4], [110, 650, 1]].forEach(([x, y, c]) => {
+      ctx.strokeStyle = "rgba(60,40,80,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y + 52); ctx.quadraticCurveTo(x + 14, y + 110, x, y + 160); ctx.stroke();
+      ctx.fillStyle = pal[c]; ctx.beginPath(); ctx.ellipse(x, y, 40, 50, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.beginPath(); ctx.ellipse(x - 13, y - 18, 9, 14, -.5, 0, 7); ctx.fill();
+    });
+  },
+  planes(t, r) {
+    ctx.fillStyle = "rgba(255,255,255,.7)";
+    [[150, 120, 1.1], [1040, 150, .9], [980, 720, .8], [230, 740, .9]].forEach(([x, y, s]) => {
+      ctx.beginPath(); ctx.ellipse(x, y, 70 * s, 22 * s, 0, 0, 7); ctx.ellipse(x + 40 * s, y - 14 * s, 44 * s, 18 * s, 0, 0, 7); ctx.ellipse(x - 36 * s, y - 8 * s, 36 * s, 16 * s, 0, 0, 7); ctx.fill(); });
+    ctx.setLineDash([10, 12]); ctx.strokeStyle = "rgba(2,132,199,.45)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(60, 560); ctx.bezierCurveTo(260, 380, 300, 760, 520, 800); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1150, 520); ctx.bezierCurveTo(1000, 380, 1100, 260, 900, 70); ctx.stroke(); ctx.setLineDash([]);
+    [[540, 798, .4], [890, 62, -2.2]].forEach(([x, y, a]) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = "#0284C7";
+      ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(-22, -18); ctx.lineTo(-10, 0); ctx.lineTo(-22, 18); ctx.closePath(); ctx.fill(); ctx.restore(); });
+  },
+};
+
+/* ---------- 存成圖片：彈出圖片，電腦按下載、手機長按 ---------- */
+$("save").onclick = $("save2").onclick = () => {
+  const url = cv.toDataURL("image/png");
+  $("out").src = url; $("dl").href = url;
+  $("dl").download = `english-card-${occ.id}.png`;
+  $("modal").classList.add("on");
+};
+$("close").onclick = () => $("modal").classList.remove("on");
+$("modal").onclick = e => { if (e.target.id === "modal") $("modal").classList.remove("on"); };
+
+ui();
+// 等字型載入再畫一次（canvas 不會自己更新字型）
+Promise.all(["700 40px 'Dancing Script'", "600 30px Nunito", "800 30px Nunito", "700 18px Montserrat"].map(f => document.fonts.load(f))).then(draw, draw);
+</script>
+</body>
+</html>
