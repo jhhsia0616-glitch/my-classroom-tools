@@ -1,0 +1,57 @@
+{
+  "_說明": "旁白都在這裡。每個場景是一串 parts：zh＝美佳念的中文、en＝Samantha 念的英文；t＝字幕顯示的字，say＝要念的字（沒寫就念 t）。字幕會把連續的 parts 接成一句，遇到句尾標點（。！？.?）或逗號結尾就換下一條。改完執行 npm run voice，影片長度會自動跟著配音調整。",
+  "voices": { "zh": { "name": "Meijia", "rate": 205 }, "en": { "name": "Samantha", "rate": 150 } },
+  "scenes": [
+    { "id": "hook", "parts": [
+      { "v": "zh", "t": "學測英文最後一個題組，不能只用猜的，要自己動手寫。" },
+      { "v": "zh", "t": "它就是──混合題！", "say": "它就是，混合題！" } ] },
+    { "id": "overview", "parts": [
+      { "v": "zh", "t": "混合題是第 47 到 50 題，一篇文章、一組題目，一共 10 分。", "say": "混合題是第四十七到五十題，一篇文章、一組題目，一共十分。" },
+      { "v": "zh", "t": "題目有三種：填充、多選、簡答。" } ] },
+    { "id": "fill", "parts": [
+      { "v": "zh", "t": "先看填充。" },
+      { "v": "zh", "t": "答案一定在文章裡，但是不能直接照抄，" },
+      { "v": "zh", "t": "要依照空格的位置，改成對的字形。" } ] },
+    { "id": "q47", "parts": [
+      { "v": "zh", "t": "來看 113 年的考題。", "say": "來看一百一十三年的考題。" },
+      { "v": "en", "t": "Animals are able to use ______ intelligence.", "say": "Animals are able to use, blank, intelligence." },
+      { "v": "zh", "t": "空格在名詞" },
+      { "v": "en", "t": "intelligence" },
+      { "v": "zh", "t": "前面，所以要填形容詞。" },
+      { "v": "zh", "t": "回到文章，找到" },
+      { "v": "en", "t": "working collectively." },
+      { "v": "en", "t": "Collectively" },
+      { "v": "zh", "t": "是副詞，把它改回形容詞，答案就是" },
+      { "v": "en", "t": "collective." } ] },
+    { "id": "q48", "parts": [
+      { "v": "zh", "t": "下一格。" },
+      { "v": "en", "t": "in both solving problems and ______ to new challenging environment.", "say": "in both solving problems, and, blank, to new challenging environment." },
+      { "v": "en", "t": "Both A and B" },
+      { "v": "zh", "t": "前後要對稱。" },
+      { "v": "zh", "t": "前面的" },
+      { "v": "en", "t": "solving" },
+      { "v": "zh", "t": "是動名詞，所以文章裡的" },
+      { "v": "en", "t": "adapt to" },
+      { "v": "zh", "t": "要改成" },
+      { "v": "en", "t": "adapting." } ] },
+    { "id": "multi", "parts": [
+      { "v": "zh", "t": "再來是多選。每個選項要分開判斷，" },
+      { "v": "zh", "t": "選項裡如果說了兩件事，兩件都對才能選。" },
+      { "v": "zh", "t": "而且選錯會倒扣，沒把握的就不要選。" } ] },
+    { "id": "q50", "parts": [
+      { "v": "zh", "t": "最後是簡答。" },
+      { "v": "zh", "t": "第 50 題問：寒鴉遇到的", "say": "第五十題問：寒鴉遇到的" },
+      { "v": "en", "t": "disturbance" },
+      { "v": "zh", "t": "是什麼？" },
+      { "v": "zh", "t": "回到文章，找到" },
+      { "v": "en", "t": "if a predator, such as a fox, is present." },
+      { "v": "zh", "t": "用文章裡的字，寫得簡短又完整：" },
+      { "v": "en", "t": "The presence of a predator." } ] },
+    { "id": "check", "parts": [
+      { "v": "zh", "t": "寫完一定要再念一次，檢查三件事：詞性、單複數、時態。" },
+      { "v": "zh", "t": "字形沒改對，就沒有分數。" } ] },
+    { "id": "outro", "parts": [
+      { "v": "zh", "t": "混合題三步驟：找得到、改得對、寫得短。" },
+      { "v": "zh", "t": "更多題型攻略，就在英文科網站的學習資源。" } ] }
+  ]
+}
