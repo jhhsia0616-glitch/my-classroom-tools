@@ -48,7 +48,7 @@
 - `tools/news-quiz/`：時事英文聽力小測驗（放在時事英文頁主播台下方；**題目直接讀 ../english-news/news.js 和 audio/ 自動產生，「更新新聞」後不用改這裡**；每回 5 題：聽句子選中文 ×3（答完才顯示新聞標題）、稿子裡原樣出現的重點單字挖空 ×2，同一回不重複用同一句；答完露出原句＋中文、單字自動發音，最後看成績與回顧；建議框 1146×520，手機矮框約 500×227 也放得下）
 - `tools/gsat-mixed-video/`：學測混合題解說影片（Remotion，約 2 分鐘，紙張剪貼風＋珊瑚色；中文旁白美佳、英文句子 Samantha，旁白在 src/lines.json 分 zh／en 段，改完跑 npm run voice；例題用 113 學測 47／48／50 題並標出處；腳本在 腳本.md；輸出 out/gsat-mixed-guide.mp4 不進版控）
 - `tools/theater-trailer/`：AI 語言小劇場 18 秒預告（**Cinetic Studio skill 試做**，skill 裝在 `.claude/skills/cinetic-studio/`、Python 環境在 `~/.local-venvs/cinetic`（換電腦要重裝，見 README）；Python＋Skia＋Cinetic fx.py 合成、music.py 程式合成配樂；縮圖用 vox-promo-video 的 yt/；輸出 out/theater-trailer.mp4 不進版控）
-- `tools/news-open/`：TSSH English News 開播片頭（Cinetic Studio，9.75 秒；台灣置中點陣地圖＋光線 → 新聞類別字帶 → 收成台標；原創設計不模仿電視台；類別與城市通用，更新新聞不用重做；music.py 合成配樂；輸出 out/news-open.mp4 不進版控）
+- `tools/news-open/`：TSSH English News 開播片頭（Cinetic Studio，9.75 秒；台灣置中點陣地圖＋光線 → 新聞類別字帶 → 收成台標；原創設計不模仿電視台；類別與城市通用，更新新聞不用重做；music.py 合成配樂；輸出 out/news-open.mp4 不進版控；網頁版壓成 english-news/intro.mp4（1280×720 30fps 約 1.5 MB），主播台按「開始播報」先播片頭、可略過，重做片頭後要重新壓這個檔）
 - `papermorph-books/`（**不進版控**）：用 Papermorph skill（`/papermorph`，裝在 `.claude/skills/papermorph/`）把課本 PDF 做成動畫課；課本有版權、只給班上用，整個資料夾和 `*.pdf` 都 gitignore；目前有 `kyoto-l05`（L5 Kyoto，金閣寺段已定稿，其他段在 `books/kyoto-l05/chapters.md`）；預覽從 repo 根目錄跑 `python3 .claude/skills/papermorph/scripts/serve.py 8765 papermorph-books/site`
 
 ## 工作注意事項

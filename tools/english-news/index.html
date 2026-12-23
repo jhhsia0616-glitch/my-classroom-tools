@@ -115,6 +115,13 @@
   .start b { font-size: 2.8cqw; letter-spacing: .05em; text-shadow: 0 .2cqw 1cqw rgba(0,0,0,.6); }
   .start small { font-size: 1.6cqw; color: #cfd8ee; }
   .start.gone { display: none; }
+  /* 開播片頭（tools/news-open 製作的影片）：按「開始播報」先播，播完或按略過才進主播台 */
+  .intro { position: absolute; inset: 0; z-index: 12; background: #050a1a; display: none; }
+  .intro.on { display: block; }
+  .intro video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .intro button { position: absolute; right: 2cqw; bottom: 2.4cqw; border: 1px solid rgba(255,255,255,.35); background: rgba(5,10,26,.6);
+    color: #fff; font: 700 1.5cqw/1 -apple-system, "PingFang TC", sans-serif; padding: .9cqw 1.6cqw; border-radius: 99px; cursor: pointer; backdrop-filter: blur(4px); }
+  .intro button:hover { background: rgba(225,29,46,.85); border-color: transparent; }
 
   /* 播放控制列 */
   .bar { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; width: 100%; max-width: var(--sw, 100%); }
@@ -211,6 +218,7 @@
       <div class="cc hide" id="cc"><div class="en" id="ccEn"></div><div class="zh" id="ccZh"></div></div>
     </div>
     <div class="ticker"><span class="k">HEADLINES</span><div class="run" id="run"></div></div>
+    <div class="intro" id="intro"><video id="introV" src="intro.mp4" playsinline preload="auto"></video><button id="skip">略過片頭 ⏭</button></div>
     <button class="start" id="start"><span class="pb">▶</span><b>開始播報 Watch the News</b><small id="startSub"></small></button>
   </div>
   <div class="bar" id="bar">
@@ -357,12 +365,30 @@ function jumpStory(si) {
 }
 function start() {
   $("start").classList.add("gone");
+  if ($("intro").classList.contains("on")) { $("introV").pause(); $("intro").classList.remove("on"); }  // 片頭中點了別的新聞就直接收掉片頭
   if (!ctx) setupAnalyser();
   if (ctx && ctx.state === "suspended") ctx.resume();
   playing = true; $("bPlay").textContent = "⏸ 暫停";
 }
-$("start").onclick = () => { start(); playSeg(0); };
+// 開始播報：先播開播片頭，播完（或略過、或影片無法播放）才開始第一則
+function endIntro() {
+  const v = $("introV");
+  if (!$("intro").classList.contains("on")) return;
+  v.pause(); $("intro").classList.remove("on");
+  start(); playSeg(0);
+}
+$("start").onclick = () => {
+  const v = $("introV");
+  $("start").classList.add("gone");
+  $("intro").classList.add("on");
+  v.currentTime = 0;
+  v.play().catch(endIntro);
+};
+$("introV").onended = endIntro;
+$("introV").onerror = endIntro;
+$("skip").onclick = endIntro;
 $("bPlay").onclick = () => {
+  if ($("intro").classList.contains("on")) return endIntro();
   if ($("start").classList.contains("gone") === false) return $("start").click();
   if (!playing && cur >= SEG.length - 1 && audio.ended) { start(); return playSeg(0); }
   playing = !playing;
