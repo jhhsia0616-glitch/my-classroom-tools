@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰山高中英文科｜時事英文聽力小測驗 News Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 時事英文聽力小測驗：題目從 ../english-news/news.js 自動產生，音檔用主播台預錄的 audio/
+     「更新新聞」後題目自動跟著換，這裡不用改。每回 5 題：3 題聽句子選意思、2 題單字填空 */
+  :root { --navy: #0B1830; --deep: #070F20; --card: #101F3D; --line: rgba(255,255,255,.1);
+          --red: #e11d2e; --gold: #ffcf33; --ink: #EAF2FF; --dim: #9FB0CC; --ok: #22c55e; --bad: #f43f5e;
+          --fs: clamp(12px, min(1.55vw, 4.4vh), 19px); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: radial-gradient(ellipse at 80% 130%, #1D3A6B 0%, var(--navy) 50%, var(--deep) 100%);
+         color: var(--ink); font: 500 var(--fs) "Noto Sans TC", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  .app { height: 100%; display: flex; flex-direction: column; padding: min(2.4vh, 16px) min(2.4vw, 22px); gap: min(1.8vh, 12px); }
+  .top { display: flex; align-items: center; gap: .8em; flex: none; }
+  .logo { font: 800 .82em Montserrat, sans-serif; letter-spacing: .12em; white-space: nowrap; }
+  .logo .live { background: var(--red); color: #fff; padding: .15em .5em; border-radius: .3em; margin-right: .5em; }
+  .logo em { font-style: normal; color: var(--gold); }
+  .ttl { font-weight: 900; font-size: 1.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dots { margin-left: auto; display: flex; gap: .4em; flex: none; }
+  .dots i { width: .8em; height: .8em; border-radius: 50%; background: rgba(255,255,255,.15); }
+  .dots i.cur { background: var(--gold); box-shadow: 0 0 0 .2em rgba(255,207,51,.25); }
+  .dots i.ok { background: var(--ok); } .dots i.bad { background: var(--bad); }
+  .q { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: min(1.6vh, 10px); }
+  .ask { display: flex; align-items: center; gap: .9em; background: var(--card); border: 1px solid var(--line); border-radius: .8em; padding: .7em 1em; flex: none; }
+  .kind { font: 800 .72em Montserrat, sans-serif; letter-spacing: .1em; color: var(--gold); white-space: nowrap; }
+  .kind small { display: block; font: 700 1.15em "Noto Sans TC", sans-serif; letter-spacing: 0; color: var(--ink); margin-top: .15em; }
+  .play { flex: none; width: 2.6em; height: 2.6em; border-radius: 50%; border: 0; background: var(--red); color: #fff; font-size: 1.15em; cursor: pointer;
+          display: grid; place-items: center; box-shadow: 0 0 0 0 rgba(225,29,46,.6); }
+  .play.on { animation: pulse 1.1s infinite; }
+  @keyframes pulse { to { box-shadow: 0 0 0 .7em rgba(225,29,46,0); } }
+  .stem { font-weight: 700; line-height: 1.45; flex: 1; min-width: 0; }
+  .stem .blank { display: inline-block; min-width: 4.5em; border-bottom: .14em solid var(--gold); color: var(--gold); text-align: center; }
+  .stem .hide { color: var(--dim); font-weight: 500; }
+  .opts { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: min(1.4vh, 9px) min(1.2vw, 10px); }
+  .opts button { border: 1px solid var(--line); background: #0d1a38; color: var(--ink); border-radius: .7em; padding: .4em .9em; cursor: pointer;
+                 font: 700 1em "Noto Sans TC", sans-serif; text-align: left; display: flex; align-items: center; gap: .6em; line-height: 1.3; min-height: 0; overflow: hidden; }
+  .opts button b { flex: none; width: 1.6em; height: 1.6em; border-radius: .4em; background: rgba(255,255,255,.08); display: grid; place-items: center; font: 800 .8em Montserrat, sans-serif; }
+  .opts button:hover:not(:disabled) { border-color: var(--gold); }
+  .opts button.ok { border-color: var(--ok); background: rgba(34,197,94,.16); }
+  .opts button.ok b { background: var(--ok); color: #04210f; }
+  .opts button.bad { border-color: var(--bad); background: rgba(244,63,94,.14); }
+  .opts button:disabled { cursor: default; }
+  .opts button.dim { opacity: .45; }
+  .fb { flex: none; display: none; align-items: center; gap: .8em; background: var(--card); border-left: .3em solid var(--ok); border-radius: .6em; padding: .55em .9em; }
+  .fb.on { display: flex; } .fb.bad { border-left-color: var(--bad); }
+  .fb .tx { flex: 1; min-width: 0; line-height: 1.4; }
+  .fb .tx small { display: block; color: var(--dim); font-size: .85em; }
+  .btn { flex: none; border: 0; border-radius: .6em; padding: .55em 1.1em; font: 800 .95em "Noto Sans TC", sans-serif; cursor: pointer;
+         background: linear-gradient(135deg, #ffe08a, var(--gold)); color: var(--navy); white-space: nowrap; }
+  .btn.sec { background: #1a2950; color: var(--ink); }
+  /* 開始／結果畫面 */
+  .cover { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 4vh 4vw;
+           background: radial-gradient(ellipse at 50% 120%, #1D3A6B 0%, var(--navy) 55%, var(--deep) 100%); z-index: 5; }
+  .cover.off { display: none; }
+  .cover h1 { margin: 0 0 .3em; font-size: 1.9em; font-weight: 900; }
+  .cover h1 em { font-style: normal; color: var(--gold); }
+  .cover p { margin: 0 0 1.1em; color: var(--dim); line-height: 1.55; }
+  .cover .big { font: 900 3.2em Montserrat, sans-serif; color: var(--gold); line-height: 1; margin-bottom: .15em; }
+  .cover .row { display: flex; gap: .8em; justify-content: center; flex-wrap: wrap; }
+  .cover .btn { font-size: 1.05em; padding: .65em 1.4em; }
+  .rev { max-width: 760px; margin: 0 auto 1em; text-align: left; display: grid; gap: .35em; font-size: .88em; }
+  .rev div { background: rgba(255,255,255,.05); border-radius: .5em; padding: .35em .7em; }
+  .rev i { font-style: normal; margin-right: .4em; }
+  /* 很矮的框（手機上協作平台縮小後）：選項排成一列、收掉說明 */
+  @media (max-height: 260px) {
+    .kind small, .ttl, .rev, .cover p br + span { display: none; }
+    .opts { grid-template-columns: repeat(2, 1fr); }
+    .cover h1 { font-size: 1.5em; } .cover .big { font-size: 2.4em; } .cover p { margin-bottom: .6em; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="logo"><span class="live">● QUIZ</span>TSSH <em>ENGLISH</em> NEWS</div>
+    <div class="ttl" id="ttl"></div>
+    <div class="dots" id="dots"></div>
+  </div>
+  <div class="q">
+    <div class="ask">
+      <button class="play" id="play" aria-label="播放">▶</button>
+      <div class="kind" id="kind"></div>
+      <div class="stem" id="stem"></div>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb"><div class="tx" id="fbTx"></div><button class="btn sec" id="again">🔊 再聽</button><button class="btn" id="next">下一題 →</button></div>
+  </div>
+</div>
+<div class="cover" id="cover">
+  <div id="coverIn"></div>
+</div>
+
+<script src="../english-news/news.js"></script>
+<script>
+const AUDIO = "../english-news/audio/";
+const N_LISTEN = 3, N_WORD = 2;
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const slug = w => w.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const player = new Audio();
+
+// 所有句子（含出處）與所有單字
+const SENTS = STORIES.flatMap((st, si) => st.sents.map((x, i) => ({ ...x, st, src: `${AUDIO}${st.id}-${i + 1}.m4a` })));
+const WORDS = STORIES.flatMap(st => st.words.map(w => ({ ...w, st })));
+const wordRe = w => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+
+function makeRound() {
+  // 單字：稿子裡原樣出現的重點單字挖空，選項是同詞性的其他單字
+  const cands = WORDS.map(w => ({ w, s: w.st.sents.find(x => wordRe(w.w).test(x.en)) })).filter(c => c.s);
+  const seen = new Set(), chosen = shuffle(cands).filter(c => !seen.has(c.s.en) && seen.add(c.s.en)).slice(0, N_WORD);   // 兩題單字不用同一句
+  const word = chosen.map(({ w, s }) => {
+    const same = WORDS.filter(x => x.w !== w.w && x.pos === w.pos), pool = same.length >= 3 ? same : WORDS.filter(x => x.w !== w.w);
+    const i = w.st.sents.indexOf(s);
+    return { type: "word", w, s: { ...s, st: w.st, src: `${AUDIO}${w.st.id}-${i + 1}.m4a` }, ans: w.w, opts: shuffle([w.w, ...pick(pool, 3).map(x => x.w)]) };
+  });
+  const usedEn = new Set(word.map(q => q.s.en));   // 同一回不重複用同一句
+  // 聽力：句子選中文意思（干擾選項取其他句子的中文，盡量來自不同新聞）
+  const listen = pick(SENTS.filter(x => !usedEn.has(x.en)), N_LISTEN).map(s => {
+    const others = pick(SENTS.filter(x => x !== s && x.zh !== s.zh), 3);
+    return { type: "listen", s, ans: s.zh, opts: shuffle([s.zh, ...others.map(x => x.zh)]) };
+  });
+  return shuffle([...listen, ...word]);
+}
+
+let round = [], qi = 0, results = [];
+function start() {
+  round = makeRound(); qi = 0; results = [];
+  $("cover").classList.add("off");
+  show();
+}
+function show() {
+  const q = round[qi];
+  $("dots").innerHTML = round.map((_, i) => `<i class="${i < qi ? (results[i] ? "ok" : "bad") : i === qi ? "cur" : ""}"></i>`).join("");
+  $("ttl").textContent = q.type === "listen" ? "" : `${q.s.st.icon} ${q.s.st.title}`;   // 聽力題答完才顯示標題，免得洩題
+  $("fb").className = "fb";
+  if (q.type === "listen") {
+    $("kind").innerHTML = `LISTEN<small>聽句子，選出意思</small>`;
+    $("stem").innerHTML = `<span class="hide">按 ▶ 聽主播唸這一句（可以重複聽）</span>`;
+  } else {
+    $("kind").innerHTML = `KEY WORD<small>選出空格裡的單字</small>`;
+    $("stem").innerHTML = esc(q.s.en).replace(wordRe(q.w.w), `<span class="blank">?</span>`);
+  }
+  $("opts").innerHTML = q.opts.map((o, i) => `<button data-o="${esc(o)}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("");
+  if (q.type === "listen") play(q.s.src);
+}
+function play(src) {
+  player.src = src; $("play").classList.add("on");
+  player.play().catch(() => $("play").classList.remove("on"));   // 瀏覽器擋自動播放時，等學生按 ▶
+}
+player.onended = player.onpause = () => $("play").classList.remove("on");
+$("play").onclick = () => play(round[qi].s.src);
+$("again").onclick = () => play(round[qi].s.src);   // 再聽整句
+
+$("opts").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const q = round[qi], ok = b.dataset.o === q.ans;
+  results[qi] = ok;
+  document.querySelectorAll("#opts button").forEach(x => {
+    x.disabled = true;
+    if (x.dataset.o === q.ans) x.classList.add("ok"); else if (x === b) x.classList.add("bad"); else x.classList.add("dim");
+  });
+  $("ttl").textContent = `${q.s.st.icon} ${q.s.st.title}`;
+  // 答完露出英文原句＋中文
+  $("stem").innerHTML = q.type === "word" ? esc(q.s.en).replace(wordRe(q.w.w), m => `<span class="blank">${esc(m)}</span>`) : esc(q.s.en);
+  const extra = q.type === "word" ? `<b>${esc(q.w.w)}</b> ${q.w.pos} ${esc(q.w.zh)}　` : "";
+  $("fbTx").innerHTML = `${ok ? "✅ 答對了！" : "❌ 再接再厲！"}　${extra}<small>${esc(q.s.zh)}</small>`;
+  $("fb").className = "fb on" + (ok ? "" : " bad");
+  $("next").textContent = qi === round.length - 1 ? "看成績 →" : "下一題 →";
+  if (q.type === "word") play(`${AUDIO}w-${slug(q.w.w)}.m4a`);
+  $("dots").children[qi].className = ok ? "ok" : "bad";
+};
+$("next").onclick = () => { player.pause(); if (++qi < round.length) show(); else finish(); };
+
+function finish() {
+  const n = results.filter(Boolean).length;
+  const msg = n === 5 ? "滿分！你是時事英文高手 🏆" : n >= 3 ? "很不錯！再挑戰一次拿滿分吧 💪" : "先去主播台把新聞聽一遍，再回來挑戰 📺";
+  $("coverIn").innerHTML = `<div class="big">${n} / ${round.length}</div><h1>${msg}</h1>
+    <div class="rev">${round.map((q, i) => `<div><i>${results[i] ? "✅" : "❌"}</i>${q.type === "word" ? `<b>${esc(q.w.w)}</b>　` : ""}${esc(q.s.en)}</div>`).join("")}</div>
+    <div class="row"><button class="btn" id="go">🔁 再來一回（題目會換）</button></div>`;
+  $("cover").classList.remove("off");
+  $("go").onclick = start;
+}
+
+// 開始畫面
+$("coverIn").innerHTML = `<h1>時事英文 <em>聽力小測驗</em></h1>
+  <p>${EDITION.label}・${STORIES.length} 則新聞出題<br><span>每回 5 題：聽句子選意思 × ${N_LISTEN}、重點單字填空 × ${N_WORD}</span></p>
+  <div class="row"><button class="btn" id="go">▶ 開始測驗</button></div>`;
+$("go").onclick = start;
+</script>
+</body>
+</html>
