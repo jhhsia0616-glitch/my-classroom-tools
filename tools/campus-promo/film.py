@@ -613,6 +613,39 @@ def sparkles(c, t, seed):
         shape(c, pts, col, lw=3, off=(2, 2), seed=4000 + k)
         c.restore()
 
+# 中英對照簡介字幕（每景一句；改字只要改這裡，老師審過才上線）
+CAPTIONS = [
+    ("歡迎來到泰山高中", "Welcome to Taishan Senior High School"),
+    ("走進校門，開啟新的一天", "Step through the gate into a brand-new day"),
+    ("力行樓：跟著我們逛校園", "Lixing Building: come explore with us"),
+    ("日新樓：每天都有新收穫", "Rixin Building: learn something new every day"),
+    ("圖資大樓：在書海裡探索", "The Library: dive into a sea of books"),
+    ("未來體驗科技教室：工業 4.0 遇上 AI", "Future Tech Lab: where Industry 4.0 meets AI"),
+    ("泰山蒼翠，山川育賢良", "Green hills that nurture bright young minds"),
+    ("在操場上盡情揮灑汗水", "Run, play and shine on our sports field"),
+    ("人文・科技・創意", "Humanity · Technology · Creativity"),
+    ("誠正勤樸", "Sincerity · Integrity · Diligence · Simplicity"),
+]
+CAP_X = {2: 440}   # 第 3 景角色站中間，字幕往左移
+
+def caption(c, k, lt, hold_t=None):
+    zh, en = CAPTIONS[k]
+    if k == 9:   # 結尾只在誠正勤樸底下加英文
+        a = ease_out(lin(lt, 1.5, 1.8))
+        if a > 0: text(c, en, 960, 1000, font("Avenir Next", 30, 600), skia.Color(90, 86, 82, int(255 * a)))
+        return
+    p = back_out(lin(lt, .18, .48), 2.2); q = ease_in(lin(lt, 2.72, 2.92))
+    if p <= 0 or q >= 1: return
+    fz, fe = font("PingFang TC", 50, 600), font("Avenir Next", 30, 600)
+    w = max(fz.measureText(zh), fe.measureText(en)) + 90; h = 132
+    cx = CAP_X.get(k, 960); cy = 968 + q * 220
+    c.save(); c.translate(cx, cy); c.scale(clamp(p, 0, 1.2), clamp(p, 0, 1.2))
+    shape(c, rect(-w / 2, -h / 2, w, h), hexc("FFFDF7"), lw=4, off=(6, 5), seed=5000 + k)
+    shape(c, rect(-w / 2, -h / 2, 16, h), hexc(["F4A7B9", "F8D27A", "9ED6E8", "A9D49A", "C9B6E8"][k % 5]), lw=3, off=(0, 0), seed=5100 + k)
+    text(c, zh, 8, -4, fz, INK)
+    text(c, en, 8, 42, fe, hexc("5A5652"))
+    c.restore()
+
 def _frame(n):
     t = n / FPS
     hold = TOTAL - 1.2
@@ -631,6 +664,7 @@ def _frame(n):
     else: SCENES[k](c, lt)
     c.restore()
     if t < SC[9] - .1: sparkles(c, t, k)
+    caption(c, k, min(lt, hold - SC[9]) if k == 9 else lt)
     if SC[1] - .45 <= t < SC[1] + .45: cloud_wipe(c, lin(t, SC[1] - .45, SC[1] + .45))
     if SC[2] <= t < SC[2] + .4: iris(c, lin(t, SC[2], SC[2] + .4))
     speed_lines(c, 1 - abs(t - SC[3]) / .25 if abs(t - SC[3]) < .25 else 0, 3)
