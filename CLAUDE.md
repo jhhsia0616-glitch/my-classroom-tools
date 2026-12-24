@@ -50,6 +50,7 @@
 - `tools/theater-trailer/`：AI 語言小劇場 18 秒預告（**Cinetic Studio skill 試做**，skill 裝在 `.claude/skills/cinetic-studio/`、Python 環境在 `~/.local-venvs/cinetic`（換電腦要重裝，見 README）；Python＋Skia＋Cinetic fx.py 合成、music.py 程式合成配樂；縮圖用 vox-promo-video 的 yt/；輸出 out/theater-trailer.mp4 不進版控）
 - `tools/news-open/`：TSSH English News 開播片頭（Cinetic Studio，9.75 秒；台灣置中點陣地圖＋光線 → 新聞類別字帶 → 收成台標；原創設計不模仿電視台；類別與城市通用，更新新聞不用重做；music.py 合成配樂；輸出 out/news-open.mp4 不進版控；網頁版壓成 english-news/intro.mp4（1280×720 30fps 約 1.5 MB），主播台按「開始播報」先播片頭、可略過，重做片頭後要重新壓這個檔）
 - `tools/campus-promo/`：泰山高中 30 秒宣傳動畫（老師在 Threads 看到城市宣傳動畫想做學校版；原創描邊插畫風，Python＋Skia 程式繪製，10 景飛過校園 → 小元素拼校徽＋「誠正勤樸」；力行樓立牌的制服男女當導覽角色；160 BPM 動感配樂（music.py 合成）、畫面對拍跳動；每景中英對照簡介字幕在 film.py 的 CAPTIONS（老師 12/24 審過，對照表 字幕.md）；**參考照片在 out/ref/ 有學生入鏡、不進版控**；輸出 out/campus-promo.mp4 不進版控）
+- `tools/word-planet/`：學習資源頁 3D 單字星球（發光星球＋光環，學測 118 字繞球面轉、依詞性上色，桌機分 3 顆／矮框分 4 顆星球；探索：拖曳旋轉、點字轉到正面看中文例句＋發音；聽音挑戰 10 題：聽發音在星球上找字，答對 +10、看中文提示 +5；**單字和音檔直接讀 ../gsat-countdown/words.js 與 audio/，加字只改那邊**）
 - `papermorph-books/`（**不進版控**）：用 Papermorph skill（`/papermorph`，裝在 `.claude/skills/papermorph/`）把課本 PDF 做成動畫課；課本有版權、只給班上用，整個資料夾和 `*.pdf` 都 gitignore；目前有 `kyoto-l05`（L5 Kyoto，金閣寺段已定稿，其他段在 `books/kyoto-l05/chapters.md`）；預覽從 repo 根目錄跑 `python3 .claude/skills/papermorph/scripts/serve.py 8765 papermorph-books/site`
 
 ## 工作注意事項

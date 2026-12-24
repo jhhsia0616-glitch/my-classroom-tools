@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Planet 單字星球</title>
+<style>
+/* 3D 單字星球：學測高頻字（沿用 ../gsat-countdown/words.js 與 audio/ 預錄 Samantha 發音）
+   探索：拖曳旋轉、點單字看中文與例句；挑戰：聽發音，在星球上找出那個字
+   嵌入框桌機約 1146×671，手機會等比例縮到約 500×290：字級用 min(vw,vh)，進場只用 transform */
+:root{--gold:#ffd166;--ink:#e8f1ff;--dim:#93a6c9;--v:#7fdcff;--n:#9effc4;--adj:#ffb0e4;--glass:rgba(16,24,58,.62);--line:rgba(140,180,255,.25)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(9px,min(1.396vw,2.385vh),20px)}
+html,body{width:100%;height:100%;overflow:hidden;background:#050816;color:var(--ink);
+  font-family:"Avenir Next","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+#stage{position:absolute;left:0;top:0;bottom:0;width:63%;touch-action:none;cursor:grab;overflow:hidden}
+#stage.drag{cursor:grabbing}
+.brand{position:absolute;left:1.4rem;top:1.1rem;pointer-events:none;line-height:1.15}
+.brand b{display:block;font-size:1.55rem;letter-spacing:.18em;font-weight:800;
+  background:linear-gradient(90deg,#9fe8ff,#c9a8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{font-size:.8rem;color:var(--dim);letter-spacing:.08em}
+.tip{position:absolute;left:0;right:0;bottom:.9rem;text-align:center;font-size:.78rem;color:var(--dim);pointer-events:none}
+.legend{position:absolute;right:1rem;top:1.25rem;font-size:.72rem;color:var(--dim);display:flex;gap:.7rem;pointer-events:none}
+.legend i{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.25em;vertical-align:.05em}
+.planets{position:absolute;left:1.2rem;bottom:.7rem;display:flex;align-items:center;gap:.35rem;font-size:.8rem}
+.planets button{background:rgba(127,220,255,.12);border:1px solid var(--line);border-radius:99px;width:1.9rem;height:1.9rem;display:grid;place-items:center}
+.planets button:hover{background:rgba(127,220,255,.28)}
+.planets span{min-width:5.8rem;text-align:center;color:#cfe0ff}
+
+.w{position:absolute;left:0;top:0;border:0;background:none;white-space:nowrap;padding:.1em .3em;line-height:1.1;
+  font-weight:600;letter-spacing:.02em;will-change:transform;transform-origin:0 0}
+.w span{display:inline-block;transition:transform .18s,color .18s,text-shadow .18s;text-shadow:0 0 .5em currentColor}
+.w:hover span{transform:scale(1.25)}
+.w.p-v{color:var(--v)} .w.p-n{color:var(--n)} .w.p-adj{color:var(--adj)} .w.p-o{color:#f3f6ff}
+.w.sel span{color:var(--gold);transform:scale(1.45);text-shadow:0 0 .6em var(--gold),0 0 1.4em rgba(255,209,102,.6)}
+.w.ok span{color:#7dffa8;transform:scale(1.5);text-shadow:0 0 .7em #7dffa8}
+.w.bad span{color:#ff6b7f;animation:shake .45s}
+.w.done span{opacity:.35}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-.35em)}40%{transform:translateX(.35em)}60%{transform:translateX(-.25em)}80%{transform:translateX(.2em)}}
+
+#panel{position:absolute;right:1.6%;top:3.5%;bottom:3.5%;width:34%;background:var(--glass);border:1px solid var(--line);border-radius:1.2rem;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 2.5rem rgba(90,140,255,.18) inset,0 .8rem 2.5rem rgba(0,0,0,.35);
+  display:flex;flex-direction:column;padding:1rem 1.2rem;overflow:hidden}
+.tabs{display:flex;background:rgba(0,0,0,.25);border-radius:99px;padding:.22rem;gap:.2rem;flex:none}
+.tabs button{flex:1;border:0;background:none;border-radius:99px;padding:.45rem .3rem;font-size:.9rem;color:var(--dim);font-weight:600}
+.tabs button.on{background:linear-gradient(90deg,#3d7bff,#8a5cff);color:#fff;box-shadow:0 0 1rem rgba(110,120,255,.5)}
+.view{flex:1;overflow-y:auto;padding-top:.9rem;display:flex;flex-direction:column;scrollbar-width:thin}
+.empty{margin:auto;text-align:center;color:var(--dim);font-size:.95rem;line-height:1.7}
+.empty .big{font-size:3rem;display:block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-.3em) rotate(-8deg)}}
+.btn{border:1px solid var(--line);background:rgba(127,220,255,.12);border-radius:99px;padding:.5rem 1.1rem;font-size:.9rem;font-weight:600}
+.btn:hover{background:rgba(127,220,255,.26)}
+.btn.main{background:linear-gradient(90deg,#3d7bff,#8a5cff);border:0;color:#fff;box-shadow:0 0 1.2rem rgba(110,120,255,.45)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.9rem}
+
+.card{animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes pop{from{transform:scale(.85) translateY(.6rem)}to{transform:none}}
+.wd{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.wd h2{font-size:2.3rem;color:var(--gold);letter-spacing:.02em;text-shadow:0 0 1rem rgba(255,209,102,.45);line-height:1.1}
+.say{border:0;width:2.4rem;height:2.4rem;border-radius:50%;background:rgba(255,209,102,.16);font-size:1.2rem;display:grid;place-items:center;flex:none}
+.say:hover{background:rgba(255,209,102,.32)}
+.say.playing{animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.meaning{margin-top:.35rem;font-size:1.15rem}
+.pos{display:inline-block;font-size:.75rem;border:1px solid currentColor;border-radius:.4rem;padding:.05rem .4rem;margin-right:.45rem;vertical-align:.15em}
+.ex{margin-top:.8rem;padding:.7rem .85rem;border-left:3px solid var(--gold);background:rgba(255,255,255,.05);border-radius:0 .6rem .6rem 0}
+.ex p{font-size:.98rem;line-height:1.5}
+.ex p+p{margin-top:.3rem;color:var(--dim);font-size:.88rem}
+.ex em{font-style:normal;color:var(--gold);font-weight:700}
+
+.hud{display:flex;justify-content:space-between;font-size:.85rem;color:var(--dim)}
+.hud b{color:var(--ink);font-size:1.05rem}
+.bar{height:.3rem;background:rgba(255,255,255,.1);border-radius:99px;margin:.45rem 0 .2rem;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#3d7bff,#c68bff);transform-origin:0 50%;transition:transform .4s}
+.listen{margin:.9rem auto .2rem;width:6.2rem;height:6.2rem;border-radius:50%;border:0;font-size:2.4rem;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#6aa8ff,#5b3fd6);box-shadow:0 0 0 .5rem rgba(110,120,255,.15),0 0 2rem rgba(110,120,255,.6)}
+.listen.playing{animation:pulse .8s ease-in-out infinite}
+.q{text-align:center;font-size:.92rem;color:var(--dim);line-height:1.6}
+.hint{margin-top:.5rem;text-align:center;font-size:1.15rem;min-height:1.6em}
+.res{font-size:1.15rem;font-weight:700;margin-bottom:.45rem}
+.res.good{color:#7dffa8} .res.no{color:#ff8a9a}
+.score{text-align:center;margin:.4rem 0}
+.score b{display:block;font-size:3.2rem;color:var(--gold);text-shadow:0 0 1.2rem rgba(255,209,102,.5);line-height:1.1}
+.miss{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-top:.5rem}
+.miss button{border:1px solid var(--line);background:rgba(255,107,127,.12);border-radius:99px;padding:.25rem .7rem;font-size:.85rem}
+.rules{font-size:.9rem;line-height:1.75;color:#cfdaf3;margin:.3rem 0}
+.rules li{margin-left:1.2em}
+
+/* 很矮的嵌入框（手機縮小後）：精簡次要元素 */
+@media (max-height:420px){
+  .tip,.legend,.brand small{display:none}
+  .brand{left:.8rem;top:.6rem}
+  .ex p+p{display:none}
+  .listen{width:4.6rem;height:4.6rem;font-size:1.8rem;margin:.5rem auto .1rem}
+  #panel{padding:.7rem .8rem}
+  .view{padding-top:.6rem}
+  .wd h2{font-size:1.9rem}
+  .score b{font-size:2.4rem}
+  .rules{line-height:1.5}
+}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="stage" aria-label="單字星球，可拖曳旋轉">
+  <div class="brand"><b>WORD PLANET</b><small>學測高頻字・單字星球</small></div>
+  <div class="legend"><span><i style="background:var(--n)"></i>名詞</span><span><i style="background:var(--v)"></i>動詞</span><span><i style="background:var(--adj)"></i>形容詞</span></div>
+  <div id="words"></div>
+  <div class="planets"><button id="prev" aria-label="上一顆星球">◀</button><span id="pname">星球 1</span><button id="next" aria-label="下一顆星球">▶</button></div>
+  <div class="tip">拖曳旋轉星球・點單字看意思</div>
+</div>
+<aside id="panel">
+  <div class="tabs"><button id="tabExplore" class="on">🪐 探索</button><button id="tabGame">🎧 聽音挑戰</button></div>
+  <div class="view" id="view"></div>
+</aside>
+
+<script src="../gsat-countdown/words.js"></script>
+<script>
+const AUDIO = "../gsat-countdown/audio/";
+const ALL = (window.WORDS || []).map(([w, pos, zh, ex, exZh]) => ({ w, pos, zh, ex, exZh }));
+const ROUNDS = 10;
+
+const $ = s => document.querySelector(s);
+const sky = $("#sky"), ctx = sky.getContext("2d"), stage = $("#stage"), wordsEl = $("#words"), view = $("#view");
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const posClass = p => p.startsWith("adj") ? "p-adj" : p.startsWith("v") ? "p-v" : p.startsWith("n") ? "p-n" : "p-o";
+
+/* ---------- 發音：預錄 Samantha，失敗才用瀏覽器語音 ---------- */
+let player = null;
+function speak(word, btn) {
+  if (player) player.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  document.querySelectorAll(".playing").forEach(b => b.classList.remove("playing"));
+  if (btn) btn.classList.add("playing");
+  const done = () => btn && btn.classList.remove("playing");
+  player = new Audio(AUDIO + encodeURIComponent(word) + ".m4a");
+  player.onended = done;
+  player.play().catch(() => {
+    done();
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(word); u.lang = "en-US"; u.rate = .9;
+    const v = speechSynthesis.getVoices().find(v => /^en[-_]US/i.test(v.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  });
+}
+
+/* ---------- 3D 數學：旋轉矩陣 ---------- */
+let M = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+function rot(ax, ay, az, a) {            // 以世界座標軸旋轉
+  const c = Math.cos(a), s = Math.sin(a), t = 1 - c;
+  const R = [t*ax*ax+c, t*ax*ay-s*az, t*ax*az+s*ay,
+             t*ax*ay+s*az, t*ay*ay+c, t*ay*az-s*ax,
+             t*ax*az-s*ay, t*ay*az+s*ax, t*az*az+c];
+  const N = new Array(9);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++)
+    N[i*3+j] = R[i*3]*M[j] + R[i*3+1]*M[3+j] + R[i*3+2]*M[6+j];
+  M = N;
+}
+function ortho() {                       // 避免累積誤差
+  let a = M.slice(0, 3), b = M.slice(3, 6);
+  let l = Math.hypot(...a); a = a.map(x => x / l);
+  const dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  b = b.map((x, i) => x - dot * a[i]); l = Math.hypot(...b); b = b.map(x => x / l);
+  M = [...a, ...b, a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+}
+const apply = p => [M[0]*p[0]+M[1]*p[1]+M[2]*p[2], M[3]*p[0]+M[4]*p[1]+M[5]*p[2], M[6]*p[0]+M[7]*p[1]+M[8]*p[2]];
+function sphere(n) {                     // 費氏球面均勻分布
+  const pts = [], g = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y*y), t = i * g;
+    pts.push([Math.cos(t) * r, y, Math.sin(t) * r]);
+  }
+  return pts;
+}
+rot(1, 0, 0, .35);
+
+/* ---------- 星球分組 ---------- */
+let W = 0, H = 0, DPR = 1, cx = 0, cy = 0, R = 100, batch = 40, groups = [], gi = 0;
+let items = [];                           // {d, p, el}
+const dots = sphere(380);                 // 星球表面經緯光點
+function makeGroups() {
+  const n = Math.ceil(ALL.length / batch); groups = [];
+  for (let i = 0; i < n; i++) groups.push(ALL.slice(Math.round(i * ALL.length / n), Math.round((i + 1) * ALL.length / n)));
+  gi = Math.min(gi, groups.length - 1);
+}
+function buildWords() {
+  const g = groups[gi], pts = sphere(g.length);
+  const order = g.map((_, i) => i).sort(() => Math.random() - .5);   // 打散，避免同字母擠在一起
+  wordsEl.innerHTML = "";
+  items = g.map((d, i) => {
+    const el = document.createElement("button");
+    el.className = "w " + posClass(d.pos);
+    el.innerHTML = `<span>${esc(d.w)}</span>`;
+    el.setAttribute("aria-label", d.w);
+    const it = { d, p: pts[order[i]], el, w: 0, h: 0 };
+    el.addEventListener("click", e => { if (dragged) return; onWord(it); });
+    wordsEl.appendChild(el);
+    return it;
+  });
+  requestAnimationFrame(() => items.forEach(it => { it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; }));
+  const a = g[0].w[0].toUpperCase(), b = g[g.length - 1].w[0].toUpperCase();
+  $("#pname").textContent = `星球 ${gi + 1}/${groups.length}・${a === b ? a : a + "–" + b}`;
+  introAt = performance.now(); focus = null;
+}
+$("#prev").onclick = () => { if (game && game.i < ROUNDS) return; gi = (gi + groups.length - 1) % groups.length; buildWords(); render(); };
+$("#next").onclick = () => { if (game && game.i < ROUNDS) return; gi = (gi + 1) % groups.length; buildWords(); render(); };
+
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = sky.clientWidth || innerWidth; H = sky.clientHeight || innerHeight;
+  sky.width = W * DPR; sky.height = H * DPR;
+  const sw = stage.offsetWidth;
+  cx = sw / 2; cy = H * .53;
+  R = Math.min(sw * (sw < 500 ? .31 : .27), H * .31);
+  wordsEl.style.fontSize = Math.max(10, Math.min(22, R * .1)) + "px";
+  const nb = R < 130 ? 30 : 40;
+  if (nb !== batch || !groups.length) { batch = nb; makeGroups(); buildWords(); }
+  else requestAnimationFrame(() => items.forEach(it => { it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; }));
+  stars = Array.from({ length: Math.round(W * H / 2600) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .2, t: Math.random() * 6, s: Math.random() * 1.5 + .5 }));
+}
+let stars = [];
+
+/* ---------- 拖曳旋轉＋慣性 ---------- */
+let down = null, dragged = false, vx = 0, vy = 0, idle = 0;
+stage.addEventListener("pointerdown", e => {
+  if (e.target.closest(".planets")) return;
+  down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now() };
+  dragged = false;
+});
+addEventListener("pointermove", e => {
+  if (!down) return;
+  const dx = e.clientX - down.lx, dy = e.clientY - down.ly;
+  if (!dragged && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) {
+    dragged = true; stage.classList.add("drag"); focus = null;
+    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+  }
+  if (dragged) {
+    const k = 1 / (R * 1.3);
+    rot(0, 1, 0, dx * k); rot(1, 0, 0, dy * k);
+    vx = dx * k; vy = dy * k; idle = 0;
+  }
+  down.lx = e.clientX; down.ly = e.clientY;
+});
+addEventListener("pointerup", () => {
+  if (!down) return;
+  down = null; stage.classList.remove("drag");
+  setTimeout(() => dragged = false, 0);
+});
+stage.addEventListener("click", e => {          // 點空白處：取消鎖定，恢復自轉
+  if (!dragged && !e.target.closest(".w,.planets") && mode === "explore") focus = null;
+});
+
+/* ---------- 粒子 ---------- */
+let parts = [];
+function burst(x, y, color) {
+  for (let i = 0; i < 46; i++) {
+    const a = Math.random() * Math.PI * 2, s = Math.random() * 4 + 1.5;
+    parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: color, r: Math.random() * 2.5 + 1 });
+  }
+}
+
+/* ---------- 每格畫面 ---------- */
+let intro = 0, introAt = performance.now(), focus = null, last = performance.now(), T = 0;
+function render() {
+  const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  intro = Math.min(1, (now - introAt) / 1400);
+  const ease = 1 - Math.pow(1 - intro, 3);
+
+  // 旋轉：拖曳中 → 慣性 → 鎖定單字轉到正面 → 自轉
+  if (!down) {
+    if (focus) {
+      const v = apply(focus.p), ang = Math.acos(Math.max(-1, Math.min(1, v[2])));
+      const l = Math.hypot(v[1], v[0]);
+      if (ang > .002 && l > 1e-6) rot(v[1] / l, -v[0] / l, 0, ang * Math.min(1, dt * 5));
+      vx = vy = 0;
+    } else if (Math.abs(vx) + Math.abs(vy) > .0004) {
+      rot(0, 1, 0, vx); rot(1, 0, 0, vy); vx *= .94; vy *= .94;
+    } else {
+      idle += dt;
+      rot(0, 1, 0, .16 * dt * Math.min(1, idle));
+    }
+  }
+  ortho();
+
+  // 背景
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = "#050816"; ctx.fillRect(0, 0, W, H);
+  let g = ctx.createRadialGradient(W * .15, H * .2, 0, W * .15, H * .2, W * .5);
+  g.addColorStop(0, "rgba(120,60,200,.22)"); g.addColorStop(1, "rgba(120,60,200,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  g = ctx.createRadialGradient(W * .85, H * .9, 0, W * .85, H * .9, W * .5);
+  g.addColorStop(0, "rgba(30,120,220,.2)"); g.addColorStop(1, "rgba(30,120,220,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (const s of stars) {
+    ctx.globalAlpha = .35 + .65 * Math.abs(Math.sin(T * s.s + s.t));
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  const r = R * (.3 + .7 * ease);
+  // 光暈
+  g = ctx.createRadialGradient(cx, cy, r * .8, cx, cy, r * 1.8);
+  g.addColorStop(0, "rgba(90,160,255,.35)"); g.addColorStop(1, "rgba(90,160,255,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 1.8, 0, 7); ctx.fill();
+  // 光環（後半）
+  const ring = (front) => {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-.32);
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * (1.55 + k * .14), r * (.3 + k * .028), 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2);
+      ctx.strokeStyle = `rgba(${[170, 140, 255][k]},${[200, 210, 160][k]},255,${front ? .55 - k * .12 : .3 - k * .07})`;
+      ctx.lineWidth = r * [.05, .025, .015][k]; ctx.stroke();
+    }
+    ctx.restore();
+  };
+  ring(false);
+  // 星球本體
+  g = ctx.createRadialGradient(cx - r * .38, cy - r * .42, r * .05, cx, cy, r);
+  g.addColorStop(0, "rgba(160,240,255,.95)"); g.addColorStop(.35, "rgba(70,130,245,.88)");
+  g.addColorStop(.75, "rgba(55,40,160,.85)"); g.addColorStop(1, "rgba(18,12,60,.9)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+  // 表面光點（跟著旋轉，看得出在轉）
+  for (const p of dots) {
+    const v = apply(p); if (v[2] < 0) continue;
+    ctx.globalAlpha = v[2] * .55; ctx.fillStyle = "#c8f2ff";
+    ctx.beginPath(); ctx.arc(cx + v[0] * r, cy - v[1] * r, r * .009 + v[2] * r * .006, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // 邊緣亮線
+  ctx.strokeStyle = "rgba(140,220,255,.55)"; ctx.lineWidth = Math.max(1, r * .012);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+  ring(true);
+
+  // 單字
+  const Rw = r * 1.28, f = Rw * 4;
+  for (const it of items) {
+    const v = apply(it.p), s = f / (f - v[2] * Rw), t = (v[2] + 1) / 2;
+    const x = cx + v[0] * Rw * s, y = cy - v[1] * Rw * s, sc = s * (.55 + .5 * t) * (.2 + .8 * ease);
+    it.sx = x; it.sy = y;
+    const el = it.el;
+    el.style.transform = `translate(${x}px,${y}px) scale(${sc}) translate(-50%,-50%)`;
+    el.style.opacity = (.15 + .85 * Math.pow(t, 1.6)).toFixed(3);
+    el.style.zIndex = Math.round(t * 1000);
+    el.style.pointerEvents = v[2] < -.25 ? "none" : "auto";
+    el.tabIndex = v[2] < 0 ? -1 : 0;
+  }
+
+  // 粒子
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .98; p.life -= dt * 1.1;
+    ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  parts = parts.filter(p => p.life > 0);
+}
+function loop() { render(); requestAnimationFrame(loop); }
+
+/* ---------- 面板：探索 ---------- */
+let mode = "explore", game = null;
+function exHTML(d) { return esc(d.ex).replace(/\*(.+?)\*/g, "<em>$1</em>"); }
+function cardHTML(d) {
+  return `<div class="card">
+    <div class="wd"><h2>${esc(d.w)}</h2><button class="say" aria-label="發音">🔊</button></div>
+    <div class="meaning"><span class="pos ${posClass(d.pos)}" style="color:var(--${posClass(d.pos).slice(2) === "o" ? "ink" : posClass(d.pos).slice(2)})">${esc(d.pos)}</span>${esc(d.zh)}</div>
+    <div class="ex"><p>${exHTML(d)}</p><p>${esc(d.exZh)}</p></div></div>`;
+}
+function bindSay(d) { const b = view.querySelector(".say"); if (b) b.onclick = () => speak(d.w, b); }
+function select(it, sayIt) {
+  items.forEach(x => x.el.classList.toggle("sel", x === it));
+  focus = it;
+  if (mode !== "explore") return;
+  view.innerHTML = cardHTML(it.d) + `<div class="row"><button class="btn" id="rnd">🎲 隨機一個</button></div>`;
+  bindSay(it.d); $("#rnd").onclick = randomWord;
+  if (sayIt) speak(it.d.w, view.querySelector(".say"));
+}
+function randomWord() { select(items[Math.floor(Math.random() * items.length)], true); }
+function showExplore() {
+  mode = "explore"; game = null;
+  items.forEach(x => x.el.classList.remove("sel", "ok", "bad", "done"));
+  view.innerHTML = `<div class="empty"><span class="big">🪐</span>拖曳旋轉星球<br>點一個單字，看中文和例句<div class="row"><button class="btn main" id="rnd">🎲 隨機一個</button></div></div>`;
+  $("#rnd").onclick = randomWord;
+}
+
+/* ---------- 面板：聽音挑戰 ---------- */
+function showGameIntro() {
+  mode = "game"; game = null; focus = null;
+  items.forEach(x => x.el.classList.remove("sel", "ok", "bad", "done"));
+  view.innerHTML = `<div class="empty" style="color:var(--ink)"><span class="big">🎧</span>
+    <ul class="rules" style="text-align:left;display:inline-block">
+      <li>聽發音，轉動星球找出那個字</li><li>共 ${ROUNDS} 題，答對 +10 分</li><li>看了中文提示再答對 +5 分</li></ul>
+    <div class="row"><button class="btn main" id="go">開始挑戰</button></div></div>`;
+  $("#go").onclick = startGame;
+}
+function startGame() {
+  const pool = items.slice().sort(() => Math.random() - .5).slice(0, ROUNDS);
+  game = { pool, i: 0, score: 0, miss: [], hint: false, answered: false };
+  items.forEach(x => x.el.classList.remove("sel", "ok", "bad", "done"));
+  nextRound();
+}
+function hud() {
+  return `<div class="hud"><span>第 <b>${Math.min(game.answered ? game.i : game.i + 1, ROUNDS)}</b> / ${ROUNDS} 題</span><span>分數 <b>${game.score}</b></span></div>
+    <div class="bar"><i style="transform:scaleX(${game.i / ROUNDS})"></i></div>`;
+}
+function nextRound() {
+  if (game.i >= ROUNDS) return endGame();
+  game.hint = false; game.answered = false; focus = null; idle = 0;
+  items.forEach(x => x.el.classList.remove("sel", "ok", "bad"));
+  const d = game.pool[game.i].d;
+  view.innerHTML = hud() + `<button class="listen" aria-label="再聽一次">🔊</button>
+    <div class="q">轉動星球，點出你聽到的單字</div>
+    <div class="hint" id="hint"></div>
+    <div class="row"><button class="btn" id="hb">💡 中文提示</button><button class="btn" id="skip">看答案</button></div>`;
+  const lb = view.querySelector(".listen");
+  lb.onclick = () => speak(d.w, lb);
+  $("#hb").onclick = () => { game.hint = true; $("#hint").innerHTML = `<span class="pos" style="color:var(--dim)">${esc(d.pos)}</span>${esc(d.zh)}`; $("#hb").disabled = true; $("#hb").style.opacity = .4; };
+  $("#skip").onclick = () => answer(null);
+  setTimeout(() => speak(d.w, lb), 350);
+}
+function answer(it) {
+  if (game.answered) return;
+  const target = game.pool[game.i];
+  if (it && it !== target) { it.el.classList.add("bad"); setTimeout(() => it.el.classList.remove("bad"), 600); }
+  const right = it === target;
+  game.answered = true;
+  if (right) { game.score += game.hint ? 5 : 10; burst(target.sx, target.sy, "#ffd166"); burst(target.sx, target.sy, "#7dffa8"); }
+  else game.miss.push(target.d);
+  target.el.classList.add(right ? "ok" : "sel");
+  focus = target;
+  game.i++;
+  const msg = right ? `<div class="res good">✅ 答對了！+${game.hint ? 5 : 10}</div>`
+    : `<div class="res no">${it ? "👈 不是這個，答案在星球上發光的字" : "👀 答案是"}</div>`;
+  view.innerHTML = hud() + msg + cardHTML(target.d) +
+    `<div class="row"><button class="btn main" id="nx">${game.i >= ROUNDS ? "看成績" : "下一題 ▶"}</button></div>`;
+  bindSay(target.d);
+  $("#nx").onclick = () => { target.el.classList.remove("ok", "sel"); target.el.classList.add("done"); nextRound(); };
+}
+function endGame() {
+  focus = null;
+  items.forEach(x => x.el.classList.remove("sel", "ok", "bad", "done"));
+  const max = ROUNDS * 10, s = game.score;
+  const msg = s >= max * .9 ? "🌟 單字太空人！" : s >= max * .6 ? "🚀 很不錯，再接再厲！" : "🛰️ 多逛逛星球，再挑戰一次！";
+  view.innerHTML = `<div class="card" style="margin:auto 0;text-align:center"><div class="score">得分<b>${s}</b>/ ${max}</div>
+    <div style="font-size:1.05rem">${msg}</div>
+    ${game.miss.length ? `<div class="q" style="margin-top:.7rem">再複習一下：</div><div class="miss">${game.miss.map(d => `<button data-w="${esc(d.w)}">${esc(d.w)}</button>`).join("")}</div>` : ""}
+    <div class="row"><button class="btn main" id="again">再玩一次</button><button class="btn" id="back">回到探索</button></div></div>`;
+  burst(cx, cy, "#ffd166"); burst(cx, cy, "#c9a8ff");
+  view.querySelectorAll(".miss button").forEach(b => b.onclick = () => {
+    const it = items.find(x => x.d.w === b.dataset.w);
+    setTab("explore"); if (it) select(it, true);
+  });
+  $("#again").onclick = startGame;
+  $("#back").onclick = () => setTab("explore");
+  game.i = ROUNDS;
+}
+function onWord(it) {
+  if (mode === "explore") return select(it, true);
+  if (game && !game.answered && game.i < ROUNDS) answer(it);
+  else if (game && game.answered) { focus = it; speak(it.d.w); }
+}
+function setTab(m) {
+  $("#tabExplore").classList.toggle("on", m === "explore");
+  $("#tabGame").classList.toggle("on", m === "game");
+  m === "explore" ? showExplore() : showGameIntro();
+}
+$("#tabExplore").onclick = () => setTab("explore");
+$("#tabGame").onclick = () => setTab("game");
+
+addEventListener("resize", resize);
+if (window.ResizeObserver) new ResizeObserver(() => { if (sky.clientWidth !== W || sky.clientHeight !== H) resize(); }).observe(sky);
+resize();
+showExplore();
+loop();
+</script>
+</body>
+</html>
