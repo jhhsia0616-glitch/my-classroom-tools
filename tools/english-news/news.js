@@ -3,136 +3,135 @@
 // local: true 是台灣新聞（排在前面，標籤顯示 TAIWAN · 類別，側欄分「台灣／國際」兩組）
 // 規則：用自己的話改寫（不照抄報導）、高中程度、每則 5–6 句；sents 每句會錄成 audio/<id>-<n>.m4a
 // 改了句子要刪掉對應音檔，再在 Mac 跑 python3 scripts/make-audio.py
-const EDITION = { date: "2026-12-20", label: "Dec 20, 2026" };
+const EDITION = { date: "2026-12-24", label: "Dec 24, 2026" };
 
 const INTRO = { en: "Good day, and welcome to TSSH English News. Here are today's top stories from Taiwan and around the world.", zh: "大家好，歡迎收看泰山英文新聞。以下是今天的台灣與國際重點新聞。" };
 const OUTRO = { en: "That's all for today. Keep learning, and see you next time.", zh: "今天的新聞就到這裡。持續學習，我們下次見。" };
 
 const STORIES = [
   {
-    id: "marathon", tag: "SPORTS", icon: "🏃", local: true,
-    title: "A Record Run in the Rain at the Taipei Marathon",
-    zh: "台北馬拉松雨中跑出新紀錄",
-    date: "Dec 20, 2026",
+    id: "orangutan", tag: "ANIMALS", icon: "🦧", local: true,
+    title: "Baby Doctors Help Save a Tiny Orangutan at Taipei Zoo",
+    zh: "新生兒科醫師幫忙救回台北動物園的紅毛猩猩寶寶",
+    date: "Dec 21, 2026",
     sents: [
-      { en: "About twenty-eight thousand runners joined the Taipei Marathon on Sunday, even though it was cold and rainy.", zh: "約兩萬八千名跑者週日參加台北馬拉松，儘管天氣又冷又下雨。" },
-      { en: "More than five thousand foreign runners took part, the most ever.", zh: "超過五千名外國跑者參賽，人數創歷年新高。", big: "5,309 🌏", small: "foreign runners · the most ever" },
-      { en: "The women's winner, Tigist Gashaw of Bahrain, finished in two hours, twenty-two minutes and forty-three seconds.", zh: "女子組冠軍是巴林的蒂吉斯特．加肖，成績是兩小時二十二分四十三秒。", big: "2:22:43", small: "women's winner · Tigist Gashaw (Bahrain)" },
-      { en: "Her time broke the old course record by about a minute and a half.", zh: "她的成績比原本的大會紀錄快了大約一分半鐘。", big: "NEW RECORD 🏅", small: "old record: 2:24:17" },
-      { en: "She said the rain and the fourteen-degree weather made her body feel heavy.", zh: "她說雨和攝氏十四度的天氣讓她覺得身體很沉重。", big: "🌧️ 14°C", small: "the rain made her feel heavy" },
-      { en: "In the men's race, Collins Kipkorir of Kenya won in his very first Taipei Marathon.", zh: "男子組由肯亞的柯林斯．基普科里爾奪冠，這是他第一次參加台北馬拉松。", big: "2:12:46", small: "men's winner · Collins Kipkorir (Kenya)" }
+      { en: "A baby orangutan at Taipei Zoo is now healthy and playful after a very hard start in life.", zh: "台北動物園一隻紅毛猩猩寶寶經歷艱辛的開始後，現在健康又活潑。" },
+      { en: "The baby, named Yi Bao, was born in June, about five weeks earlier than usual.", zh: "這隻名叫乙寶的寶寶在六月出生，比正常早了大約五週。", big: "5 WEEKS EARLY", small: "born June 29 · about 30 weeks" },
+      { en: "Like many premature babies, she had serious trouble breathing and needed a machine to help her.", zh: "和許多早產兒一樣，她呼吸非常困難，需要機器幫忙。", big: "🫁 BREATHING HELP", small: "a machine helped her breathe" },
+      { en: "The zoo's vets worked with a doctor who usually cares for newborn human babies.", zh: "動物園的獸醫和一位平常照顧人類新生兒的醫師合作。", big: "🩺 + 🐾", small: "NTU Children's Hospital × Taipei Zoo vets" },
+      { en: "They even practiced the birth together a week before the operation.", zh: "他們甚至在手術前一週一起演練接生。", big: "PRACTICE FIRST", small: "a week before the operation" },
+      { en: "Bornean orangutans are critically endangered, so every healthy baby is very important.", zh: "婆羅洲紅毛猩猩極度瀕危，所以每一個健康的寶寶都非常重要。", big: "CRITICALLY ENDANGERED", small: "Bornean orangutan · IUCN Red List" }
     ],
     words: [
-      { w: "marathon", pos: "n.", zh: "馬拉松", ex: "My father ran his first marathon last year." },
-      { w: "foreign", pos: "adj.", zh: "外國的", ex: "Many foreign tourists visit Taipei 101." },
-      { w: "finish", pos: "v.", zh: "完成；跑完", ex: "She finished the race in under an hour." },
-      { w: "record", pos: "n.", zh: "紀錄", ex: "He set a new school record in the 100 meters." }
+      { w: "premature", pos: "adj.", zh: "早產的；過早的", ex: "Premature babies often need extra care." },
+      { w: "newborn", pos: "adj.", zh: "新生的", ex: "The nurse held the newborn baby gently." },
+      { w: "operation", pos: "n.", zh: "手術", ex: "My grandfather is resting after his operation." },
+      { w: "endangered", pos: "adj.", zh: "瀕臨絕種的", ex: "Pandas were once an endangered animal." }
+    ],
+    src: "CNA (Focus Taiwan) / Taipei Zoo"
+  },
+  {
+    id: "orchid", tag: "SCIENCE", icon: "🌸", local: true,
+    title: "Taiwan Grows a Tiny New Moth Orchid",
+    zh: "台灣培育出迷你新品種蝴蝶蘭",
+    date: "Dec 23, 2026",
+    sents: [
+      { en: "Taiwan has created a new moth orchid with flowers only about three centimeters wide.", zh: "台灣培育出一種新的蝴蝶蘭，花朵只有大約三公分寬。" },
+      { en: "The new variety was developed by researchers at the Ministry of Agriculture.", zh: "這個新品種是由農業部的研究人員培育出來的。", big: "🌸 3 cm", small: "new variety · 'Perona'" },
+      { en: "Its small flowers grow close together, so a stem looks like a bunch of grapes.", zh: "它的小花長得很密，所以一枝花看起來像一串葡萄。", big: "🍇", small: "flowers grow in bunches" },
+      { en: "The flowers have reddish-purple stripes and a bright yellow lip.", zh: "花朵有紅紫色的條紋和亮黃色的唇瓣。", big: "PURPLE + YELLOW", small: "reddish-purple stripes · yellow lip" },
+      { en: "The whole plant is only about twenty centimeters tall, so it fits easily on a desk.", zh: "整株植物只有大約二十公分高，很容易放在書桌上。", big: "≈ 20 cm", small: "perfect for a desk or table" },
+      { en: "It also needs less time to grow, which can help flower farmers.", zh: "它的生長時間也比較短，可以幫助花農。", big: "FASTER 🌱", small: "a shorter time to grow" }
+    ],
+    words: [
+      { w: "orchid", pos: "n.", zh: "蘭花", ex: "Taiwan is famous for its beautiful orchids." },
+      { w: "variety", pos: "n.", zh: "品種；種類", ex: "This apple variety is very sweet." },
+      { w: "bunch", pos: "n.", zh: "一串；一束", ex: "She bought a bunch of bananas." },
+      { w: "desk", pos: "n.", zh: "書桌", ex: "Keep your desk clean and tidy." }
+    ],
+    src: "CNA (Focus Taiwan) / Ministry of Agriculture"
+  },
+  {
+    id: "pixar", tag: "CULTURE", icon: "🎈", local: true,
+    title: "Step Inside Pixar Movies in Kaohsiung",
+    zh: "到高雄走進皮克斯電影場景",
+    date: "Dec 16, 2026",
+    sents: [
+      { en: "A big Pixar exhibition has opened in Kaohsiung, just in time for the winter holidays.", zh: "一場大型皮克斯展覽在高雄開幕，正好趕上寒假。" },
+      { en: "Visitors can walk through thirteen life-size sets based on ten Disney and Pixar films.", zh: "參觀者可以走進十三個以十部迪士尼和皮克斯電影打造的實景大小場景。", big: "13 SETS 🎬", small: "from 10 Disney and Pixar films" },
+      { en: "They include scenes from Toy Story, Finding Nemo, Coco and Up.", zh: "其中包括《玩具總動員》、《海底總動員》、《可可夜總會》和《天外奇蹟》的場景。", big: "🧸 🐠 🎸 🎈", small: "Toy Story · Finding Nemo · Coco · Up" },
+      { en: "Sounds, lights and even smells make visitors feel like they are inside the movies.", zh: "聲音、燈光甚至氣味，讓參觀者覺得自己就在電影裡。", big: "SOUND · LIGHT · SMELL", small: "an immersive experience" },
+      { en: "The shop also sells a Pixar version of Taiwan's classic striped market bag.", zh: "商店也賣皮克斯版本的台灣經典條紋茄芷袋。", big: "🛍️ 茄芷袋", small: "only in Taiwan" },
+      { en: "The exhibition runs until April eighteenth, and a single ticket costs eight hundred and fifty Taiwan dollars.", zh: "展覽到四月十八日，單人票是新台幣八百五十元。", big: "NT$850", small: "until April 18, 2027 · Light Rail C8" }
+    ],
+    words: [
+      { w: "exhibition", pos: "n.", zh: "展覽", ex: "We saw a dinosaur exhibition at the museum." },
+      { w: "include", pos: "v.", zh: "包括", ex: "The price does not include drinks." },
+      { w: "version", pos: "n.", zh: "版本", ex: "I like the movie version more than the book." },
+      { w: "ticket", pos: "n.", zh: "票", ex: "Do you have a ticket for the concert?" }
     ],
     src: "CNA (Focus Taiwan)"
   },
   {
-    id: "cold", tag: "WEATHER", icon: "🥶", local: true,
-    title: "Winter's First Cold Air Mass Arrives",
-    zh: "今冬第一波大陸冷氣團報到",
-    date: "Dec 20, 2026",
+    id: "elephant", tag: "ANIMALS", icon: "🐘",
+    title: "A Lost Baby Elephant Finds Her Family",
+    zh: "走失的小象找回家人",
+    date: "Dec 23, 2026",
     sents: [
-      { en: "Taiwan's first continental cold air mass of the winter arrived on Sunday.", zh: "今年冬天第一波大陸冷氣團週日抵達台灣。" },
-      { en: "The temperature in Taipei dropped to thirteen point seven degrees early in the morning.", zh: "台北清晨的氣溫降到十三點七度。", big: "13.7°C", small: "Taipei, early Sunday morning" },
-      { en: "The weather agency calls it a cold air mass when Taipei's lowest temperature falls to fourteen degrees or below.", zh: "台北最低溫降到十四度以下時，氣象署就稱為大陸冷氣團。", big: "≤ 14°C", small: "the rule for a cold air mass" },
-      { en: "Taoyuan got an orange alert, and New Taipei, Hsinchu, Miaoli and Kinmen got yellow alerts for low temperatures.", zh: "桃園發布橙色燈號，新北、新竹、苗栗和金門則是黃色燈號的低溫特報。", big: "🟠 ORANGE · 🟡 YELLOW", small: "low-temperature alerts" },
-      { en: "Some places in northern Taiwan may drop to about eight degrees on Monday morning.", zh: "北台灣部分地區週一早上可能降到八度左右。", big: "≈ 8°C", small: "Monday morning, northern lowlands" },
-      { en: "Experts say Monday will be sunnier, but mornings and evenings will stay chilly.", zh: "專家說週一會比較晴朗，但早晚仍然寒冷。", big: "☀️ BUT CHILLY", small: "sunnier Monday · cold mornings and nights" }
+      { en: "In Kenya, scientists helped a lost baby elephant find her family again.", zh: "在肯亞，科學家幫助一隻走失的小象重新找到家人。" },
+      { en: "The four-month-old calf had lost her mother and wandered into a tourist camp alone.", zh: "這隻四個月大的小象失去了媽媽，獨自走進一處觀光營地。", big: "4 MONTHS OLD 🐘", small: "a lost calf in northern Kenya" },
+      { en: "Researchers searched a large reserve with about forty elephant families to find where she belonged.", zh: "研究人員在一個大約有四十個大象家族的保護區裡尋找她的家。", big: "≈ 40 FAMILIES", small: "Samburu National Reserve" },
+      { en: "When they found the right group, her aunt recognized her right away.", zh: "找到對的象群時，她的阿姨馬上認出了她。", big: "AUNT ADELAIDE 💛", small: "she knew the calf at once" },
+      { en: "The family welcomed her with loud rumbles and trumpets, and another aunt began to feed her milk.", zh: "家族用低沉的叫聲和象鳴歡迎她，另一位阿姨開始餵她喝奶。", big: "RUMBLE! 🎺", small: "a happy family welcome" },
+      { en: "The story shows how elephant families take care of each other.", zh: "這個故事告訴我們，大象家族會互相照顧。", big: "FAMILY FIRST", small: "elephants care for each other" }
     ],
     words: [
-      { w: "temperature", pos: "n.", zh: "溫度；氣溫", ex: "The temperature dropped below ten degrees last night." },
-      { w: "drop", pos: "v.", zh: "下降", ex: "Prices drop after the holidays." },
-      { w: "alert", pos: "n.", zh: "警報；特報", ex: "The city issued a heavy rain alert." },
-      { w: "chilly", pos: "adj.", zh: "寒冷的；冷颼颼的", ex: "Bring a jacket. It's chilly outside." }
+      { w: "calf", pos: "n.", zh: "幼象；小牛", ex: "The calf stayed close to its mother." },
+      { w: "wandered", pos: "v.", zh: "閒逛；走失（wander 的過去式）", ex: "The little dog wandered away from home." },
+      { w: "recognized", pos: "v.", zh: "認出（recognize 的過去式）", ex: "I recognized my old teacher at the station." },
+      { w: "welcomed", pos: "v.", zh: "歡迎（welcome 的過去式）", ex: "The class welcomed the new student." }
     ],
-    src: "CNA (Focus Taiwan) / Central Weather Administration"
+    src: "Colorado State University / ScienceDaily"
   },
   {
-    id: "alishan", tag: "TRAVEL", icon: "🚂", local: true,
-    title: "New Alishan Train Starts Running on New Year's Day",
-    zh: "阿里山新觀光列車元旦上路",
-    date: "Dec 16, 2026",
+    id: "roman", tag: "SPACE", icon: "🔭",
+    title: "NASA's New Telescope Makes a Star Almost Disappear",
+    zh: "NASA 新望遠鏡讓一顆恆星幾乎消失",
+    date: "Dec 15, 2026",
     sents: [
-      { en: "A new premium train called the EVI will start running on the Alishan Forest Railway on January first.", zh: "一列名叫 EVI 的新觀光列車，一月一日起將在阿里山林業鐵路上行駛。" },
-      { en: "EVI means forest in the language of the Tsou, an Indigenous people of Alishan.", zh: "EVI 在阿里山原住民族鄒族的語言裡是「森林」的意思。", big: "EVI = 🌲 FOREST", small: "a word from the Tsou language" },
-      { en: "It is the railway's first train with automatic doors, which makes the ride safer.", zh: "這是阿里山鐵路第一列有自動門的火車，讓乘車更安全。", big: "AUTOMATIC DOORS", small: "a first for the Alishan railway" },
-      { en: "The train has seats for ninety-seven passengers, and everyone must book a seat.", zh: "列車有九十七個座位，所有乘客都必須訂位。", big: "97 SEATS", small: "reservations only · no standing tickets" },
-      { en: "It will make one round trip a day between Chiayi and Alishan, and the trip up the mountain takes about five hours.", zh: "它每天在嘉義和阿里山之間來回一趟，上山大約要五個小時。", big: "≈ 5 HOURS", small: "Chiayi → Alishan, once a day" },
-      { en: "A one-way ticket costs fifteen hundred dollars, but it is twenty percent cheaper on weekdays.", zh: "單程票價一千五百元，平日打八折。", big: "NT$1,500", small: "20% off on weekdays (NT$1,200)" }
+      { en: "NASA's new Roman Space Telescope has made a bright star almost disappear.", zh: "NASA 新的羅曼太空望遠鏡讓一顆明亮的恆星幾乎消失。" },
+      { en: "A special tool on the telescope blocked more than ninety-nine point nine nine nine nine percent of the star's light.", zh: "望遠鏡上的特殊儀器擋住了超過百分之九十九點九九九九的星光。", big: "99.9999%", small: "of the starlight blocked" },
+      { en: "Its tiny mirrors can change shape by less than the width of a single atom.", zh: "它的微小鏡面可以調整形狀，幅度比一個原子的寬度還小。", big: "< 1 ATOM", small: "mirror control · about 10 picometers" },
+      { en: "Blocking a star's glare makes it possible to see faint planets moving around it.", zh: "擋住恆星的強光，就有可能看到繞著它運行的黯淡行星。", big: "🪐", small: "finding planets around other stars" },
+      { en: "The telescope was launched in August, and it will begin its full science work by January first.", zh: "這座望遠鏡八月發射，將在一月一日前開始全面的科學任務。", big: "JAN 1, 2027", small: "launched Aug 30, 2026" }
     ],
     words: [
-      { w: "Indigenous", pos: "adj.", zh: "原住民的", ex: "Taiwan has sixteen official Indigenous peoples." },
-      { w: "automatic", pos: "adj.", zh: "自動的", ex: "The store has automatic doors." },
-      { w: "passenger", pos: "n.", zh: "乘客", ex: "The bus can carry forty passengers." },
-      { w: "round trip", pos: "n.", zh: "來回行程", ex: "A round trip ticket is cheaper than two one-way tickets." }
+      { w: "telescope", pos: "n.", zh: "望遠鏡", ex: "We looked at the moon through a telescope." },
+      { w: "disappear", pos: "v.", zh: "消失", ex: "The sun began to disappear behind the clouds." },
+      { w: "faint", pos: "adj.", zh: "微弱的；黯淡的", ex: "I heard a faint sound outside the door." },
+      { w: "launched", pos: "v.", zh: "發射（launch 的過去式）", ex: "The rocket was launched last night." }
     ],
-    src: "CNA (Focus Taiwan) / Alishan Forest Railway"
+    src: "NASA / ScienceDaily"
   },
   {
-    id: "tardigrade", tag: "SPACE", icon: "🐻",
-    title: "Tiny \"Water Bears\" Could Survive on Mars for 1,000 Years",
-    zh: "小小「水熊蟲」可能在火星存活千年",
-    date: "Dec 18, 2026",
+    id: "wood", tag: "SCIENCE", icon: "🪵",
+    title: "Scientists Turn Wood into a Clear, Strong Material",
+    zh: "科學家把木頭變成透明又堅固的材料",
+    date: "Dec 23, 2026",
     sents: [
-      { en: "Scientists say tiny animals called tardigrades might be able to survive on Mars for more than a thousand years.", zh: "科學家說，一種叫水熊蟲的微小動物，也許能在火星上存活超過一千年。" },
-      { en: "Tardigrades are also called water bears, and you need a microscope to see them.", zh: "水熊蟲又叫水熊，要用顯微鏡才看得到。", big: "🔬 WATER BEARS", small: "tiny animals under a microscope" },
-      { en: "In a lab, researchers tested them with soil, radiation and air like those on Mars.", zh: "研究人員在實驗室裡，用類似火星的土壤、輻射和空氣測試牠們。", big: "🔴 MARS IN A LAB", small: "soil · radiation · air" },
-      { en: "The animals stayed alive by drying out, curling up and slowing their bodies almost to a stop.", zh: "這些動物靠著脫水、縮成一團、讓身體幾乎停止運作來活下來。", big: "DRY · CURL UP · SLOW DOWN", small: "a sleep-like survival state" },
-      { en: "However, they would still need protection from the sun's ultraviolet light.", zh: "不過，牠們仍然需要保護，避開太陽的紫外線。", big: "☀️ UV = DANGER", small: "they need protection from sunlight" },
-      { en: "Scientists hope the study will help them learn how to keep humans safe on Mars one day.", zh: "科學家希望這項研究能幫助他們了解，將來如何讓人類在火星上保持安全。", big: "👩‍🚀 HUMANS ON MARS?", small: "lessons for future astronauts" }
+      { en: "Scientists in Sweden have turned ordinary wood into a clear, bendable material.", zh: "瑞典科學家把普通的木頭變成透明、可彎曲的材料。" },
+      { en: "They started with balsa, a very light wood often used in model airplanes.", zh: "他們用輕木做實驗，這是一種常用來做模型飛機的超輕木材。", big: "BALSA 🪵", small: "a light wood used in model planes" },
+      { en: "Chemical baths removed parts of the wood until only its cellulose skeleton was left.", zh: "化學溶液去除木頭的部分成分，最後只剩下纖維素骨架。", big: "CELLULOSE", small: "the wood's natural skeleton" },
+      { en: "After drying in the air, it became a thin, transparent film.", zh: "在空氣中乾燥後，它變成一層薄薄的透明薄膜。", big: "🔍 TRANSPARENT", small: "a thin, clear film" },
+      { en: "For its weight, the new material is about as strong as aluminum and much stronger than many plastics.", zh: "以重量來說，這種新材料和鋁差不多堅固，比很多塑膠堅固得多。", big: "≈ ALUMINUM 💪", small: "strength for its weight" },
+      { en: "It is still only made in the lab, but one day it could replace some plastics.", zh: "它目前還只能在實驗室製造，但有一天可能取代部分塑膠。", big: "🌱 vs PLASTIC", small: "still a lab experiment · Linköping University" }
     ],
     words: [
-      { w: "survive", pos: "v.", zh: "存活；活下來", ex: "Plants cannot survive without water." },
-      { w: "microscope", pos: "n.", zh: "顯微鏡", ex: "We looked at the cells under a microscope." },
-      { w: "radiation", pos: "n.", zh: "輻射", ex: "Too much radiation is dangerous to the body." },
-      { w: "protection", pos: "n.", zh: "保護", ex: "Sunscreen gives your skin protection from the sun." }
+      { w: "ordinary", pos: "adj.", zh: "普通的", ex: "It was just an ordinary day at school." },
+      { w: "material", pos: "n.", zh: "材料", ex: "This bag is made of a strong material." },
+      { w: "transparent", pos: "adj.", zh: "透明的", ex: "The box is transparent, so you can see inside." },
+      { w: "replace", pos: "v.", zh: "取代；更換", ex: "We need to replace the old light bulb." }
     ],
-    src: "Penn State / ScienceDaily"
-  },
-  {
-    id: "frog", tag: "NATURE", icon: "🐸",
-    title: "An Australian Frog Hides a Color-Changing Secret",
-    zh: "澳洲青蛙藏著會變色的秘密",
-    date: "Dec 17, 2026",
-    sents: [
-      { en: "Scientists in Australia have found a hidden color trick on a well-known frog.", zh: "澳洲科學家在一種常見的青蛙身上，發現一個隱藏的顏色魔術。" },
-      { en: "The green and golden bell frog has bright blue patches on the inside of its back legs.", zh: "綠金鈴蛙的後腿內側有亮藍色的斑塊。", big: "💙 BLUE PATCHES", small: "on the inside of its back legs" },
-      { en: "Depending on the angle, the same patch can look blue or green.", zh: "從不同角度看，同一塊斑可能是藍色或綠色。", big: "BLUE ↔ GREEN", small: "it changes with the viewing angle" },
-      { en: "This effect is called iridescence, and it is very rare in frogs.", zh: "這種效果叫做虹彩，在青蛙身上非常罕見。", big: "IRIDESCENCE ✨", small: "common in birds and butterflies, rare in frogs" },
-      { en: "The colors are usually hidden, but they flash when the frog jumps.", zh: "這些顏色平常藏起來，青蛙跳起來時才會一閃而過。", big: "⚡ FLASH!", small: "seen only when the frog jumps" },
-      { en: "Scientists think the sudden flash may surprise animals that want to eat the frog.", zh: "科學家認為，這突然的閃光可能會嚇到想吃青蛙的動物。", big: "😲 SURPRISE!", small: "it may scare off hungry animals" }
-    ],
-    words: [
-      { w: "hidden", pos: "adj.", zh: "隱藏的", ex: "There is a hidden message in the picture." },
-      { w: "angle", pos: "n.", zh: "角度", ex: "Take the photo from a different angle." },
-      { w: "rare", pos: "adj.", zh: "罕見的；稀有的", ex: "Snow is rare in Taipei." },
-      { w: "surprise", pos: "v.", zh: "使驚訝", ex: "The news surprised everyone in the class." }
-    ],
-    src: "University of Newcastle / ScienceDaily"
-  },
-  {
-    id: "aiwrite", tag: "TECHNOLOGY", icon: "🤖",
-    title: "Humans and AI Write Better Stories Together",
-    zh: "人類和 AI 合作寫故事效果最好",
-    date: "Dec 11, 2026",
-    sents: [
-      { en: "A new study says people and AI may write the best stories when they work together.", zh: "一項新研究指出，人類和 AI 合作時，可能寫出最好的故事。" },
-      { en: "Researchers at Cornell University made groups of only humans, only AI, and both.", zh: "康乃爾大學的研究人員把參與者分成只有人類、只有 AI，以及兩者都有的組別。", big: "👥 · 🤖 · 👥+🤖", small: "three kinds of groups" },
-      { en: "Each group chose and changed short stories again and again for twenty-five rounds.", zh: "每組反覆挑選和修改短篇故事，一共進行二十五回合。", big: "25 ROUNDS", small: "choose and revise stories" },
-      { en: "The AI made more creative changes, but humans were better at keeping the stories connected.", zh: "AI 做出比較有創意的修改，但人類比較擅長讓故事前後連貫。", big: "🤖 vs 👥", small: "AI: more creative · humans: better connected" },
-      { en: "The mixed groups did best, with new ideas and many different kinds of ideas.", zh: "混合組表現最好，既有新點子，點子的種類也很多元。", big: "👥+🤖 = BEST", small: "creative and diverse" },
-      { en: "The researchers warn that if everyone uses the same AI, our ideas may start to look the same.", zh: "研究人員提醒，如果大家都用同一個 AI，我們的想法可能會越來越像。", big: "⚠️ SAME AI, SAME IDEAS?", small: "keep thinking in your own way" }
-    ],
-    words: [
-      { w: "researcher", pos: "n.", zh: "研究人員", ex: "The researchers studied sleep in teenagers." },
-      { w: "round", pos: "n.", zh: "回合；一輪", ex: "Our team won the first round of the quiz." },
-      { w: "creative", pos: "adj.", zh: "有創意的", ex: "She always has creative ideas for art class." },
-      { w: "connect", pos: "v.", zh: "連接；使連貫", ex: "Use \"however\" to connect these two ideas." }
-    ],
-    src: "Cornell University / ScienceDaily"
+    src: "Linköping University / ScienceDaily"
   }
 ];
