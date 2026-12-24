@@ -1,19 +1,28 @@
-# 泰山高中宣傳動畫（製作中）
+# 泰山高中宣傳動畫
 
-30 秒 1920×1080 學校宣傳動畫：鏡頭飛過校園各處，最後由小元素拼出校名與校徽。原創描邊插畫風，畫面全部由程式（Python＋Skia）繪製，照片只當參考。
+30 秒、1920×1080、60fps 的學校宣傳動畫：鏡頭飛過校園 9 個地點，最後由小元素拼出校徽與校名。原創描邊插畫風，畫面全部由程式（Python＋Skia）繪製，照片只當參考。用途：英文科網站、學校活動播放（橫式）。
 
-## 進度
-- ✅ 風格樣張 `style.py` → `out/style-gate.png`（校門鐘塔）、`out/style-logo.png`（結尾拼字），老師 12/24 確認畫風
-- ⏳ 等素材：校徽正式檔（目前是暫代圖）、校園照片 6–8 張（不拍學生正臉）、文字（校名、標語、3 個特色）
-- 之後：定分鏡 → 動畫 → 程式合成配樂 → 輸出
-
-## 畫風規則
-- 黑色手繪描邊（`wob()` 微抖動線條），填色稍微錯開描邊（`shape()` 的 off）
-- 粉彩配色；校舍窗戶藍／黃交錯；天空淺藍漸層＋圓形雲
-- 結尾小圖示四種：小校舍（學校）、書本（學習）、齒輪（技職）、葉子（自然）
+## 檔案
+- `分鏡.md`：10 景分鏡（老師 12/24 確認）
+- `film.py`：動畫主程式（各景 `scene1`～`scene10`、過場在 `_frame`）
+- `lib.py`：畫筆（抖動描邊 `wob`、錯位填色 `shape`、鏡頭 `cam`、校徽 `emblem`、緩動）
+- `characters.py`：導覽角色（力行樓前的制服男女立牌，簡化重畫）
+- `music.py`：程式合成配樂（C 大調 120 BPM 木琴＋撥弦＋拍手，轉場音效對齊畫面），無第三方錄音
+- `style.py`：第一版風格樣張
 
 ## 製作
 ```sh
-~/.local-venvs/cinetic/bin/python style.py
+P=~/.local-venvs/cinetic/bin/python
+$P music.py && $P film.py
+cd out && ffmpeg -i silent.mp4 -i score.wav -map 0:v -map 1:a -c:v copy \
+  -af loudnorm=I=-15:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 256k -shortest campus-promo.mp4
 ```
-環境同 theater-trailer（`~/.local-venvs/cinetic`）；`out/` 不進版控。
+- 試片：`film.py --upto 9`（只算前 9 秒 → out/proof.mp4）；單張：`film.py --still 10.5 22`
+- 環境同 theater-trailer（`~/.local-venvs/cinetic`）
+
+## 注意
+- `out/`（含成品、`out/ref/` 參考照片）不進版控：參考照片有學生入鏡、校徽原圖也只放這裡
+- 影片裡的人物都畫成簡化小人影，不會認出是誰
+- 導覽角色取自學校的人形立牌；若不是學校自有的設計，公開前要確認授權
+- 畫面上的字：鐘塔校名、力行樓、日新樓、圖資大樓、「當工業4.0遇上人工智慧」看板、地圖牆「泰山蒼翠 山川育賢良／瀛漢綿長 豪情滿山岡」、立方體「人文 科技 創意 誠正勤樸」、結尾「誠正勤樸」
+- Cinetic 檢查：review.py `--web` 無錯誤，−15.3 LUFS／−1.3 dBTP
