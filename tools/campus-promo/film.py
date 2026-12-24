@@ -196,33 +196,56 @@ def scene3(c, t, show_chars=True):
             c.save(); c.translate(1420, 1085); c.scale(1, pb); boy(c, 0, 0, 600, point=ease_out(lin(t, 1.0, 1.4)), blink=(int(t * 60 + 40) % 170) < 6); c.restore()
     c.restore()
 
-# ---------------- 第 4 景：日新樓長廊側滑＋九重葛 ----------------
-def rixin_world(c, t):
-    sky(c, 0, 500)
-    cloud(c, 600 + t * 20, 90, 45); cloud(c, 1500 + t * 20, 110, 50); cloud(c, 3700 + t * 20, 90, 45)
-    shape(c, rect(200, 230, 4200, 760), hexc("F5F3EE"), lw=5, seed=1)
-    shape(c, rect(200, 230, 4200, 130), hexc("FBFAF7"), lw=4, seed=2)
-    for k in range(60): shape(c, rect(240 + k * 69, 262, 50, 64), hexc("A9C7DA"), lw=2.2, off=(2, 2), seed=10 + k)
-    for i, ch in enumerate("日新樓"): text(c, ch, 2150 + i * 110, 222, font("Kaiti TC", 64, 900), hexc("3A3F5C"))
-    for f in range(4):
-        y = 380 + f * 150
-        shape(c, rect(200, y, 4200, 40), hexc("FBFAF7"), lw=3.5, seed=30 + f)
-        for k in range(34):
-            x = 240 + k * 124
-            shape(c, rect(x, y + 52, 70, 80), hexc("E9B48E") if k % 3 else hexc("F6D77A"), lw=2.5, off=(2, 2), seed=100 + f * 40 + k)
-            shape(c, rect(x + 8, y + 60, 54, 64), hexc("FFFFFF"), lw=2, off=(1, 1), seed=500 + f * 40 + k)
-    shape(c, [(-400, 980), (4800, 980), (4800, 1400), (-400, 1400)], hexc("CFC7BA"), seed=3)
-    rnd = random.Random(7)
-    for k in range(16):   # 前景九重葛
-        x = 100 + k * 290 + rnd.uniform(-60, 60); col = rnd.choice(["F05C8E", "F48FB1", "E8A33D", "9CCB5B"])
-        shape(c, blob(x, 1000, rnd.uniform(160, 230), rnd.uniform(110, 160), 40 + k), hexc(col), lw=4, off=(6, 5), seed=60 + k)
-        for j in range(8): c.drawCircle(x + rnd.uniform(-120, 120), 990 + rnd.uniform(-70, 60), rnd.uniform(6, 11), paint(hexc("FFE1EC")))
+# ---------------- 第 4 景：日新樓（低角度、長長的陽台往右延伸）＋落葉 ----------------
+def rixin_facade(c, t):
+    """平面立面圖（寬 3600、高 1000），之後用透視矩陣貼到畫面上"""
+    shape(c, rect(0, 0, 3600, 1000), hexc("F6F4EF"), lw=5, seed=1)
+    shape(c, rect(0, 0, 3600, 150), hexc("FBFAF7"), lw=4, seed=2)                 # 頂樓連續窗帶
+    for k in range(64):
+        shape(c, rect(20 + k * 56, 40, 44, 86), hexc("BFDDEB"), lw=2.5, off=(2, 2), seed=10 + k)
+        line(c, (42 + k * 56, 40), (42 + k * 56, 126), lw=1.8, seed=900 + k)
+    shape(c, rect(1420, -6, 420, 120), hexc("FBFAF7"), lw=3.5, off=(3, 3), seed=8)
+    for i, ch in enumerate("日新樓"): text(c, ch, 1510 + i * 120, 82, font("Kaiti TC", 76, 900), hexc("3A3F5C"))
+    for f in range(4):                                                             # 四層：橘粉牆＋白框窗＋陽台
+        y = 160 + f * 205
+        shape(c, rect(0, y, 3600, 150), hexc("EDB898"), lw=3, off=(3, 3), seed=30 + f)
+        for k in range(30):
+            x = 30 + k * 120
+            if k % 5 == 4: shape(c, rect(x, y, 60, 150), hexc("DCD8D0"), lw=2.5, off=(2, 2), seed=200 + f * 31 + k); continue
+            shape(c, rect(x, y + 22, 92, 92), hexc("FFFFFF"), lw=2.5, off=(2, 2), seed=300 + f * 31 + k)
+            shape(c, rect(x + 8, y + 30, 76, 76), hexc("CFE6F0"), lw=1.8, off=(1, 1), seed=400 + f * 31 + k)
+            line(c, (x + 46, y + 30), (x + 46, y + 106), lw=1.8, seed=500 + k)
+        shape(c, rect(0, y + 150, 3600, 55), hexc("FBFAF7"), lw=4, off=(4, 3), seed=60 + f)   # 白色陽台橫帶
+        for k in range(72): line(c, (k * 50, y + 162), (k * 50, y + 190), lw=1.5, seed=600 + f * 80 + k, color=hexc("D8D4CA"))
+        rnd = random.Random(70 + f)                                                # 陽台上的小人影
+        for k in range(16):
+            x = rnd.uniform(40, 3560); bob = 3 * math.sin(t * 6 + k)
+            c.drawCircle(x, y + 132 - bob, 11, paint(hexc("F6D8C2"))); c.drawCircle(x, y + 132 - bob, 11, paint(INK, 2))
+            shape(c, rect(x - 11, y + 142, 22, 10), hexc(rnd.choice(["FFFFFF", "9ED6E8", "F2C14E"])), lw=2, off=(1, 1), seed=700 + f * 20 + k)
 
 def scene4(c, t):
+    sky(c, 0, 700)
+    cloud(c, 1200 + t * 25, 110, 50); cloud(c, 1650 + t * 18, 230, 36)
     arrive = 1 - ease_out(lin(t, 0, .3))
-    cx = mix(1100, 3000, ease_io(lin(t, 0, 3))) - arrive * 1600
-    c.save(); cam(c, cx, 575, 1.12); rixin_world(c, t); c.restore()
-    petals(c, t, 30, seed=11, cols=("F05C8E", "F48FB1", "E8A33D", "F8D27A"))
+    ox = mix(0, 1500, ease_io(lin(t, 0, 3))) - arrive * 900
+    m = skia.Matrix()
+    m.setPolyToPoly([skia.Point(ox, 0), skia.Point(ox + 2000, 0), skia.Point(ox + 2000, 1000), skia.Point(ox, 1000)],
+                    [skia.Point(-260, -40), skia.Point(1560, 360), skia.Point(1560, 760), skia.Point(-260, 1010)])
+    c.save(); c.clipRect(skia.Rect(-10, -10, 1560, H + 10)); c.concat(m); rixin_facade(c, t); c.restore()
+    shape(c, [(1560, 360), (1700, 420), (1700, 750), (1560, 760)], hexc("E4E0D8"), lw=4, seed=5)    # 轉角側牆
+    for i, (x, sz) in enumerate([(700, 150), (1250, 120), (1780, 130)]):                          # 中景小樹
+        tree(c, x, 900, sz, 80 + i, ["8CCB5A", "A6D46B", "7DBE6A"][i], sway=5 * math.sin(t * 2 + i))
+    shape(c, [(-100, 880), (2020, 840), (2020, 1180), (-100, 1180)], hexc("9A948C"), seed=6)       # 地面
+    shape(c, blob(1840, 60, 520, 330, 90, 26, .18), hexc("3F8F4C"), lw=4.5, off=(6, 5), seed=91)   # 右上角樹冠
+    shape(c, blob(1500, -40, 380, 200, 92, 22, .2), hexc("5FAA5C"), lw=4, off=(6, 5), seed=93)
+    rnd = random.Random(11)                                                                         # 前景落葉
+    for k in range(70):
+        x = rnd.uniform(-60, 1980); y = rnd.uniform(950, 1120); s_ = mix(14, 34, (y - 950) / 170)
+        a = rnd.uniform(0, 6)
+        q = [(x + math.cos(a) * s_, y + math.sin(a) * s_ * .45), (x + math.cos(a + 1.6) * s_ * .4, y + math.sin(a + 1.6) * s_ * .2),
+             (x - math.cos(a) * s_, y - math.sin(a) * s_ * .45), (x - math.cos(a + 1.6) * s_ * .4, y - math.sin(a + 1.6) * s_ * .2)]
+        shape(c, q, hexc(rnd.choice(["E8873A", "D9622B", "F0B34A", "B5562E", "9CB04A"])), lw=2.5, off=(2, 2), seed=1200 + k)
+    petals(c, t, 26, seed=11, cols=("E8873A", "F0B34A", "D9622B", "F48FB1"))
 
 # ---------------- 第 5 景：圖資大樓長高＋飛出書本 ----------------
 def book(c, x, y, s, ang, flap, col, seed):
@@ -235,32 +258,38 @@ def book(c, x, y, s, ang, flap, col, seed):
 
 def scene5(c, t):
     c.save(); cam(c, 960, mix(600, 520, ease_io(lin(t, 0, 3))), mix(1.0, 1.06, lin(t, 0, 3)))
-    sky(c, -200, 700); cloud(c, 300 + t * 15, 180, 55); cloud(c, 1600 + t * 10, 120, 40)
-    shape(c, [(-300, 960), (2300, 960), (2300, 1400), (-300, 1400)], hexc("9AA0A8"), seed=1)
-    tree(c, 140, 980, 170, 5, "86C383", sway=5 * math.sin(t * 2))
-    # 左棟：米色塔＋直條百葉（從地面長出來）
-    g = ease_out(lin(t, 0, .7)); top = mix(960, 200, g)
-    shape(c, rect(330, top, 560, 960 - top), hexc("E8D9B8"), lw=5, seed=2)
-    for k in range(12):
-        x = 470 + k * 30
-        if top < 900: line(c, (x, max(top + 60, 240)), (x, 940), lw=7, seed=20 + k, color=hexc("5E7FA3"))
-    # 右棟：玻璃樓層一層層掉下來疊上去
-    for f in range(5):
-        p = back_out(lin(t, .4 + f * .2, .75 + f * .2))
+    sky(c, -200, 700); cloud(c, 1500 + t * 10, 160, 40); cloud(c, 320 + t * 14, 260, 36)
+    shape(c, [(-300, 960), (2300, 960), (2300, 1400), (-300, 1400)], hexc("6E7480"), seed=1)
+    # 一整棟玻璃帷幕大樓：底層柱廊＋六層玻璃盒一層層疊上去（每層微微錯位，像照片裡的懸挑）
+    shape(c, rect(560, 830, 860, 130), hexc("2F3440"), lw=4, seed=5)
+    for x in (620, 900, 1180, 1370): shape(c, rect(x, 830, 40, 130), hexc("E6E2DA"), lw=3.5, off=(3, 2), seed=6 + x)
+    shifts = [0, 40, -20, 60, 10, 50]
+    for f in range(6):
+        p = back_out(lin(t, .05 + f * .18, .4 + f * .18))
         if p <= 0: continue
-        y = 860 - f * 140; yy = mix(-300, y, p)
-        x0, x1 = 900 - f * 6, 1620 + f * 10
-        shape(c, rect(x0, yy, x1 - x0, 124), hexc("7FD0D8"), lw=4.5, off=(5, 4), seed=40 + f)
-        shape(c, rect(x0 - 12, yy + 112, x1 - x0 + 24, 16), hexc("3B4250"), lw=3, off=(2, 2), seed=50 + f)
-        for k in range(6): line(c, (x0 + 20 + k * 120, yy + 8), (x0 + 20 + k * 120, yy + 110), lw=2.5, seed=60 + f * 9 + k, color=hexc("D6F2F4"))
-        c.drawRect(skia.Rect(x0 + 30, yy + 20, x0 + 90, yy + 100), paint(hexc("FFFFFF", 110)))
+        y = 730 - f * 108; yy = mix(-320, y, p); sh = shifts[f]
+        x0, x1 = 540 + sh, 1440 + sh
+        shape(c, rect(x0, yy, x1 - x0, 96), hexc("7FCBD6"), lw=4.5, off=(5, 4), seed=40 + f)
+        c.drawRect(skia.Rect(x0 + 4, yy + 4, x0 + 300, yy + 92), paint(hexc("4E86B8", 150)))       # 左段深色玻璃
+        for k in range(10): line(c, (x0 + 20 + k * 28, yy + 6), (x0 + 20 + k * 28, yy + 92), lw=2.2, seed=300 + f * 11 + k, color=hexc("CFE3F0"))
+        for k in range(6): line(c, (x0 + 320 + k * 96, yy + 6), (x0 + 320 + k * 96, yy + 92), lw=2.5, seed=60 + f * 9 + k, color=hexc("E0F5F7"))
+        c.drawRect(skia.Rect(x0 + 340, yy + 14, x0 + 380, yy + 86), paint(hexc("FFFFFF", 130)))
+        line(c, (x0 + 360 + (f * 70) % 300, yy + 20), (x0 + 420 + (f * 70) % 300, yy + 90), lw=4, seed=80 + f, color=hexc("FFFFFF", 160))  # 反光
+        shape(c, rect(x0 - 12, yy + 96, x1 - x0 + 24, 16), hexc("3B4250"), lw=3, off=(2, 2), seed=50 + f)
+    pg = ease_out(lin(t, 1.25, 1.55))                                                              # 頂樓格柵
+    if pg > 0:
+        y = 730 - 6 * 108 + 20 + (1 - pg) * -200
+        line(c, (580, y), (1480, y), lw=5, seed=70, color=hexc("8A8F99"))
+        for k in range(10): line(c, (590 + k * 98, y), (590 + k * 98, y + 76), lw=3, seed=71 + k, color=hexc("8A8F99"))
     c.restore()
-    # 書本從窗口飛出來，朝鏡頭散開
+    # 樹：左邊樹幹＋上方樹冠（不隨鏡頭，像是站在樹下仰望）
+    shape(c, [(-40, 1100), (90, 1100), (120, 300), (60, 0), (-40, 0)], hexc("6B5444"), lw=4.5, off=(5, 4), seed=80)
+    shape(c, blob(380, -110, 620, 190, 81, 30, .16), hexc("4E8F4A"), lw=4.5, off=(6, 5), seed=82)
     rnd = random.Random(12)
     for k in range(22):
-        t0 = 1.35 + k * .06; q = lin(t, t0, t0 + 1.3)
+        t0 = 1.6 + k * .05; q = lin(t, t0, t0 + 1.2)
         if q <= 0 or q >= 1: continue
-        sx, sy = rnd.uniform(1000, 1550), rnd.uniform(300, 820)
+        sx, sy = rnd.uniform(640, 1400), rnd.uniform(160, 760)
         ang = rnd.uniform(0, math.tau); dist = mix(0, rnd.uniform(500, 1400), ease_out(q))
         x = sx + math.cos(ang) * dist; y = sy + math.sin(ang) * dist * .7 - 200 * q
         book(c, x, y, mix(14, 60, q), rnd.uniform(-30, 30) + q * 90, t * 14 + k, rnd.choice(["F4A7B9", "F8D27A", "9ED6E8", "A9D49A", "C9B6E8"]), 900 + k * 5)
@@ -276,45 +305,58 @@ def gear(c, cx, cy, r, ang, col, teeth=12, seed=0):
 
 def scene6(c, t):
     c.save(); cam(c, 960, 560, mix(1.12, 1.0, ease_out(lin(t, 0, .8))))
-    shape(c, rect(-200, -200, 2320, 520), hexc("F3F1EC"), seed=1)
-    shape(c, rect(-200, 280, 2320, 30), hexc("FBFAF7"), lw=3.5, seed=2)
-    for k in range(18): line(c, (-200 + k * 140, 310), (-200 + k * 140, 380), lw=3, seed=3 + k, color=hexc("4A4850"))
-    shape(c, rect(-200, 370, 2320, 30), hexc("FBFAF7"), lw=3.5, seed=4)
-    # 看板
+    sky(c, -300, 200)
+    shape(c, rect(-200, -160, 2320, 1120), hexc("F2F0EB"), lw=5, seed=1)                      # 大樓
+    for f, y in enumerate((-120, 150)):                                                       # 二、三樓：窗＋陽台
+        for k in range(12):
+            x = -160 + k * 190
+            shape(c, rect(x, y + 20, 26, 190), hexc("E9B48E") if k % 2 else hexc("D9D6CF"), lw=2.5, off=(2, 2), seed=10 + f * 20 + k)
+            shape(c, rect(x + 40, y + 50, 120, 110), hexc("FFFFFF"), lw=2.5, off=(2, 2), seed=40 + f * 20 + k)
+            for j in range(3): line(c, (x + 40 + j * 40, y + 50), (x + 40 + j * 40, y + 160), lw=1.8, seed=70 + j)
+        shape(c, rect(-200, y + 200, 2320, 40), hexc("FBFAF7"), lw=4, off=(3, 3), seed=90 + f)
+        for k in range(70): line(c, (-200 + k * 34, y + 150), (-200 + k * 34, y + 200), lw=2, seed=100 + f * 80 + k, color=hexc("4A4850"))
+        line(c, (-200, y + 150), (2120, y + 150), lw=3.5, seed=95 + f)
+    # 看板掛在二樓陽台
     on = lin(t, .9, 1.2)
-    shape(c, rect(520, 110, 880, 160), hexc("1D2F7A"), lw=5, off=(5, 4), seed=5)
+    shape(c, rect(560, 290, 800, 130), hexc("1D2F7A"), lw=5, off=(5, 4), seed=5)
     if on > 0:
-        f = font("PingFang TC", 52, 800); s1 = "當工業4.0遇上人工智慧"
-        text(c, s1, 960, 190, f, hexc("FFE14D") if int(t * 10) % 3 or on >= 1 else hexc("FFFFFF"))
-        text(c, "未來體驗科技教室", 960, 245, font("PingFang TC", 34, 600), hexc("FFFFFF"))
-    # 藍色彩繪牆
-    shape(c, rect(-200, 400, 2320, 560), hexc("2E4FB8"), lw=5, seed=6)
-    rnd = random.Random(2)
-    for k in range(30):
-        x, y = rnd.uniform(-150, 2050), rnd.uniform(430, 930)
-        c.drawPath(wob(ellipse(x, y, 34, 30, 6), seed=100 + k), paint(hexc("4B6DD0"), 3))
-    for x0 in (60, 400, 1500, 1840): line(c, (x0, 420), (x0 + 120, 900), lw=3, seed=x0, color=hexc("8FB2F2"))
-    gear(c, 330, 640, 120, t * 1.6, "F2C14E", seed=10); gear(c, 500, 760, 70, -t * 2.7 + .2, "F28DB2", 9, seed=12)
-    gear(c, 1640, 600, 90, -t * 2.0, "7FD0D8", 10, seed=14); gear(c, 1760, 760, 60, t * 3.0, "F2C14E", 8, seed=16)
-    # 火箭往上飛
-    ry = mix(980, 300, ease_io(lin(t, .5, 2.6)))
-    c.save(); c.translate(1260, ry); c.rotate(18)
-    shape(c, [(0, -90), (34, -30), (34, 60), (-34, 60), (-34, -30)], hexc("FFFFFF"), lw=4, off=(3, 3), seed=20)
-    shape(c, ellipse(0, -15, 15, 15, 16), hexc("7FD0D8"), lw=3, off=(2, 2), seed=21)
-    shape(c, [(-34, 30), (-60, 80), (-34, 60)], hexc("F28DB2"), lw=3, off=(2, 2), seed=22); shape(c, [(34, 30), (60, 80), (34, 60)], hexc("F28DB2"), lw=3, off=(2, 2), seed=23)
-    fl = 30 + 18 * math.sin(t * 40)
-    shape(c, [(-20, 62), (0, 62 + fl * 2), (20, 62)], hexc("FFB347"), lw=3, off=(2, 2), seed=24)
+        text(c, "當工業4.0遇上人工智慧", 960, 358, font("PingFang TC", 46, 800), hexc("FFE14D") if int(t * 10) % 3 or on >= 1 else hexc("FFFFFF"))
+        text(c, "未來體驗科技教室", 960, 402, font("PingFang TC", 28, 600), hexc("FFFFFF"))
+    # 一樓：藍色彩繪牆、窗、中間樓梯口
+    shape(c, rect(-200, 440, 2320, 500), hexc("EDBE9E"), lw=4, seed=6)
+    for x0, x1 in ((-60, 760), (1140, 1500)):
+        shape(c, rect(x0, 460, x1 - x0, 480), hexc("2E4FB8"), lw=4.5, off=(4, 3), seed=7 + x0)
+        rnd = random.Random(x0)
+        for k in range(12):
+            x, y = rnd.uniform(x0 + 30, x1 - 30), rnd.uniform(480, 920)
+            c.drawPath(wob(ellipse(x, y, 30, 26, 6), seed=100 + k + x0), paint(hexc("4B6DD0"), 3))
+    for x in (1560, 1800): shape(c, rect(x, 520, 200, 260), hexc("FFFFFF"), lw=3, off=(2, 2), seed=200 + x)
+    gear(c, 180, 640, 110, t * 1.6, "F2C14E", seed=10); gear(c, 340, 760, 64, -t * 2.7 + .2, "F28DB2", 9, seed=12)
+    gear(c, 1300, 600, 80, -t * 2.0, "7FD0D8", 10, seed=14); gear(c, 1420, 740, 54, t * 3.0, "F2C14E", 8, seed=16)
+    student(c, 560, 900, 300, 0, "F2C14E", 1500, shirt="7FA8F0", pants="2B3A78")             # 彩繪裡的小人
+    ry = mix(980, 420, ease_io(lin(t, .5, 2.6)))
+    c.save(); c.translate(620, ry); c.rotate(18)
+    shape(c, [(0, -80), (30, -26), (30, 54), (-30, 54), (-30, -26)], hexc("FFFFFF"), lw=4, off=(3, 3), seed=20)
+    shape(c, ellipse(0, -12, 13, 13, 16), hexc("7FD0D8"), lw=3, off=(2, 2), seed=21)
+    shape(c, [(-30, 26), (-54, 72), (-30, 54)], hexc("F28DB2"), lw=3, off=(2, 2), seed=22); shape(c, [(30, 26), (54, 72), (30, 54)], hexc("F28DB2"), lw=3, off=(2, 2), seed=23)
+    fl = 28 + 16 * math.sin(t * 40); shape(c, [(-18, 56), (0, 56 + fl * 2), (18, 56)], hexc("FFB347"), lw=3, off=(2, 2), seed=24)
     c.restore()
-    # 樓梯口
-    shape(c, rect(820, 560, 280, 400), hexc("4F8FE0"), lw=4, seed=30)
-    for k in range(8): line(c, (850, 940 - k * 44), (1070, 940 - k * 44), lw=3, seed=31 + k, color=hexc("CFE3FA"))
-    shape(c, [(-300, 960), (2300, 960), (2300, 1400), (-300, 1400)], hexc("3E4A62"), seed=40)
-    shape(c, [(-300, 1040), (2300, 1040), (2300, 1400), (-300, 1400)], hexc("C9C4BA"), seed=41)
-    tree(c, 640, 1060, 200, 42, "7DBE6A", sway=6 * math.sin(t * 2)); tree(c, 1560, 1060, 190, 43, "8CC97A", sway=-5 * math.sin(t * 2))
+    shape(c, rect(790, 470, 330, 470), hexc("2B3A78"), lw=4, seed=30)                         # 樓梯口
+    for k in range(9): shape(c, rect(850, 900 - k * 46, 210, 40), hexc("5C8FE6"), lw=2.5, off=(2, 2), seed=31 + k)
+    # 地面：人行道＋柏油路＋腳踏車架
+    shape(c, [(-300, 940), (2300, 940), (2300, 990), (-300, 990)], hexc("D8D2C6"), seed=40)
+    shape(c, [(-300, 990), (2300, 990), (2300, 1180), (-300, 1180)], hexc("4C5568"), seed=41)
+    shape(c, [(-300, 1180), (2300, 1180), (2300, 1500), (-300, 1500)], hexc("CFC6B6"), seed=42)
+    for x in (1420, 1760):
+        c.drawPath(wob([(x, 1260), (x, 1150), (x + 40, 1120), (x + 230, 1120), (x + 270, 1150), (x + 270, 1260)], closed=False, seed=x), paint(hexc("C9CDD3"), 16))
+        c.drawPath(wob([(x, 1260), (x, 1150), (x + 40, 1120), (x + 230, 1120), (x + 270, 1150), (x + 270, 1260)], closed=False, seed=x), paint(INK, 3))
     c.restore()
-    # 男生導覽從右邊滑入
+    # 行道樹（前景，樹幹＋上方樹冠）
+    for x, sd in ((330, 1), (1520, 2)):
+        shape(c, [(x - 34, 1100), (x + 34, 1100), (x + 26, 120), (x - 22, 120)], hexc("8A6A4E"), lw=4.5, off=(5, 4), seed=300 + sd)
+        shape(c, blob(x, 30, 420, 190, 310 + sd, 26, .18), hexc("7DBE5A" if sd == 1 else "8FCB62"), lw=4.5, off=(6, 5), seed=320 + sd)
     p = ease_out(lin(t, .6, 1.2))
-    if p > 0: boy(c, mix(2150, 1780, p), 1090, 470, point=ease_out(lin(t, 1.1, 1.4)), blink=(int(t * 60) % 140) < 6, bob=5 * abs(math.sin(t * 5)))
+    if p > 0: boy(c, mix(2150, 1800, p), 1100, 470, point=ease_out(lin(t, 1.1, 1.4)), blink=(int(t * 60) % 140) < 6, bob=5 * abs(math.sin(t * 5)))
 
 # ---------------- 第 7 景：地圖牆前的上學人潮 ----------------
 def student(c, x, y, h, phase, bag, seed, shirt="FFFFFF", pants="3A4157"):

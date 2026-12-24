@@ -100,7 +100,7 @@ add(6.0, thump(), .6)                                    # 黑暗中打開
 add(6.3, pop(86), .7, pan=-.1); add(6.5, pop(91), .7, pan=.3)   # 兩位導覽角色彈出來
 add(7.75, pop(96), .4, pan=.2)                           # 指標牌翻轉
 add(8.75, whoosh(.5), .9, pan=-.5)                       # 甩鏡頭
-for k in range(5): add(12.4 + k * .2, thump(), .35)     # 玻璃樓層一層層落下
+for k in range(6): add(12.38 + k * .18, thump(), .35)   # 玻璃樓層一層層落下
 for k in range(10): add(13.4 + k * .08, tick(), .5, pan=rng.uniform(-.6, .6))   # 書本翻飛
 add(14.9, chime(91, .6), .3)
 for k in range(12): add(15.0 + k * .25, tick(), .35, pan=-.5)   # 齒輪
