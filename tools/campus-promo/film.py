@@ -613,7 +613,7 @@ def sparkles(c, t, seed):
         shape(c, pts, col, lw=3, off=(2, 2), seed=4000 + k)
         c.restore()
 
-# 中英對照簡介字幕（每景一句；改字只要改這裡，老師審過才上線）
+# 中英對照簡介字幕（每景一句，老師 12/24 審過定稿；改字只要改這裡，改了要再給老師審）
 CAPTIONS = [
     ("歡迎來到泰山高中", "Welcome to Taishan Senior High School"),
     ("走進校門，開啟新的一天", "Step through the gate into a brand-new day"),
