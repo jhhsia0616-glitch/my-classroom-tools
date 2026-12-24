@@ -533,7 +533,7 @@ def mini(c, kind, x, y, s, rot, col, seed):
 def scene10(c, t):
     c.clear(hexc("FBF6EC"))
     pts = emblem_targets(); rnd = random.Random(7)
-    real = ease_io(lin(t, 1.25, 1.7))
+    real = ease_io(lin(t, 1.3, 1.5))
     if real < 1:
         for i, (gx, gy, col) in enumerate(pts):
             t0 = rnd.uniform(0, .6); q = ease_out(lin(t, t0, t0 + .6))
@@ -543,7 +543,7 @@ def scene10(c, t):
             if q <= 0: continue
             mini(c, i % 4, x, y, 11 * (1 - real), (1 - q) * rnd.uniform(-200, 200), col, 2000 + i)
     if real > 0:
-        c.save(); c.translate(960, 400); sc = mix(.9, 1, back_out(real)); c.scale(sc, sc); c.translate(-960, -400)
+        c.save(); c.translate(960, 400); sc = 1 + .12 * math.exp(-max(0, t - 1.5) / .12) * abs(math.cos(max(0, t - 1.5) * 20)) if t >= 1.5 else mix(.9, 1, real); c.scale(sc, sc); c.translate(-960, -400)
         emblem(c, 960, 400, 230, lw=6); c.restore()
     tx = ease_out(lin(t, 1.55, 1.95))
     if tx > 0:
@@ -587,6 +587,31 @@ def flash(c, a):
     if a > 0: c.drawRect(skia.Rect(0, 0, W, H), paint(skia.Color(255, 252, 245, int(255 * clamp(a)))))
 
 SCENES = [scene1, scene2, scene3, scene4, scene5, scene6, scene7, scene8, scene9, scene10]
+BEAT = 60 / 160                      # 配樂 160 BPM，每景 8 拍
+
+def bounce(c, s):
+    c.translate(W / 2, H * .62); c.scale(s, s); c.translate(-W / 2, -H * .62)
+
+def sparkles(c, t, seed):
+    """每小節在畫面邊緣蹦出彩色小星星／圓點／十字，跟著鼓點跳"""
+    bar = int(t // (BEAT * 4)); lt = t - bar * BEAT * 4
+    if lt > .5: return
+    rnd = random.Random(seed * 1000 + bar)
+    for k in range(7):
+        side = rnd.random()
+        x = rnd.uniform(60, 420) if side < .5 else rnd.uniform(1500, 1860)
+        y = rnd.uniform(70, 1010)
+        p = lin(lt, k * .02, .5); s_ = back_out(lin(p, 0, .4), 2.6) * (1 - ease_in(lin(p, .6, 1))) * rnd.uniform(18, 34)
+        if s_ <= .5: continue
+        col = hexc(rnd.choice(["F4A7B9", "F8D27A", "9ED6E8", "A9D49A", "C9B6E8", "FFFFFF"]))
+        c.save(); c.translate(x, y); c.rotate(rnd.uniform(0, 90) + p * 120)
+        kind = k % 3
+        if kind == 0: pts = [(math.cos(math.tau * i / 10 - math.pi / 2) * (s_ if i % 2 == 0 else s_ * .45), math.sin(math.tau * i / 10 - math.pi / 2) * (s_ if i % 2 == 0 else s_ * .45)) for i in range(10)]
+        elif kind == 1: pts = ellipse(0, 0, s_ * .6, s_ * .6, 16)
+        else:
+            w = s_ * .28; pts = [(-w, -s_), (w, -s_), (w, -w), (s_, -w), (s_, w), (w, w), (w, s_), (-w, s_), (-w, w), (-s_, w), (-s_, -w), (-w, -w)]
+        shape(c, pts, col, lw=3, off=(2, 2), seed=4000 + k)
+        c.restore()
 
 def _frame(n):
     t = n / FPS
@@ -594,18 +619,24 @@ def _frame(n):
     set_frame(int(min(t, hold) * FPS))          # 最後 1.2 秒線條也停住
     arr = np.zeros((H, W, 4), np.uint8); surf = skia.Surface(arr); c = surf.getCanvas(); c.clear(hexc("FBF6EC"))
     k = min(9, int(t // 3)); lt = t - SC[k]
+    # 躍動感：每拍輕輕一跳＋每景開場彈跳登場（只放大不縮小，避免露邊）
+    db = t % BEAT
+    s = 1 + (.022 if k < 9 else .01) * math.exp(-db / .07)
+    if k not in (0, 2, 9): s *= 1 + .16 * math.exp(-lt / .1) * abs(math.cos(lt * 24))
+    if t >= hold: s = 1
+    c.save(); bounce(c, s)
     if k == 2:   # 第 3 景尾巴：鏡頭甩向右邊
         c.save(); c.translate(-ease_in(lin(lt, 2.75, 3.0)) * 1400, 0); scene3(c, lt); c.restore()
     elif k == 9: scene10(c, min(lt, hold - SC[9]))
     else: SCENES[k](c, lt)
+    c.restore()
+    if t < SC[9] - .1: sparkles(c, t, k)
     if SC[1] - .45 <= t < SC[1] + .45: cloud_wipe(c, lin(t, SC[1] - .45, SC[1] + .45))
     if SC[2] <= t < SC[2] + .4: iris(c, lin(t, SC[2], SC[2] + .4))
     speed_lines(c, 1 - abs(t - SC[3]) / .25 if abs(t - SC[3]) < .25 else 0, 3)
-    flash(c, 1 - abs(t - SC[4]) / .12 if abs(t - SC[4]) < .12 else 0)
-    flash(c, 1 - abs(t - SC[5]) / .12 if abs(t - SC[5]) < .12 else 0)
+    for j in (4, 5, 8): speed_lines(c, 1 - abs(t - SC[j]) / .18 if abs(t - SC[j]) < .18 else 0, j, vertical=(j == 5))
     speed_lines(c, 1 - abs(t - SC[7]) / .2 if abs(t - SC[7]) < .2 else 0, 7, vertical=True)
-    flash(c, 1 - abs(t - SC[8]) / .15 if abs(t - SC[8]) < .15 else 0)
-    flash(c, 1 - abs(t - SC[9]) / .18 if abs(t - SC[9]) < .18 else 0)
+    flash(c, 1 - abs(t - SC[9]) / .14 if abs(t - SC[9]) < .14 else 0)
     return arr[..., :3].copy()
 
 def frame_at(n): return _frame(n)
