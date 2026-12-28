@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>作文對照 Essay Check｜泰山高中英文科</title>
+<style>
+/* 學測作文「原稿 vs 修改後」對照：資料在 essays.js
+   嵌入框桌機約 1146×671；手機縮成約 500×290 時改成單欄切換。字級用 min(vw,vh)，進場只用 transform */
+:root{--green:#123f37;--green2:#1b5a4e;--paper:#f6f1e4;--card:#fffdf6;--ink:#1d2b28;--dim:#6b7a74;--line:#d9d0bb;
+  --red:#c8412f;--ok:#1f8a5b;--blue:#2f63c7;--gold:#c98a12;--accent:#e2582c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(9px,min(1.396vw,2.385vh),20px)}
+html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);
+  font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.app{height:100%;display:flex;flex-direction:column}
+
+header{flex:none;background:var(--green);color:#f3eedf;display:flex;align-items:stretch;padding:0 1.2rem;gap:1.2rem;min-height:2.9rem}
+.brand{display:flex;align-items:center;font-size:1.25rem;font-weight:900;letter-spacing:.12em;white-space:nowrap}
+.tabs{display:flex;align-items:stretch;gap:.1rem;overflow-x:auto;scrollbar-width:none}
+.tabs button{padding:0 .75rem;font-size:.92rem;font-weight:700;color:#cfd9d2;border-bottom:.22rem solid transparent;white-space:nowrap}
+.tabs button:hover{color:#fff}
+.tabs button.on{background:var(--green2);color:#fff;border-bottom-color:var(--accent)}
+.tabs b{font-family:Georgia,serif;font-size:.8em;margin-left:.25em;opacity:.8}
+.tag{margin-left:auto;display:flex;align-items:center;font-size:.78rem;color:#bcd0c6;white-space:nowrap}
+
+.top{flex:none;display:flex;align-items:center;gap:1.2rem;padding:.9rem 1.6rem .5rem}
+.topic{font-size:.82rem;line-height:1.45;color:var(--dim);white-space:nowrap}
+.topic b{display:block;color:var(--ink);font-family:Georgia,serif;font-size:.95rem}
+h1{font-size:2.35rem;font-weight:900;letter-spacing:.04em;line-height:1.15;flex:1;min-width:0}
+h1.pop{animation:rise .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes rise{from{transform:translateY(.45em)}to{transform:none}}
+.chips{display:flex;border:1.5px solid var(--green);border-radius:.3rem;overflow:hidden;flex:none}
+.chips > *{padding:.35rem .65rem;font-size:.8rem;font-weight:700;border-left:1.5px solid var(--green);white-space:nowrap}
+.chips > *:first-child{border-left:0}
+.chips button{background:var(--green);color:#fff}
+.chips button:hover{background:var(--green2)}
+
+.panes{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;padding:.2rem 1.6rem .9rem}
+.pane{display:flex;flex-direction:column;min-height:0}
+.plabel{font-size:.9rem;font-weight:900;margin-bottom:.3rem;display:flex;align-items:baseline;gap:.6rem}
+.plabel small{font-weight:400;font-size:.72rem;color:var(--dim)}
+.plabel .sw{display:none;margin-left:auto}
+.sheet{flex:1;min-height:0;overflow-y:auto;background:var(--card);border:1.5px solid var(--line);border-radius:.25rem;
+  box-shadow:0 .25rem .9rem rgba(40,30,10,.1);padding:.5rem 1.1rem;scrollbar-width:thin}
+.sheet p{font-family:Georgia,"Times New Roman",serif;font-size:1.02rem;line-height:2.05;text-indent:2em;
+  background:repeating-linear-gradient(transparent 0 calc(2.05em - 1px),#ece4cf calc(2.05em - 1px) 2.05em)}
+.sheet p+p{margin-top:.2em}
+
+/* 修改處 */
+.e{border-radius:.2em;padding:0 .08em;cursor:pointer;transition:background .2s,box-shadow .2s,opacity .2s}
+.o .e{color:var(--red);text-decoration:line-through;text-decoration-thickness:1.5px}
+.r .e{color:var(--ok);font-weight:700;background:rgba(31,138,91,.1)}
+.e.ct{color:var(--blue)!important}
+.r .e.ct{background:rgba(47,99,199,.1)}
+.o .e.ins{text-decoration:none}
+.o .e.ins::before{content:"＋";font-weight:700}
+.e sup{font-family:Georgia,serif;font-size:.58em;font-weight:700;color:#fff;background:var(--red);border-radius:99px;
+  padding:0 .32em;margin-right:.1em;display:inline-block;line-height:1.45;vertical-align:.55em;text-indent:0}
+.r .e sup{background:var(--ok)} .e.ct sup{background:var(--blue)}
+.e sup i{font-style:normal}
+.g{cursor:pointer;border-radius:.2em;transition:background .2s}
+.dim .e,.dim .g{opacity:.28}
+.dim .e.hit,.dim .g.hit{opacity:1}
+.show-good .g{background:rgba(201,138,18,.2);box-shadow:0 .12em 0 var(--gold)}
+.e.focus,.g.focus{box-shadow:0 0 0 .14em var(--accent);background:rgba(226,88,44,.14)!important}
+
+footer{flex:none;background:var(--green);color:#f3eedf;display:flex;align-items:center;gap:1rem;padding:.7rem 1.6rem;min-height:3.6rem}
+.note{flex:1;display:flex;align-items:center;gap:.8rem;font-size:1.05rem;font-weight:700;line-height:1.45;min-width:0}
+.note::before{content:"";flex:none;width:.3rem;align-self:stretch;background:var(--accent);border-radius:2px}
+.note .k{flex:none;font-size:.72rem;border:1px solid #9fb8ad;border-radius:.25rem;padding:.05rem .4rem;font-weight:700}
+.note .fix{font-family:Georgia,serif;font-weight:400;opacity:.85;font-size:.88rem;display:block}
+.note .fix s{color:#ff9b8a}
+.note .fix u{color:#9ff0c4;text-decoration:none}
+.side{font-size:.72rem;color:#a9c0b5;text-align:right;line-height:1.5;flex:none}
+
+.modal{position:fixed;inset:0;background:rgba(10,30,26,.55);display:none;place-items:center;z-index:9}
+.modal.on{display:grid}
+.modal div{background:var(--card);max-width:min(40rem,90vw);padding:1.4rem 1.6rem;border-radius:.4rem;border-top:.35rem solid var(--green);font-size:1rem;line-height:1.8;animation:rise .3s}
+.modal h3{font-size:1.1rem;margin-bottom:.5rem}
+.modal button{margin-top:.8rem;background:var(--green);color:#fff;padding:.35rem 1rem;border-radius:.3rem}
+
+/* 很矮的嵌入框（手機縮小後）：單欄、切換原稿／修改後 */
+@media (max-height:420px){
+  .tag,.topic,.side{display:none}
+  header{padding:0 .7rem;gap:.6rem}
+  .top{padding:.45rem .8rem .3rem;gap:.6rem}
+  h1{font-size:1.5rem}
+  .panes{grid-template-columns:1fr;padding:.1rem .8rem .45rem}
+  .pane.hide{display:none}
+  .plabel .sw{display:inline-flex}
+  .sheet{padding:.3rem .7rem}
+  .sheet p{font-size:1rem}
+  footer{padding:.4rem .8rem;min-height:0}
+  .note{font-size:.92rem}
+}
+.sw button{font-size:.78rem;border:1.5px solid var(--green);padding:.1rem .6rem;font-weight:700}
+.sw button:first-child{border-radius:.3rem 0 0 .3rem}
+.sw button:last-child{border-radius:0 .3rem .3rem 0;border-left:0}
+.sw button.on{background:var(--green);color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">作文對照</div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="tag" id="from"></div>
+  </header>
+  <div class="top">
+    <div class="topic">題目<b id="topic"></b></div>
+    <h1 id="head"></h1>
+    <div class="chips"><span id="cnt"></span><span id="words"></span><button id="pbtn">看題目</button></div>
+  </div>
+  <div class="panes" id="panes">
+    <section class="pane" id="paneO">
+      <div class="plabel">原稿 <small>照學生原文，含錯誤</small><span class="sw"><button class="on" data-p="o">原稿</button><button data-p="r">修改後</button></span></div>
+      <div class="sheet o" id="sheetO"></div>
+    </section>
+    <section class="pane" id="paneR">
+      <div class="plabel">修改後 <small>只改錯，保留學生的想法</small><span class="sw"><button data-p="o">原稿</button><button class="on" data-p="r">修改後</button></span></div>
+      <div class="sheet r" id="sheetR"></div>
+    </section>
+  </div>
+  <footer>
+    <div class="note" id="note"></div>
+    <div class="side">點畫線的地方<br>看為什麼這樣改</div>
+  </footer>
+</div>
+<div class="modal" id="modal"><div><h3>作文題目</h3><p id="ptext"></p><button id="pclose">關閉</button></div></div>
+
+<script src="essays.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const CAT = { gr: "文法", wd: "拼字・用字", st: "句子", ct: "內容" };
+const TABS = [["all", "全部"], ["gr", "文法"], ["wd", "拼字・用字"], ["st", "句子"], ["ct", "內容"], ["good", "寫得好"]];
+const E = window.ESSAYS[0];
+let tab = "all", focusId = null;
+
+// 把片段整理成編號清單
+const edits = [], goods = [];
+E.paras.forEach(p => p.forEach(seg => {
+  if (Array.isArray(seg)) { seg.id = edits.length + 1; edits.push(seg); }
+  else if (seg && seg.good) { seg.gid = goods.length + 1; goods.push(seg); }
+}));
+const count = c => c === "all" ? edits.length : c === "good" ? goods.length : edits.filter(e => e[2] === c).length;
+const words = side => E.paras.map(p => p.map(s => typeof s === "string" ? s : Array.isArray(s) ? s[side] : s.good).join("")).join(" ").split(/\s+/).filter(w => /[a-z]/i.test(w)).length;
+
+function render() {
+  for (const [side, el] of [[0, $("#sheetO")], [1, $("#sheetR")]]) {
+    el.innerHTML = E.paras.map(p => "<p>" + p.map(s => {
+      if (typeof s === "string") return esc(s);
+      if (Array.isArray(s)) {
+        const txt = s[side], ins = side === 0 && !txt;
+        if (side === 1 && !txt) return "";
+        return `<span class="e ${s[2]}${ins ? " ins" : ""}" data-id="${s.id}"><sup><i>${s.id}</i></sup>${ins ? "" : esc(txt)}</span>`;
+      }
+      return `<span class="g" data-g="${s.gid}">${esc(s.good)}</span>`;
+    }).join("") + "</p>").join("");
+  }
+  $("#topic").textContent = E.topic;
+  $("#from").textContent = E.from;
+  $("#ptext").textContent = E.prompt;
+  $("#words").textContent = `字數 ${words(0)} → ${words(1)}`;
+  $("#tabs").innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${n}<b>${count(k)}</b></button>`).join("");
+}
+
+function setTab(t) {
+  tab = t; focusId = null;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  const panes = $("#panes");
+  panes.classList.toggle("dim", t !== "all");
+  panes.classList.toggle("show-good", t === "good");
+  document.querySelectorAll(".e").forEach(el => el.classList.toggle("hit", t !== "good" && edits[el.dataset.id - 1][2] === t));
+  document.querySelectorAll(".g").forEach(el => el.classList.toggle("hit", t === "good"));
+  document.querySelectorAll(".focus").forEach(el => el.classList.remove("focus"));
+  const h = $("#head"); h.textContent = E.tabs[t].head.replace("{n}", edits.length);
+  h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop");
+  $("#cnt").textContent = t === "good" ? `保留 ${goods.length} 處` : `修改 ${count(t)} 處`;
+  $("#note").innerHTML = `<span>${esc(E.tabs[t].tip)}</span>`;
+  // 捲到這一類的第一處
+  const first = document.querySelector("#sheetO .hit") || document.querySelector("#sheetO .e");
+  if (first && t !== "all") scrollTo(first);
+  else { $("#sheetO").scrollTop = 0; $("#sheetR").scrollTop = 0; }
+}
+
+function scrollTo(el) {   // 只捲作文框本身，不帶動協作平台整頁
+  const box = el.closest(".sheet");
+  box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3;
+}
+
+function focusEdit(id) {
+  focusId = id;
+  document.querySelectorAll(".focus").forEach(el => el.classList.remove("focus"));
+  document.querySelectorAll(`.e[data-id="${id}"]`).forEach(el => el.classList.add("focus"));
+  const e = edits[id - 1];
+  const o = e[0] ? `<s>${esc(e[0].trim())}</s> → ` : "新增 → ";
+  $("#note").innerHTML = `<span class="k">${id}・${CAT[e[2]]}</span><span>${esc(e[3])}<span class="fix">${o}<u>${esc(e[1].replace(/^[.,]\s*/, "").trim() || e[1])}</u></span></span>`;
+}
+function focusGood(g) {
+  document.querySelectorAll(".focus").forEach(el => el.classList.remove("focus"));
+  document.querySelectorAll(`.g[data-g="${g}"]`).forEach(el => el.classList.add("focus"));
+  $("#note").innerHTML = `<span class="k">寫得好</span><span>${esc(goods[g - 1].note)}</span>`;
+}
+
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("#tabs button"); if (t) return setTab(t.dataset.t);
+  const e = ev.target.closest(".e");
+  if (e) {
+    focusEdit(+e.dataset.id);
+    // 另一欄跟著捲到同一處
+    const other = document.querySelector(`.sheet:not(.${e.closest(".sheet").classList.contains("o") ? "o" : "r"}) .e[data-id="${e.dataset.id}"]`);
+    if (other && other.offsetParent) scrollTo(other);
+    return;
+  }
+  const g = ev.target.closest(".g"); if (g) return focusGood(+g.dataset.g);
+  const sw = ev.target.closest(".sw button");
+  if (sw) {
+    const r = sw.dataset.p === "r";
+    $("#paneO").classList.toggle("hide", r); $("#paneR").classList.toggle("hide", !r);
+    if (focusId) { const el = document.querySelector(`#sheet${r ? "R" : "O"} .e[data-id="${focusId}"]`); if (el) scrollTo(el); }
+  }
+});
+$("#pbtn").onclick = () => $("#modal").classList.add("on");
+$("#pclose").onclick = () => $("#modal").classList.remove("on");
+$("#modal").onclick = ev => { if (ev.target.id === "modal") $("#modal").classList.remove("on"); };
+
+// 兩欄同步捲動（依比例）
+let syncing = false;
+for (const [a, b] of [["#sheetO", "#sheetR"], ["#sheetR", "#sheetO"]]) {
+  $(a).addEventListener("scroll", () => {
+    if (syncing) { syncing = false; return; }
+    const A = $(a), B = $(b), max = A.scrollHeight - A.clientHeight;
+    if (max <= 0 || !B.offsetParent) return;
+    syncing = true; B.scrollTop = A.scrollTop / max * (B.scrollHeight - B.clientHeight);
+  });
+}
+
+// 矮框預設只顯示原稿
+if (innerHeight <= 420) $("#paneR").classList.add("hide");
+render();
+setTab("all");
+</script>
+</body>
+</html>
