@@ -3,135 +3,136 @@
 // local: true 是台灣新聞（排在前面，標籤顯示 TAIWAN · 類別，側欄分「台灣／國際」兩組）
 // 規則：用自己的話改寫（不照抄報導）、高中程度、每則 5–6 句；sents 每句會錄成 audio/<id>-<n>.m4a
 // 改了句子要刪掉對應音檔，再在 Mac 跑 python3 scripts/make-audio.py
-const EDITION = { date: "2026-12-24", label: "Dec 24, 2026" };
+const EDITION = { date: "2026-12-28", label: "Dec 28, 2026" };
 
 const INTRO = { en: "Good day, and welcome to TSSH English News. Here are today's top stories from Taiwan and around the world.", zh: "大家好，歡迎收看泰山英文新聞。以下是今天的台灣與國際重點新聞。" };
 const OUTRO = { en: "That's all for today. Keep learning, and see you next time.", zh: "今天的新聞就到這裡。持續學習，我們下次見。" };
 
 const STORIES = [
   {
-    id: "orangutan", tag: "ANIMALS", icon: "🦧", local: true,
-    title: "Baby Doctors Help Save a Tiny Orangutan at Taipei Zoo",
-    zh: "新生兒科醫師幫忙救回台北動物園的紅毛猩猩寶寶",
-    date: "Dec 21, 2026",
+    id: "manga", tag: "CULTURE", icon: "📚", local: true,
+    title: "Taiwanese Comics Win Big at a Japanese Manga Award",
+    zh: "台灣漫畫在日本國際漫畫賞大放異彩",
+    date: "Dec 25, 2026",
     sents: [
-      { en: "A baby orangutan at Taipei Zoo is now healthy and playful after a very hard start in life.", zh: "台北動物園一隻紅毛猩猩寶寶經歷艱辛的開始後，現在健康又活潑。" },
-      { en: "The baby, named Yi Bao, was born in June, about five weeks earlier than usual.", zh: "這隻名叫乙寶的寶寶在六月出生，比正常早了大約五週。", big: "5 WEEKS EARLY", small: "born June 29 · about 30 weeks" },
-      { en: "Like many premature babies, she had serious trouble breathing and needed a machine to help her.", zh: "和許多早產兒一樣，她呼吸非常困難，需要機器幫忙。", big: "🫁 BREATHING HELP", small: "a machine helped her breathe" },
-      { en: "The zoo's vets worked with a doctor who usually cares for newborn human babies.", zh: "動物園的獸醫和一位平常照顧人類新生兒的醫師合作。", big: "🩺 + 🐾", small: "NTU Children's Hospital × Taipei Zoo vets" },
-      { en: "They even practiced the birth together a week before the operation.", zh: "他們甚至在手術前一週一起演練接生。", big: "PRACTICE FIRST", small: "a week before the operation" },
-      { en: "Bornean orangutans are critically endangered, so every healthy baby is very important.", zh: "婆羅洲紅毛猩猩極度瀕危，所以每一個健康的寶寶都非常重要。", big: "CRITICALLY ENDANGERED", small: "Bornean orangutan · IUCN Red List" }
+      { en: "Four comics with ties to Taiwan have won prizes at the Japan International Manga Award.", zh: "四部和台灣有關的漫畫在日本國際漫畫賞得獎。" },
+      { en: "This year, the contest received a record eight hundred and thirty-eight entries from one hundred and seventeen countries and regions.", zh: "今年這個比賽收到創紀錄的八百三十八件作品，來自一百一十七個國家和地區。", big: "838 ENTRIES", small: "a record · from 117 countries and regions" },
+      { en: "Taiwanese artist D2 won a silver award for a story set in the countryside of southern Taiwan.", zh: "台灣漫畫家 D2 以一部發生在南台灣鄉下的故事得到銀賞。", big: "🥈 SILVER", small: "D2 · Moment of Reunion (逢之刻)" },
+      { en: "Her comic shows local traditions such as the Mazu pilgrimage, and even shaved ice.", zh: "她的漫畫呈現媽祖遶境等在地傳統，甚至還有剉冰。", big: "🙏 🍧", small: "Mazu pilgrimage · shaved ice" },
+      { en: "Two other Taiwanese works won bronze awards, and a Brazilian artist who has lived in Taiwan won one too.", zh: "另外兩部台灣作品得到銅賞，一位曾住在台灣的巴西漫畫家也得到一座。", big: "🥉 🥉 🥉", small: "The Unseen Train · The Spirit Isle of Formosa · adeus adeus" },
+      { en: "The winners will receive their awards at a ceremony in Tokyo next March.", zh: "得獎者明年三月會在東京的頒獎典禮上領獎。", big: "TOKYO 🗼", small: "award ceremony · March 2027" }
     ],
     words: [
-      { w: "premature", pos: "adj.", zh: "早產的；過早的", ex: "Premature babies often need extra care." },
-      { w: "newborn", pos: "adj.", zh: "新生的", ex: "The nurse held the newborn baby gently." },
-      { w: "operation", pos: "n.", zh: "手術", ex: "My grandfather is resting after his operation." },
-      { w: "endangered", pos: "adj.", zh: "瀕臨絕種的", ex: "Pandas were once an endangered animal." }
-    ],
-    src: "CNA (Focus Taiwan) / Taipei Zoo"
-  },
-  {
-    id: "orchid", tag: "SCIENCE", icon: "🌸", local: true,
-    title: "Taiwan Grows a Tiny New Moth Orchid",
-    zh: "台灣培育出迷你新品種蝴蝶蘭",
-    date: "Dec 23, 2026",
-    sents: [
-      { en: "Taiwan has created a new moth orchid with flowers only about three centimeters wide.", zh: "台灣培育出一種新的蝴蝶蘭，花朵只有大約三公分寬。" },
-      { en: "The new variety was developed by researchers at the Ministry of Agriculture.", zh: "這個新品種是由農業部的研究人員培育出來的。", big: "🌸 3 cm", small: "new variety · 'Perona'" },
-      { en: "Its small flowers grow close together, so a stem looks like a bunch of grapes.", zh: "它的小花長得很密，所以一枝花看起來像一串葡萄。", big: "🍇", small: "flowers grow in bunches" },
-      { en: "The flowers have reddish-purple stripes and a bright yellow lip.", zh: "花朵有紅紫色的條紋和亮黃色的唇瓣。", big: "PURPLE + YELLOW", small: "reddish-purple stripes · yellow lip" },
-      { en: "The whole plant is only about twenty centimeters tall, so it fits easily on a desk.", zh: "整株植物只有大約二十公分高，很容易放在書桌上。", big: "≈ 20 cm", small: "perfect for a desk or table" },
-      { en: "It also needs less time to grow, which can help flower farmers.", zh: "它的生長時間也比較短，可以幫助花農。", big: "FASTER 🌱", small: "a shorter time to grow" }
-    ],
-    words: [
-      { w: "orchid", pos: "n.", zh: "蘭花", ex: "Taiwan is famous for its beautiful orchids." },
-      { w: "variety", pos: "n.", zh: "品種；種類", ex: "This apple variety is very sweet." },
-      { w: "bunch", pos: "n.", zh: "一串；一束", ex: "She bought a bunch of bananas." },
-      { w: "desk", pos: "n.", zh: "書桌", ex: "Keep your desk clean and tidy." }
-    ],
-    src: "CNA (Focus Taiwan) / Ministry of Agriculture"
-  },
-  {
-    id: "pixar", tag: "CULTURE", icon: "🎈", local: true,
-    title: "Step Inside Pixar Movies in Kaohsiung",
-    zh: "到高雄走進皮克斯電影場景",
-    date: "Dec 16, 2026",
-    sents: [
-      { en: "A big Pixar exhibition has opened in Kaohsiung, just in time for the winter holidays.", zh: "一場大型皮克斯展覽在高雄開幕，正好趕上寒假。" },
-      { en: "Visitors can walk through thirteen life-size sets based on ten Disney and Pixar films.", zh: "參觀者可以走進十三個以十部迪士尼和皮克斯電影打造的實景大小場景。", big: "13 SETS 🎬", small: "from 10 Disney and Pixar films" },
-      { en: "They include scenes from Toy Story, Finding Nemo, Coco and Up.", zh: "其中包括《玩具總動員》、《海底總動員》、《可可夜總會》和《天外奇蹟》的場景。", big: "🧸 🐠 🎸 🎈", small: "Toy Story · Finding Nemo · Coco · Up" },
-      { en: "Sounds, lights and even smells make visitors feel like they are inside the movies.", zh: "聲音、燈光甚至氣味，讓參觀者覺得自己就在電影裡。", big: "SOUND · LIGHT · SMELL", small: "an immersive experience" },
-      { en: "The shop also sells a Pixar version of Taiwan's classic striped market bag.", zh: "商店也賣皮克斯版本的台灣經典條紋茄芷袋。", big: "🛍️ 茄芷袋", small: "only in Taiwan" },
-      { en: "The exhibition runs until April eighteenth, and a single ticket costs eight hundred and fifty Taiwan dollars.", zh: "展覽到四月十八日，單人票是新台幣八百五十元。", big: "NT$850", small: "until April 18, 2027 · Light Rail C8" }
-    ],
-    words: [
-      { w: "exhibition", pos: "n.", zh: "展覽", ex: "We saw a dinosaur exhibition at the museum." },
-      { w: "include", pos: "v.", zh: "包括", ex: "The price does not include drinks." },
-      { w: "version", pos: "n.", zh: "版本", ex: "I like the movie version more than the book." },
-      { w: "ticket", pos: "n.", zh: "票", ex: "Do you have a ticket for the concert?" }
+      { w: "award", pos: "n.", zh: "獎", ex: "She won an award for her science project." },
+      { w: "contest", pos: "n.", zh: "比賽", ex: "Our class joined an English singing contest." },
+      { w: "countryside", pos: "n.", zh: "鄉下；農村", ex: "My grandparents live in the countryside." },
+      { w: "ceremony", pos: "n.", zh: "典禮", ex: "The graduation ceremony starts at nine." }
     ],
     src: "CNA (Focus Taiwan)"
   },
   {
-    id: "elephant", tag: "ANIMALS", icon: "🐘",
-    title: "A Lost Baby Elephant Finds Her Family",
-    zh: "走失的小象找回家人",
-    date: "Dec 23, 2026",
+    id: "cold", tag: "WEATHER", icon: "🥶", local: true,
+    title: "Cold Air Brings Rime Ice to Taiwan's Mountains",
+    zh: "冷氣團來襲，台灣山區出現霧淞",
+    date: "Dec 27, 2026",
     sents: [
-      { en: "In Kenya, scientists helped a lost baby elephant find her family again.", zh: "在肯亞，科學家幫助一隻走失的小象重新找到家人。" },
-      { en: "The four-month-old calf had lost her mother and wandered into a tourist camp alone.", zh: "這隻四個月大的小象失去了媽媽，獨自走進一處觀光營地。", big: "4 MONTHS OLD 🐘", small: "a lost calf in northern Kenya" },
-      { en: "Researchers searched a large reserve with about forty elephant families to find where she belonged.", zh: "研究人員在一個大約有四十個大象家族的保護區裡尋找她的家。", big: "≈ 40 FAMILIES", small: "Samburu National Reserve" },
-      { en: "When they found the right group, her aunt recognized her right away.", zh: "找到對的象群時，她的阿姨馬上認出了她。", big: "AUNT ADELAIDE 💛", small: "she knew the calf at once" },
-      { en: "The family welcomed her with loud rumbles and trumpets, and another aunt began to feed her milk.", zh: "家族用低沉的叫聲和象鳴歡迎她，另一位阿姨開始餵她喝奶。", big: "RUMBLE! 🎺", small: "a happy family welcome" },
-      { en: "The story shows how elephant families take care of each other.", zh: "這個故事告訴我們，大象家族會互相照顧。", big: "FAMILY FIRST", small: "elephants care for each other" }
+      { en: "A strong cold air mass from the continent made much of Taiwan very cold on Sunday.", zh: "一波強烈大陸冷氣團讓台灣大部分地區在星期天非常寒冷。" },
+      { en: "The Central Weather Administration warned that the temperature could fall to ten degrees or lower in many places.", zh: "中央氣象署警告，許多地方的氣溫可能降到十度以下。", big: "≤ 10°C", small: "Central Weather Administration · Dec 27" },
+      { en: "On Sunday morning, the lowest temperature in low-lying areas was seven point eight degrees, in New Taipei and Chiayi.", zh: "星期天早上，平地最低溫是七點八度，出現在新北和嘉義。", big: "7.8°C", small: "Shimen, New Taipei · East District, Chiayi City" },
+      { en: "High in the mountains of Yilan, it reached zero degrees, and trees at Taipingshan were covered in rime ice.", zh: "在宜蘭的高山上，氣溫降到零度，太平山的樹木覆蓋了霧淞。", big: "❄️ 0°C", small: "rime ice at Taipingshan, Yilan" },
+      { en: "Rime ice forms when tiny drops of water in fog freeze onto cold trees and plants.", zh: "霧裡的小水滴在寒冷的樹木和植物上結冰，就形成霧淞。", big: "WHAT IS RIME ICE?", small: "fog drops freeze on trees" },
+      { en: "The cold air will weaken on Monday, but another cold air mass is expected around New Year's Day.", zh: "冷空氣星期一會減弱，但預計元旦前後還有另一波冷氣團。", big: "🧣 NEW YEAR", small: "next cold air mass ≈ Jan 1" }
     ],
     words: [
-      { w: "calf", pos: "n.", zh: "幼象；小牛", ex: "The calf stayed close to its mother." },
-      { w: "wandered", pos: "v.", zh: "閒逛；走失（wander 的過去式）", ex: "The little dog wandered away from home." },
-      { w: "recognized", pos: "v.", zh: "認出（recognize 的過去式）", ex: "I recognized my old teacher at the station." },
-      { w: "welcomed", pos: "v.", zh: "歡迎（welcome 的過去式）", ex: "The class welcomed the new student." }
+      { w: "temperature", pos: "n.", zh: "溫度；氣溫", ex: "The temperature dropped quickly at night." },
+      { w: "freeze", pos: "v.", zh: "結冰；凍結", ex: "Water starts to freeze at zero degrees." },
+      { w: "weaken", pos: "v.", zh: "減弱；變弱", ex: "The storm will weaken by tomorrow." },
+      { w: "mass", pos: "n.", zh: "團；大量", ex: "A huge mass of clouds covered the sky." }
     ],
-    src: "Colorado State University / ScienceDaily"
+    src: "CNA (Focus Taiwan) / Central Weather Administration"
   },
   {
-    id: "roman", tag: "SPACE", icon: "🔭",
-    title: "NASA's New Telescope Makes a Star Almost Disappear",
-    zh: "NASA 新望遠鏡讓一顆恆星幾乎消失",
-    date: "Dec 15, 2026",
+    id: "hawks", tag: "SPORTS", icon: "⚾", local: true,
+    title: "TSG Hawks Sign a Japanese Pitcher",
+    zh: "台鋼雄鷹簽下日本投手",
+    date: "Dec 27, 2026",
     sents: [
-      { en: "NASA's new Roman Space Telescope has made a bright star almost disappear.", zh: "NASA 新的羅曼太空望遠鏡讓一顆明亮的恆星幾乎消失。" },
-      { en: "A special tool on the telescope blocked more than ninety-nine point nine nine nine nine percent of the star's light.", zh: "望遠鏡上的特殊儀器擋住了超過百分之九十九點九九九九的星光。", big: "99.9999%", small: "of the starlight blocked" },
-      { en: "Its tiny mirrors can change shape by less than the width of a single atom.", zh: "它的微小鏡面可以調整形狀，幅度比一個原子的寬度還小。", big: "< 1 ATOM", small: "mirror control · about 10 picometers" },
-      { en: "Blocking a star's glare makes it possible to see faint planets moving around it.", zh: "擋住恆星的強光，就有可能看到繞著它運行的黯淡行星。", big: "🪐", small: "finding planets around other stars" },
-      { en: "The telescope was launched in August, and it will begin its full science work by January first.", zh: "這座望遠鏡八月發射，將在一月一日前開始全面的科學任務。", big: "JAN 1, 2027", small: "launched Aug 30, 2026" }
+      { en: "The TSG Hawks, a baseball team based in Kaohsiung, have signed a Japanese pitcher for next season.", zh: "以高雄為主場的棒球隊台鋼雄鷹，簽下一位日本投手打下個球季。" },
+      { en: "Shota Abe is thirty-four years old and will wear the number eighty-seven.", zh: "阿部翔太三十四歲，會穿八十七號球衣。", big: "#87", small: "Shota Abe · age 34" },
+      { en: "He played for six seasons with the Orix Buffaloes in Japan's top professional league.", zh: "他在日本職棒最高層級的歐力士猛牛隊打了六個球季。", big: "6 SEASONS", small: "Orix Buffaloes · NPB 2021–2026" },
+      { en: "He usually pitched in relief, coming into games late to protect a lead.", zh: "他通常擔任後援投手，在比賽後段上場守住領先。", big: "143 GAMES", small: "relief pitcher · 2.68 ERA" },
+      { en: "In his first practice game for the Hawks, he struck out seven batters in three perfect innings.", zh: "他替雄鷹出賽的第一場熱身賽，投了三局完美、三振七名打者。", big: "⚾ 7 K", small: "3 perfect innings" },
+      { en: "The team hopes he can help the Hawks win their first championship.", zh: "球隊希望他能幫雄鷹拿下隊史第一座冠軍。", big: "🏆 FIRST TITLE?", small: "2027 CPBL season" }
     ],
     words: [
-      { w: "telescope", pos: "n.", zh: "望遠鏡", ex: "We looked at the moon through a telescope." },
-      { w: "disappear", pos: "v.", zh: "消失", ex: "The sun began to disappear behind the clouds." },
-      { w: "faint", pos: "adj.", zh: "微弱的；黯淡的", ex: "I heard a faint sound outside the door." },
-      { w: "launched", pos: "v.", zh: "發射（launch 的過去式）", ex: "The rocket was launched last night." }
+      { w: "pitcher", pos: "n.", zh: "投手", ex: "The pitcher threw the ball very fast." },
+      { w: "season", pos: "n.", zh: "球季；季節", ex: "The new season starts in March." },
+      { w: "professional", pos: "adj.", zh: "職業的；專業的", ex: "He wants to be a professional singer." },
+      { w: "championship", pos: "n.", zh: "冠軍；錦標賽", ex: "Our school won the basketball championship." }
+    ],
+    src: "CNA (Focus Taiwan)"
+  },
+  {
+    id: "bees", tag: "NATURE", icon: "🐝",
+    title: "A New Food Helps Honeybees Stay Healthy",
+    zh: "新食物幫蜜蜂保持健康",
+    date: "Dec 21, 2026",
+    sents: [
+      { en: "Scientists have found a new way to feed honeybees, and it could help keep more colonies alive.", zh: "科學家找到餵蜜蜂的新方法，可能幫助更多蜂群存活。" },
+      { en: "Bees need special fats called sterols, but they cannot make them and must get them from pollen.", zh: "蜜蜂需要一種叫固醇的特殊脂質，但牠們無法自己製造，必須從花粉取得。", big: "🌼 POLLEN", small: "bees need sterols from pollen" },
+      { en: "Researchers at the University of Oxford changed yeast so that it could make six of these important sterols.", zh: "牛津大學的研究人員改造酵母，讓它能製造其中六種重要的固醇。", big: "🧪 YEAST", small: "University of Oxford · 6 key sterols" },
+      { en: "In greenhouse tests, bee colonies that ate the new food raised up to fifteen times more young bees.", zh: "在溫室試驗中，吃新食物的蜂群養大的幼蜂最多多出十五倍。", big: "× 15", small: "young bees raised · 3-month greenhouse test" },
+      { en: "In a farm trial in the United States, eighty-five percent of colonies on the new food were still alive in March, compared with about seventy-one percent on normal food.", zh: "在美國的農場試驗中，吃新食物的蜂群有百分之八十五活到三月，吃一般食物的大約百分之七十一。", big: "85% vs 71%", small: "colonies alive in March · California & Idaho" },
+      { en: "Bees pollinate many of our fruits and vegetables, so healthier bees are good news for everyone.", zh: "蜜蜂替許多蔬果授粉，所以蜜蜂更健康對大家都是好消息。", big: "🍎 🥕 🐝", small: "bees help grow our food" }
+    ],
+    words: [
+      { w: "pollen", pos: "n.", zh: "花粉", ex: "Some people sneeze because of pollen in spring." },
+      { w: "yeast", pos: "n.", zh: "酵母", ex: "We need yeast to make bread." },
+      { w: "trial", pos: "n.", zh: "試驗；試用", ex: "The new medicine is still in a trial." },
+      { w: "pollinate", pos: "v.", zh: "授粉", ex: "Butterflies also help pollinate flowers." }
+    ],
+    src: "University of Oxford / ScienceDaily"
+  },
+  {
+    id: "baboons", tag: "ANIMALS", icon: "🐒",
+    title: "Some Baboons Like a Challenge",
+    zh: "有些狒狒喜歡挑戰",
+    date: "Dec 24, 2026",
+    sents: [
+      { en: "A new study suggests that some baboons enjoy a challenge, just like many people do.", zh: "一項新研究指出，有些狒狒和許多人一樣喜歡挑戰。" },
+      { en: "Scientists in France studied twenty-two guinea baboons that could play games on touch screens.", zh: "法國的科學家研究了二十二隻會玩觸控螢幕遊戲的幾內亞狒狒。", big: "22 BABOONS", small: "CNRS primate station · France" },
+      { en: "The baboons could choose easy or hard tasks, and they got food for right answers.", zh: "狒狒可以選簡單或困難的題目，答對就有食物。", big: "EASY or HARD?", small: "food reward for right answers" },
+      { en: "Most of them picked the easiest task about two-thirds of the time.", zh: "大部分狒狒大約三分之二的時間選最簡單的題目。", big: "≈ 2/3", small: "chose the easiest task" },
+      { en: "But two baboons, Mako and Lome, kept choosing harder tasks, even though easy food was available.", zh: "但有兩隻狒狒 Mako 和 Lome，明明有簡單的食物可拿，還是一直選比較難的題目。", big: "MAKO & LOME 💪", small: "chose harder tasks again and again" },
+      { en: "The researchers now want to find out whether the baboons can feel that they are making progress.", zh: "研究人員接下來想了解狒狒是否能感覺到自己在進步。", big: "NEXT: PROGRESS?", small: "PLOS One · Dec 2026" }
+    ],
+    words: [
+      { w: "challenge", pos: "n.", zh: "挑戰", ex: "Learning a new language is a fun challenge." },
+      { w: "task", pos: "n.", zh: "任務；工作", ex: "Finish this task before lunch." },
+      { w: "available", pos: "adj.", zh: "可取得的；有空的", ex: "Free water is available in the hall." },
+      { w: "progress", pos: "n.", zh: "進步；進展", ex: "You have made great progress in English." }
+    ],
+    src: "PLOS One / ScienceDaily"
+  },
+  {
+    id: "galaxy", tag: "SPACE", icon: "🌌",
+    title: "Hubble Finds a Galaxy With a Sideways Center",
+    zh: "哈伯望遠鏡發現中心側著轉的星系",
+    date: "Dec 25, 2026",
+    sents: [
+      { en: "NASA's Hubble Space Telescope has taken a picture of a very unusual galaxy.", zh: "美國太空總署的哈伯太空望遠鏡拍到一個非常特別的星系。" },
+      { en: "The galaxy, called NGC 4698, is about fifty-five million light-years away from Earth.", zh: "這個星系叫 NGC 4698，離地球大約五千五百萬光年。", big: "55 MILLION", small: "light-years · NGC 4698 in Virgo" },
+      { en: "In most spiral galaxies, the center and the flat disk spin in the same direction.", zh: "在大多數螺旋星系中，中心和扁平的盤面朝同一個方向旋轉。", big: "🌀", small: "center and disk spin together" },
+      { en: "But in this galaxy, the center is tilted and spins at a right angle to the disk.", zh: "但這個星系的中心是傾斜的，旋轉方向和盤面成直角。", big: "↻ 90°", small: "the center spins sideways" },
+      { en: "Astronomers know of only a few spiral galaxies like this, so it is very rare.", zh: "天文學家只知道少數幾個像這樣的螺旋星系，所以非常罕見。", big: "VERY RARE", small: "only a handful known" },
+      { en: "Scientists think it may have joined together with a smaller galaxy long ago.", zh: "科學家認為它可能很久以前和一個較小的星系合併過。", big: "💥 MERGER?", small: "a hydrogen 'tail' is a clue" }
+    ],
+    words: [
+      { w: "unusual", pos: "adj.", zh: "不尋常的；特別的", ex: "It is unusual to see snow in Taipei." },
+      { w: "direction", pos: "n.", zh: "方向", ex: "Which direction is the train station?" },
+      { w: "angle", pos: "n.", zh: "角度", ex: "Take the photo from a different angle." },
+      { w: "rare", pos: "adj.", zh: "罕見的；稀有的", ex: "This bird is very rare in Taiwan." }
     ],
     src: "NASA / ScienceDaily"
-  },
-  {
-    id: "wood", tag: "SCIENCE", icon: "🪵",
-    title: "Scientists Turn Wood into a Clear, Strong Material",
-    zh: "科學家把木頭變成透明又堅固的材料",
-    date: "Dec 23, 2026",
-    sents: [
-      { en: "Scientists in Sweden have turned ordinary wood into a clear, bendable material.", zh: "瑞典科學家把普通的木頭變成透明、可彎曲的材料。" },
-      { en: "They started with balsa, a very light wood often used in model airplanes.", zh: "他們用輕木做實驗，這是一種常用來做模型飛機的超輕木材。", big: "BALSA 🪵", small: "a light wood used in model planes" },
-      { en: "Chemical baths removed parts of the wood until only its cellulose skeleton was left.", zh: "化學溶液去除木頭的部分成分，最後只剩下纖維素骨架。", big: "CELLULOSE", small: "the wood's natural skeleton" },
-      { en: "After drying in the air, it became a thin, transparent film.", zh: "在空氣中乾燥後，它變成一層薄薄的透明薄膜。", big: "🔍 TRANSPARENT", small: "a thin, clear film" },
-      { en: "For its weight, the new material is about as strong as aluminum and much stronger than many plastics.", zh: "以重量來說，這種新材料和鋁差不多堅固，比很多塑膠堅固得多。", big: "≈ ALUMINUM 💪", small: "strength for its weight" },
-      { en: "It is still only made in the lab, but one day it could replace some plastics.", zh: "它目前還只能在實驗室製造，但有一天可能取代部分塑膠。", big: "🌱 vs PLASTIC", small: "still a lab experiment · Linköping University" }
-    ],
-    words: [
-      { w: "ordinary", pos: "adj.", zh: "普通的", ex: "It was just an ordinary day at school." },
-      { w: "material", pos: "n.", zh: "材料", ex: "This bag is made of a strong material." },
-      { w: "transparent", pos: "adj.", zh: "透明的", ex: "The box is transparent, so you can see inside." },
-      { w: "replace", pos: "v.", zh: "取代；更換", ex: "We need to replace the old light bulb." }
-    ],
-    src: "Linköping University / ScienceDaily"
   }
 ];
