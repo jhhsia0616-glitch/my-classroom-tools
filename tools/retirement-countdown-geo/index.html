@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>啟文老師的退休倒數</title>
+<meta name="description" content="2027 年 2 月 1 日，背起行囊，走出課本。點開看還剩幾天。">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="啟文老師的退休倒數">
+<meta property="og:description" content="2027 年 2 月 1 日，背起行囊，走出課本。點開看還剩幾天。">
+<meta property="og:url" content="https://jhhsia0616-glitch.github.io/my-classroom-tools/tools/retirement-countdown-geo/">
+<meta property="og:image" content="https://jhhsia0616-glitch.github.io/my-classroom-tools/tools/retirement-countdown-geo/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: light; --ink: #17394a; --ground: #1d4b40; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; min-height: 100%; overflow-x: clip; color: var(--ink);
+  font: 500 16px/1.5 "Noto Sans TC", "PingFang TC", sans-serif;
+  background: linear-gradient(#f6b48a, #ffe3b5 55%);
+}
+header { margin-block: auto; text-align: center; padding: max(22px, env(safe-area-inset-top)) 16px 0; }
+h1 { margin: 0; font: 700 clamp(28px, 8.4vw, 52px)/1.1 "LXGW WenKai TC", "BiauKai", "Kaiti TC", serif; }
+header p { margin: 8px 0 0; font-weight: 700; font-size: 17px; }
+#stage { flex: 1 1 0; min-height: 270px; max-height: 126vw; width: 100%; display: block; margin-top: -6px; }
+#stage .num { font-family: Fredoka, "Arial Rounded MT Bold", sans-serif; font-weight: 600; }
+#stage .kai { font-family: "LXGW WenKai TC", "BiauKai", "Kaiti TC", serif; font-weight: 700; }
+#desk { position: relative; margin-top: -2px; background: var(--ground) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='260' fill='none' stroke='%232b6254' stroke-width='2'%3E%3Cpath d='M0 60Q150 10 300 60T600 60M0 100Q150 40 300 100T600 100M0 145Q150 75 300 145T600 145M0 190Q150 115 300 190T600 190M0 235Q150 160 300 235T600 235'/%3E%3C/svg%3E") center top; color: #fff; padding: 4px 16px max(20px, env(safe-area-inset-bottom)); text-align: center; }
+#hms { display: flex; justify-content: center; gap: 22px; }
+#hms b { font: 600 40px/1.1 Fredoka, "Arial Rounded MT Bold", sans-serif; font-variant-numeric: tabular-nums; display: inline-block; min-width: 1.3em; }
+#hms span { font-size: 15px; }
+#line { margin: 8px auto 14px; font-size: 17px; font-weight: 700; }
+#btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+#btns > * {
+  min-height: 48px; padding: 0 22px; border-radius: 24px; border: 2px solid #fff; cursor: pointer;
+  font: 700 16px "Noto Sans TC", "PingFang TC", sans-serif; display: inline-flex; align-items: center; text-decoration: none;
+}
+#share { background: #fff; color: #1d4b40; }
+#copy { background: transparent; color: #fff; }
+#btns > :focus-visible { outline: 3px solid #ffd75e; outline-offset: 3px; }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.done #hms { display: none; }
+/* 截預覽圖用：index.html?og */
+.og #desk { display: none; }
+.og header { padding-top: 22px; }
+.og #stage { max-height: none; margin: -50px 0 -4px; }
+.og h1 { font-size: 64px; }
+.og header p { font-size: 26px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">啟文老師的退休倒數</h1>
+  <p>2027 年 2 月 1 日（一）榮退</p>
+</header>
+
+<svg id="stage" viewBox="-700 -90 3000 710" preserveAspectRatio="xMidYMax slice" role="img" aria-label="山頂上的地球儀，上面顯示距離退休的天數">
+  <defs>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c98f93"/><stop offset="1" stop-color="#f3c3a4"/></linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6f7f98"/><stop offset="1" stop-color="#b9a5a8"/></linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2f6468"/><stop offset="1" stop-color="#5d8f86"/></linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffdf85"/><stop offset="1" stop-color="#cf9130"/></linearGradient>
+    <radialGradient id="ocean" cx=".35" cy=".3" r=".8"><stop stop-color="#1f719f"/><stop offset="1" stop-color="#0e4266"/></radialGradient>
+    <clipPath id="ball"><circle cx="800" cy="330" r="178"/></clipPath>
+  </defs>
+  <!-- 日出、遠山、雲海、近山 -->
+  <circle cx="1030" cy="190" r="74" fill="#fff4d2"/>
+  <path d="M-700 330 L-520 210 L-430 250 L-260 130 L-150 215 L-40 170 L120 290 L260 190 L350 235 L480 120 L560 175 L640 140 L800 270 L960 200 L1100 255 L1230 140 L1330 205 L1450 110 L1580 225 L1720 160 L1880 270 L2050 170 L2300 300 V620 H-700Z" fill="url(#far)"/>
+  <path d="M-700 400 L-560 310 L-420 360 L-230 235 L-90 330 L60 270 L230 370 L400 250 L470 290 L560 225 L700 330 L900 360 L1060 280 L1150 325 L1290 215 L1370 262 L1430 235 L1600 360 L1780 270 L1950 350 L2120 290 L2300 380 V620 H-700Z" fill="url(#mid)"/>
+  <g fill="#fff3e2"><path d="M-700 440 Q-600 395 -500 425 Q-400 380 -290 420 Q-160 385 -60 425 Q60 390 170 422 Q290 380 400 420 Q520 385 640 425 Q760 392 880 424 Q990 385 1110 420 Q1230 385 1340 424 Q1460 385 1580 420 Q1700 388 1810 424 Q1930 385 2050 420 Q2180 390 2300 425 V620 H-700Z"/></g>
+  <path d="M-700 520 L-520 440 L-380 485 L-200 420 L-20 500 L180 440 L330 490 L480 455 L620 510 L980 505 L1130 450 L1270 495 L1420 425 L1600 500 L1800 435 L1980 495 L2130 450 L2300 510 V620 H-700Z" fill="url(#near)"/>
+  <path d="M-700 548 Q0 520 800 526 T2300 548 V620 H-700Z" fill="#1d4b40"/>
+  <path d="M-700 548 Q0 520 800 526 T2300 548 V558 Q1500 532 800 536 T-700 558Z" fill="#3d7a5f"/>
+  <!-- 山頂石碑 -->
+  <ellipse cx="588" cy="560" rx="76" ry="9" fill="#123229"/>
+  <path d="M534 560 L540 420 Q544 398 566 396 L612 394 Q634 396 637 420 L645 560Z" fill="#d9d2c4"/>
+  <path d="M618 394 Q634 398 637 420 L645 560 H622Z" fill="#a89f8f"/>
+  <g class="kai" fill="#9c2f1f" text-anchor="middle"><text x="570" y="446" font-size="38">玉</text><text x="570" y="490" font-size="38">山</text></g>
+  <text class="num" x="578" y="528" font-size="25" fill="#9c2f1f" text-anchor="middle">3952</text>
+  <!-- 登山背包 -->
+  <ellipse cx="1016" cy="562" rx="66" ry="9" fill="#123229"/>
+  <rect x="962" y="424" width="108" height="30" rx="15" fill="#2f7f92"/><circle cx="1055" cy="439" r="9" fill="#cfeaea"/>
+  <path d="M966 560 Q956 470 984 452 H1048 Q1076 470 1068 560Z" fill="#e2632f"/>
+  <path d="M1046 452 Q1076 470 1068 560 H1046Z" fill="#b84719"/>
+  <path d="M968 478 Q1016 512 1070 478 L1066 456 Q1016 440 972 456Z" fill="#c9501f"/>
+  <rect x="990" y="514" width="54" height="38" rx="7" fill="#f28a52"/><rect x="1011" y="488" width="11" height="22" rx="3" fill="#ffdf85"/>
+  <!-- 地球儀 -->
+  <ellipse cx="800" cy="566" rx="130" ry="11" fill="#123229"/>
+  <path d="M784 524 H816 L826 546 H774Z" fill="#cf9130"/><path d="M706 566 Q716 542 762 542 H838 Q884 542 894 566Z" fill="#7b4325"/><path d="M838 542 Q884 542 894 566 H850Z" fill="#5a2c14"/>
+  <g transform="rotate(23.5 800 330)"><rect x="790" y="106" width="20" height="30" rx="6" fill="#b87a22"/><circle cx="800" cy="104" r="13" fill="url(#brass)"/></g>
+  <circle cx="800" cy="330" r="206" fill="url(#brass)"/>
+  <circle cx="800" cy="330" r="178" fill="url(#ocean)"/>
+  <path id="grat" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="1.5"/>
+  <path id="land" fill="#2c8268"/>
+  <path clip-path="url(#ball)" d="M800 152 A178 178 0 0 1 800 508 A230 230 0 0 0 800 152Z" fill="#06263e" opacity=".22"/>
+  <g id="ticks"></g>
+  <g id="hand"><path d="M800 158 L787 132 H813Z" fill="#d93a2b"/></g>
+  <text id="top" class="kai" x="800" y="256" text-anchor="middle" font-size="36" fill="#fff">還有</text>
+  <text id="days" class="num" x="800" y="382" text-anchor="middle" font-size="144" fill="#fff">–</text>
+  <text id="unit" class="kai" x="800" y="438" text-anchor="middle" font-size="42" fill="#fff">天</text>
+</svg>
+
+<section id="desk">
+  <div id="hms"><span><b id="h">–</b> 時</span><span><b id="m">–</b> 分</span><span><b id="s">–</b> 秒</span></div>
+  <div id="line"><span id="zh"></span></div>
+  <div id="btns">
+    <a id="share" href="#" target="_blank" rel="noopener">分享到 LINE</a>
+    <button id="copy" type="button">複製連結</button>
+  </div>
+</section>
+<canvas id="confetti"></canvas>
+
+<script src="land.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script>
+{
+/* ===== 要改的都在這裡 ===== */
+const TITLE = "啟文老師的退休倒數";                          // 改這裡時，上面 head 的 title、og:title 也要改
+const TARGET = new Date("2027-02-01T00:00:00+08:00");  // 台灣時間
+const LINES = [                                         // 每天換一句
+  "課本裡的山，這次換你親自去爬。",
+  "板塊會移動，我們的感謝不會。",
+  "不用再算時差，睡到自然醒就好。",
+  "比例尺一比一的世界，等你出發。",
+  "明日天氣：晴，適合出遊。",
+  "你教我們看地圖，現在換你走地圖。",
+  "下一站的座標，由你決定。",
+];
+/* ========================= */
+
+const $ = id => document.getElementById(id);
+const og = location.search === "?og";
+const DAY = 864e5;
+const url = location.origin + location.pathname;
+$("title").textContent = document.title = TITLE;
+
+$("ticks").innerHTML = Array.from({ length: 60 }, (_, i) =>
+  `<rect x="${i % 5 ? 798.5 : 797}" y="${i % 5 ? 134 : 129}" width="${i % 5 ? 3 : 6}" height="${i % 5 ? 11 : 18}" rx="1.5" fill="#6b3d12" transform="rotate(${i * 6} 800 330)"/>`).join("");
+
+let finished = false;
+function tick() {
+  const now = Date.now(), left = TARGET - now;
+  const done = left <= 0;
+  const sec = Math.max(0, Math.ceil(left / 1000));
+  const d = Math.floor(sec / 86400);
+  const dayNo = Math.floor((now + 8 * 36e5) / DAY);     // 台灣日期
+  $("hand").setAttribute("transform", `rotate(${new Date(now).getSeconds() * 6} 800 330)`);
+
+  let msg;
+  if (og) {
+    $("top").textContent = "退休日"; $("days").textContent = "2/1"; $("unit").textContent = "倒數中";
+    return;
+  }
+  if (done) {
+    $("top").textContent = "下課了！"; $("days").textContent = "0"; $("unit").textContent = "退休快樂";
+    $("zh").textContent = "辛苦了，世界這麼大，慢慢走、慢慢看。";
+    msg = "啟文老師今天起正式退休，一起來說聲退休快樂！";
+    if (!finished) { finished = true; document.body.classList.add("done"); party(); }
+  } else {
+    $("days").textContent = d;
+    $("h").textContent = String(Math.floor(sec / 3600) % 24).padStart(2, "0");
+    $("m").textContent = String(Math.floor(sec / 60) % 60).padStart(2, "0");
+    $("s").textContent = String(sec % 60).padStart(2, "0");
+    $("zh").textContent = LINES[dayNo % LINES.length];
+    msg = d ? `${TITLE}：還有 ${d} 天！` : `${TITLE}：最後不到 24 小時！`;
+  }
+  const mobile = /Android|iPhone|iPad|Line\//i.test(navigator.userAgent);
+  $("share").href = mobile
+    ? "https://line.me/R/share?text=" + encodeURIComponent(msg + "\n" + url)
+    : "https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(url);
+}
+
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(url); $("copy").textContent = "已複製"; }
+  catch { prompt("請長按複製連結", url); }
+  setTimeout(() => $("copy").textContent = "複製連結", 2000);
+};
+
+function party() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("confetti"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const colors = ["#d93a2b", "#ffd75e", "#fff", "#1b6f80"];
+  const bits = Array.from({ length: 120 }, (_, i) => ({ x: Math.random() * c.width, y: -Math.random() * c.height, v: 2 + Math.random() * 3, r: Math.random() * 6, c: colors[i % 4] }));
+  const end = Date.now() + 12000;
+  (function draw() {
+    x.clearRect(0, 0, c.width, c.height);
+    const over = Date.now() > end;
+    let alive = false;
+    for (const b of bits) {
+      b.y += b.v; b.r += 0.06;
+      if (b.y > c.height && !over) b.y = -20;
+      if (b.y < c.height) alive = true;
+      x.save(); x.translate(b.x + Math.sin(b.r) * 14, b.y); x.rotate(b.r); x.fillStyle = b.c; x.fillRect(-5, -8, 10, 16); x.restore();
+    }
+    if (alive) requestAnimationFrame(draw);
+  })();
+}
+
+/* 地球儀：一分鐘轉一圈，每分鐘 0 秒時台灣所在的經度轉到正面 */
+function globe() {
+  if (!window.d3 || !d3.geoOrthographic) return;        // 地圖程式載入失敗時，倒數照常
+  const proj = d3.geoOrthographic().scale(178).translate([800, 330]).precision(0.6);
+  const path = d3.geoPath(proj).digits(1), grat = d3.geoGraticule().step([30, 30])();
+  const draw = () => {
+    const turn = still ? 0 : (Date.now() % 6e4) / 6e4 * 360;
+    proj.rotate([-121 + turn, -12]);
+    $("land").setAttribute("d", path(LAND) || ""); $("grat").setAttribute("d", path(grat));
+  };
+  const still = og || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  draw();
+  if (!still) setInterval(() => { if (!document.hidden) draw(); }, 50);
+}
+globe();
+
+if (og) document.body.classList.add("og");
+tick();
+setInterval(tick, 1000);
+}
+</script>
+</body>
+</html>
