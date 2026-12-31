@@ -16,6 +16,9 @@
   #cap{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);text-align:center;background:rgba(255,255,255,.92);border-radius:14px;padding:10px 22px;box-shadow:0 6px 20px rgba(0,0,0,.12);display:none;max-width:86vw}
   #cap b{display:block;font-size:clamp(16px,3.2vh,28px);color:#2b2f36}
   #cap span{display:block;font-size:clamp(12px,2.2vh,19px);color:#6a717b;margin-top:2px}
+  body.export #ui, body.export #note, body.export #tag{display:none !important}
+  body.export #cap{bottom:7%;padding:14px 34px;border-radius:18px}
+  body.export #cap b{font-size:46px} body.export #cap span{font-size:28px;margin-top:4px}
   #note{position:fixed;right:12px;bottom:10px;font-size:12px;color:#7a828c}
 </style>
 </head>
@@ -52,7 +55,9 @@ const CX = 17, CZ = 13.8 * DZ;                   // 大樓中心（置中用）
 
 /* ---------- 場景 ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const EXPORT = new URLSearchParams(location.search).has("export");   // 輸出影片用：隱藏按鈕、固定解析度
+renderer.setPixelRatio(EXPORT ? 1 : Math.min(devicePixelRatio, 2));
+if (EXPORT) document.body.classList.add("export");
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color("#eef1f4");
@@ -61,7 +66,7 @@ const camera = new THREE.PerspectiveCamera(38, 1, .5, 500);
 camera.position.set(-50, 30, 46);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 13, 0); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * .49;
-controls.autoRotate = true; controls.autoRotateSpeed = .6;
+controls.autoRotate = !EXPORT; controls.autoRotateSpeed = .6;
 window._v = { camera, controls };
 
 scene.add(new THREE.HemisphereLight("#ffffff", "#b9c2cc", 1.1));
@@ -311,6 +316,7 @@ function applyTour(t) {
   upper.visible = !open; f5.visible = open; mode = open ? "f5" : "all";
   const c = TOUR.find(([a, b]) => t >= a && t < b);
   capEl.style.display = c ? "block" : "none";
+  if (c) { const k = Math.min(1, (t - c[0]) / .35, (c[1] - t) / .35); capEl.style.opacity = k; capEl.style.transform = `translateX(-50%) translateY(${(1 - k) * 10}px)`; }
   if (c) { capEl.querySelector("b").textContent = c[2]; capEl.querySelector("span").textContent = c[3]; }
 }
 window.renderAt = t => { tour = { fixed: t }; tween = null; controls.autoRotate = false; applyTour(t); renderer.render(scene, camera); };   // 之後逐格輸出影片用

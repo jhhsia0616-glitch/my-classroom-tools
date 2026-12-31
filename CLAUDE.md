@@ -54,6 +54,7 @@
 - `tools/essay-compare/`：學測作文「原稿 vs 修改後」對照（老師在 Threads 看到日式對照儀表板想做；深綠＋米色明體版面，分頁：全部／文法／拼字・用字／句子／內容／寫得好，換分頁換大標題結論，點畫線處兩欄同步捲到同一處、底部顯示說明；原則是**只改錯、保留學生想法**，內容修改只為呼應題目；資料在 essays.js 的 ESSAYS 陣列（片段格式見檔頭註解），**學生作品一律匿名：不放姓名、班級、座號、原卷照片**；手機矮框改單欄切換）
 - `tools/retirement-countdown/`：同事退休倒數鐘（2027-02-01 台灣時間零點到期，書桌鬧鐘＋海景，附分享到 LINE／複製連結；時間到自動變「退休快樂」＋彩帶；標題、日期、每日一句在 index.html 的 TITLE／TARGET／LINES；LINE 預覽圖 og.png 是用 `index.html?og` 以 1200×630 截圖，改標題後要重截，head 的 og 標籤也要改；**公開網頁，稱呼只用老師指定的「Vanessa 老師」，不放全名、校名**）
 - `tools/retirement-countdown-geo/`：同事退休倒數鐘地理版（啟文老師，2027-02-01 到期；功能同 retirement-countdown，畫面換成玉山山頂的地球儀，一分鐘轉一圈；地圖輪廓在 land.js（Natural Earth 公有領域）＋ d3-geo；改標題、重截 og.png 的做法相同；**公開網頁，不放全名、校名**）
+- `tools/library-3d/`：圖資大樓 3D 穿越影片（three.js 白模，量體依 2008 設計圖推估、明志路立面依老師照片；「打開五樓」看英語情境教室 E 室；「播放導覽」36 秒鏡頭＋中英字幕（KEYS／TOUR，分鏡.md），export.py 用無頭 Chrome 逐格輸出、music.py 合成 120 BPM 配樂；**設計圖與建築師照片只當參考不進 repo；教室照片不能有學生**；輸出 out/ 不進版控）
 - `papermorph-books/`（**不進版控**）：用 Papermorph skill（`/papermorph`，裝在 `.claude/skills/papermorph/`）把課本 PDF 做成動畫課；課本有版權、只給班上用，整個資料夾和 `*.pdf` 都 gitignore；目前有 `kyoto-l05`（L5 Kyoto，金閣寺段已定稿，其他段在 `books/kyoto-l05/chapters.md`）；預覽從 repo 根目錄跑 `python3 .claude/skills/papermorph/scripts/serve.py 8765 papermorph-books/site`
 
 ## 工作注意事項
