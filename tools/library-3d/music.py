@@ -1,7 +1,8 @@
 """圖資大樓穿越影片配樂（程式合成，無第三方錄音）：D 大調 120 BPM，明亮輕快。
-120 BPM 一拍 0.5 秒，分鏡的轉折（5／11／17／20.5／23／31／34 秒）都剛好落在拍點上：
-0–5 林蔭道：鋼琴分解和弦＋鋪底；5 秒起加輕鼓；17 秒往上升、20.5 秒掀開屋頂一記咻聲；
-23 秒進教室一陣鈴聲閃光；31 秒拉遠；34 秒收在主和弦＋鐘聲，36 秒前淡出。
+120 BPM 一拍 0.5 秒，分鏡的轉折都落在拍點上：
+0–5 林蔭道：鋼琴分解和弦＋鋪底；5 秒起加輕鼓；17 秒往上升、20.5 秒掀開三樓一記咻聲；
+25.5 秒降進圖書館一串低音鈴；31.5 秒升起、33.5 秒掀開五樓；37 秒進教室一陣鈴聲閃光；
+42.5 秒拉遠；46 秒收在主和弦＋鐘聲，48 秒前淡出。
 用法：~/.local-venvs/cinetic/bin/python music.py → out/score.wav
 """
 import os, wave
@@ -9,7 +10,7 @@ import numpy as np
 from scipy.signal import lfilter, butter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SR, BEAT, LEN = 48000, .5, 36.0
+SR, BEAT, LEN = 48000, .5, 48.0
 N = int(SR * LEN)
 L = np.zeros(N); R = np.zeros(N)
 rng = np.random.default_rng(7)
@@ -60,7 +61,7 @@ def whoosh(d=1.4, rise=True):
 D, A, Bm, G = [62, 66, 69], [61, 64, 69], [59, 62, 66], [59, 62, 67]
 ROOT = {id(D): 50, id(A): 45, id(Bm): 47, id(G): 43}
 PROG = [D, A, Bm, G]
-bars = int(34 / 2)
+bars = int(46 / 2)
 for b in range(bars):
     t0 = b * 2; ch = PROG[b % 4]; r = ROOT[id(ch)]
     add(t0, pad([n - 12 for n in ch] + [ch[0]], 2.4), 1., 0)
@@ -68,26 +69,29 @@ for b in range(bars):
     arp = [ch[0], ch[1], ch[2], ch[1] + 12, ch[2], ch[1], ch[0] + 12, ch[2]]
     for i, m in enumerate(arp):
         g = .55 if t0 < 5 else .7
-        add(t0 + i * BEAT / 2, piano(m + 12 * (t0 >= 23 and t0 < 31)), g, -.3 + .6 * (i % 2))
+        add(t0 + i * BEAT / 2, piano(m + 12 * (t0 >= 36 and t0 < 44)), g, -.3 + .6 * (i % 2))
     if t0 >= 5:   # 低音＋鼓
         for k in range(4):
             add(t0 + k * BEAT, bass(r if k % 2 == 0 else r + 12), .9)
             add(t0 + k * BEAT, kick(), .8 if k % 2 == 0 else .45)
             add(t0 + k * BEAT + BEAT / 2, hat(), 1, .4)
             if k % 2 == 1: add(t0 + k * BEAT, snap(), 1, -.1)
-    if 11 <= t0 < 17 or 23 <= t0 < 31:   # 副旋律：木琴般高音
+    if 11 <= t0 < 17 or 22 <= t0 < 30 or 36 <= t0 < 44:   # 副旋律：木琴般高音
         mel = [ch[2] + 12, ch[1] + 12, ch[2] + 12, ch[0] + 24]
         for k, m in enumerate(mel): add(t0 + k * BEAT, bell(m, 1.0), .5, .35)
 
 # ---------- 轉折音效 ----------
 for i in range(16): add(17 + i * .22, hat(.04), .6 + i * .05, -.5 + i / 16)     # 17–20.5 往上升
-add(19.2, whoosh(1.4, True), 1.2)                                               # 掀開屋頂
+add(19.2, whoosh(1.4, True), 1.2)                                               # 掀開三樓
 add(20.5, bell(86, 3), .8, .3); add(20.5, bell(81, 3), .6, -.3)
-for i, m in enumerate([86, 90, 93, 98, 93, 98]): add(23 + i * .08, bell(m, 1.5), .45, -.4 + i * .16)   # 進教室的鈴聲閃光
-add(30.6, whoosh(1.2, False), .9)                                              # 拉遠
-# 結尾：34 秒主和弦＋鐘聲
-for m in [38, 50, 62, 66, 69, 74]: add(34, piano(m, 2.0), .8)
-add(34, pad([50, 57, 62, 66], 2.0), 1.2); add(34, bell(86, 2.0), .7); add(34, kick(), .9)
+for i, m in enumerate([74, 78, 81, 86]): add(25.5 + i * .12, bell(m, 1.8), .4, .3 - i * .2)   # 降進圖書館
+add(31.4, whoosh(1.3, True), 1.0)                                              # 升起往五樓
+add(33.5, bell(86, 3), .7, .3); add(33.5, bell(81, 3), .5, -.3)
+for i, m in enumerate([86, 90, 93, 98, 93, 98]): add(37 + i * .08, bell(m, 1.5), .45, -.4 + i * .16)   # 進教室的鈴聲閃光
+add(42.6, whoosh(1.2, False), .9)                                              # 拉遠
+# 結尾：46 秒主和弦＋鐘聲
+for m in [38, 50, 62, 66, 69, 74]: add(46, piano(m, 2.0), .8)
+add(46, pad([50, 57, 62, 66], 2.0), 1.2); add(46, bell(86, 2.0), .7); add(46, kick(), .9)
 
 # ---------- 混音輸出 ----------
 fade = np.ones(N); fs = int(1.2 * SR); fade[-fs:] = np.linspace(1, 0, fs) ** 2

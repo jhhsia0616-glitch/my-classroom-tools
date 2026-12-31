@@ -9,7 +9,7 @@ import os, sys, subprocess, time
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FPS, W, H, LEN = 30, 1920, 1080, 36
+FPS, W, H, LEN = 30, 1920, 1080, 48
 full = len(sys.argv) < 2
 t0 = 0 if full else float(sys.argv[1])
 t1 = LEN if full or len(sys.argv) < 3 else float(sys.argv[2])
