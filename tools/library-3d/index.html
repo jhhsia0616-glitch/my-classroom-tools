@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圖資大樓 3D｜英語情境教室</title>
+<style>
+  html,body{margin:0;height:100%;background:#eef1f4;overflow:hidden;font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+  canvas{display:block}
+  #ui{position:fixed;left:14px;top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  #ui button{font:600 14px/1 inherit;padding:9px 14px;border-radius:999px;border:1px solid #c9ced6;background:#fff;color:#333;cursor:pointer}
+  #ui button.on{background:#ff7a59;border-color:#ff7a59;color:#fff}
+  #tag{position:fixed;transform:translate(-50%,-100%);pointer-events:none;background:#fff;border:2px solid #ff7a59;border-radius:10px;padding:6px 10px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap}
+  #tag b{display:block;font-size:15px;color:#d9482b}
+  #tag span{font-size:12px;color:#555}
+  #cap{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);text-align:center;background:rgba(255,255,255,.92);border-radius:14px;padding:10px 22px;box-shadow:0 6px 20px rgba(0,0,0,.12);display:none;max-width:86vw}
+  #cap b{display:block;font-size:clamp(16px,3.2vh,28px);color:#2b2f36}
+  #cap span{display:block;font-size:clamp(12px,2.2vh,19px);color:#6a717b;margin-top:2px}
+  #note{position:fixed;right:12px;bottom:10px;font-size:12px;color:#7a828c}
+</style>
+</head>
+<body>
+<div id="ui">
+  <button id="bAll" class="on">整棟大樓</button>
+  <button id="b5">打開五樓</button>
+  <button id="bSpin">自動旋轉</button>
+  <button id="bTour">▶ 播放導覽</button>
+</div>
+<div id="cap"><b></b><span></span></div>
+<div id="tag"><b>英語情境教室</b><span>English Situational Classroom・5F</span></div>
+<div id="note">白模 v3：明志路立面依老師提供的照片</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+/* ---------- 座標：依五樓平面圖描點（圖上 14.65 px = 1 m），x 朝北、z 朝東（明志路） ---------- */
+const PX = 14.65, OX = 48, OY = 28, DZ = .8;   // DZ：東西向縮窄（老師覺得太寬）
+const P = (x, y) => new THREE.Vector2((x - OX) / PX, (y - OY) / PX * DZ);
+const FOOT = [[48,28],[440,128],[425,255],[545,262],[530,345],[520,432],[95,432],[95,132],[48,132]].map(([x,y]) => P(x,y));
+const ROOMS = {   // 五樓隔間（原始設計：A 校史室、B/C 小房間、D/E 視聽教室）
+  A: [[205,95],[425,135],[410,255],[192,222]],
+  B: [[95,75],[185,92],[172,195],[95,195]],
+  C: [[95,202],[168,202],[168,282],[95,282]],
+  D: [[95,292],[205,292],[205,414],[95,414]],
+  E: [[228,292],[372,300],[372,426],[228,426]],
+  WC: [[378,300],[452,305],[452,426],[378,426]],
+  ST: [[458,330],[520,335],[520,432],[458,432]],
+};
+const FH = 4.2, FLOORS = 6;                 // 每層 4.2 m、地上六層（老師覺得太矮胖）
+const CX = 17, CZ = 13.8 * DZ;                   // 大樓中心（置中用）
+
+/* ---------- 場景 ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color("#eef1f4");
+scene.fog = new THREE.Fog("#eef1f4", 90, 220);
+const camera = new THREE.PerspectiveCamera(38, 1, .5, 500);
+camera.position.set(-50, 30, 46);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 13, 0); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * .49;
+controls.autoRotate = true; controls.autoRotateSpeed = .6;
+window._v = { camera, controls };
+
+scene.add(new THREE.HemisphereLight("#ffffff", "#b9c2cc", 1.1));
+const sun = new THREE.DirectionalLight("#ffffff", 1.6);
+sun.position.set(-40, 60, 30); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45 });
+scene.add(sun);
+
+const WHITE = new THREE.MeshStandardMaterial({ color: "#f7f7f5", roughness: .9 });
+const SLAB = new THREE.MeshStandardMaterial({ color: "#d9dde2", roughness: .9 });
+const GLASS = new THREE.MeshStandardMaterial({ color: "#8fd3e0", roughness: .15, metalness: .1, transparent: true, opacity: .55 });
+const DARK = new THREE.MeshStandardMaterial({ color: "#4a5260", roughness: .8 });
+const CORAL = new THREE.MeshStandardMaterial({ color: "#ff7a59", roughness: .6, emissive: "#ff7a59", emissiveIntensity: .15 });
+const GRASS = new THREE.MeshStandardMaterial({ color: "#cfe3c4", roughness: 1 });
+const ROAD = new THREE.MeshStandardMaterial({ color: "#c8ccd2", roughness: 1 });
+
+const root = new THREE.Group(); root.position.set(-CX, 0, -CZ); scene.add(root);
+const shapeOf = (pts) => { const s = new THREE.Shape(); pts.forEach((p, i) => i ? s.lineTo(p.x, p.y) : s.moveTo(p.x, p.y)); return s; };
+function prism(pts, h, mat, y0 = 0) {   // 平面多邊形往上長 h（平面 x→世界 x、平面 y→世界 z）
+  const g = new THREE.ExtrudeGeometry(shapeOf(pts), { depth: h, bevelEnabled: false });
+  g.rotateX(Math.PI / 2); g.translate(0, y0 + h, 0);
+  const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
+}
+function edges(mesh, color = "#9aa3ad") {
+  const l = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 20), new THREE.LineBasicMaterial({ color }));
+  l.position.copy(mesh.position); return l;
+}
+const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
+
+/* ---------- 地面：校內（西側）比明志路高約一層 ---------- */
+const ground = new THREE.Group(); root.add(ground);
+ground.add(box(140, .2, 70, GRASS, 17, FH - .1, -28));        // 校園側（高一層，2F 出入口）
+ground.add(box(140, .2, 82, ROAD, 17, -.1, 47.6));               // 明志路側
+ground.add(box(140, FH, .6, SLAB, 17, FH / 2, 6.6));           // 高低差擋土牆（約略位置）
+
+/* ---------- 量體（依明志路照片）：主方盒 6 層、南側退縮側翼 5 層、西南樓梯塔 6 層 ---------- */
+const STONE = new THREE.MeshStandardMaterial({ color: "#dcd2c3", roughness: .95 });
+const STONE2 = new THREE.MeshStandardMaterial({ color: "#cfc4b3", roughness: .95 });
+const SLIT = new THREE.MeshStandardMaterial({ color: "#6d7782", roughness: .4 });
+const LED = new THREE.MeshStandardMaterial({ color: "#e6f4ea", emissive: "#cfeedd", emissiveIntensity: .5 });
+const SHOP = new THREE.MeshStandardMaterial({ color: "#f3e9d2", emissive: "#f6dfae", emissiveIntensity: .35, roughness: .3 });
+const MAIN  = [[228,74],[440,128],[425,255],[545,262],[530,345],[520,432],[228,432]].map(([x,y]) => P(x,y));
+const MAIN1 = [[228,74],[440,128],[425,255],[545,262],[530,345],[520,416],[228,416]].map(([x,y]) => P(x,y));   // 一樓玻璃店面往內退
+const WING  = [[95,40],[228,74],[228,414],[95,414]].map(([x,y]) => P(x,y));                                      // 南側側翼（往後退、矮一層）
+const STAIR = [[48,28],[95,40],[95,132],[48,132]].map(([x,y]) => P(x,y));
+const FOOT5 = [[48,28],[440,128],[425,255],[545,262],[530,345],[520,432],[228,432],[228,414],[95,414],[95,132],[48,132]].map(([x,y]) => P(x,y));
+
+const lower = new THREE.Group(); root.add(lower);   // 1–4F：一直顯示
+const shell5 = new THREE.Group(); root.add(shell5); // 5F：只有外牆（打開時看得到裡面）
+const upper = new THREE.Group(); root.add(upper);   // 6F＋屋頂：打開五樓時隱藏
+const add = (grp, m, line = true) => { grp.add(m); if (line) grp.add(edges(m, "#a89f92")); return m; };
+const groupAt = y => y >= 5 * FH - .01 ? upper : y >= 4 * FH - .01 ? shell5 : lower;
+function span(w, d, mat, x, y0, y1, z) {   // 直條元件：跨過 5F/6F 時切成兩段，打開五樓才不會凸出來
+  const cut = 5 * FH;
+  if (y0 < cut && y1 > cut) { lower.add(box(w, cut - y0, d, mat, x, (y0 + cut) / 2, z)); upper.add(box(w, y1 - cut, d, mat, x, (cut + y1) / 2, z)); }
+  else groupAt(y0).add(box(w, y1 - y0, d, mat, x, (y0 + y1) / 2, z));
+}
+
+add(lower, prism(MAIN1, FH, STONE2, 0));
+add(lower, prism(MAIN, 3 * FH, STONE, FH));
+add(lower, prism(WING, 4 * FH, STONE, 0));
+add(lower, prism(STAIR, 4 * FH, STONE, 0));
+// 5F 外牆（薄牆圍一圈，沒有頂蓋）
+for (let i = 0; i < FOOT5.length; i++) {
+  const a = FOOT5[i], b = FOOT5[(i + 1) % FOOT5.length], len = a.distanceTo(b);
+  const cx = FOOT5.reduce((s, v) => s + v.x, 0) / FOOT5.length, cz = FOOT5.reduce((s, v) => s + v.y, 0) / FOOT5.length;
+  let nx = -(b.y - a.y) / len, nz = (b.x - a.x) / len; const mx = (a.x + b.x) / 2, mz = (a.y + b.y) / 2;
+  if ((cx - mx) * nx + (cz - mz) * nz < 0) { nx = -nx; nz = -nz; }          // 牆往內縮，不要凸出立面
+  const w = box(len, FH, .3, STONE, mx + nx * .17, 4 * FH + FH / 2, mz + nz * .17);
+  w.rotation.y = -Math.atan2(b.y - a.y, b.x - a.x); shell5.add(w);
+}
+add(upper, prism(MAIN, FH + 1.0, STONE, 5 * FH));            // 6F＋女兒牆
+add(upper, prism(STAIR, FH + 1.0, STONE, 5 * FH));
+add(upper, prism(WING, .9, STONE, 5 * FH));                   // 側翼屋頂女兒牆
+const MACH = [[458,300],[530,300],[525,432],[458,432]].map(([x,y]) => P(x,y));
+add(upper, prism(MACH, 3.4, STONE2, 6 * FH + 1.0));          // 頂樓機房
+{ const z = P(0,432).y + .05; for (let i = 0; i < 7; i++) upper.add(box(P(520,0).x - P(462,0).x, .12, .1, DARK, (P(462,0).x + P(520,0).x) / 2, 6 * FH + 1.6 + i * .4, z)); }  // 機房百葉
+
+/* 一樓明志路側：往內退的整排玻璃店面 */
+{ const z = P(0,416).y + .06, x0 = P(240,0).x, x1 = P(510,0).x, n = 6;
+  for (let i = 0; i < n; i++) { const w = (x1 - x0) / n; lower.add(box(w - .25, FH - .6, .08, SHOP, x0 + w * (i + .5), (FH - .6) / 2 + .1, z)); }
+  lower.add(box(P(520,0).x - P(228,0).x, .5, 1.2, STONE, (P(228,0).x + P(520,0).x) / 2, -.05, P(0,432).y + 1.5)); }   // 前面花台
+
+/* 明志路主立面：成組的高細窗＋淡綠 LED 燈條＋石板分割線（2F–6F） */
+{ const zf = P(0,432).y + .04, X = t => P(228 + t * (520 - 228), 0).x;
+  const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(11);
+  const cols = [.06,.1,.17,.24,.3,.36,.43,.5,.55,.62,.68,.74,.8,.86];
+  for (const c of cols) {
+    let y = FH + .4 + rnd() * 1.5;
+    while (y < 6 * FH - 1) {
+      const h = 2.6 + rnd() * 3.6, top = Math.min(y + h, 6 * FH - .3);
+      span(.4, .1, SLIT, X(c), y, top, zf);
+      y = top + 1.6 + rnd() * 3.5;
+    }
+    if (rnd() < .75) { const y0 = FH + 2 + rnd() * 8, h = 3 + rnd() * 6, y1 = Math.min(y0 + h, 6 * FH - .3);   // LED 燈條
+      span(.12, .1, LED, X(c) + .55, y0, y1, zf + .01); }
+  }
+  const lines = [];
+  for (let y = FH + 1.4; y < 6 * FH + 1; y += 1.4) lines.push(X(0), y, zf + .02, X(1), y, zf + .02);
+  for (let t = 0; t <= 1.001; t += 1 / 18) lines.push(X(t), FH, zf + .02, X(t), 6 * FH + 1, zf + .02);
+  const lm = new THREE.LineBasicMaterial({ color: "#c2b6a4" }), cut = 5 * FH, lo = [], hi = [];
+  for (let i = 0; i < lines.length; i += 6) {            // 分成 5F 以下／6F 以上，打開五樓時上半段跟著隱藏
+    const [x1, y1, z1, x2, y2, z2] = lines.slice(i, i + 6);
+    if (y1 === y2) (y1 < cut ? lo : hi).push(x1, y1, z1, x2, y2, z2);
+    else { lo.push(x1, y1, z1, x2, cut, z2); hi.push(x1, cut, z1, x2, y2, z2); }
+  }
+  for (const [arr, grp] of [[lo, root], [hi, upper]]) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(arr, 3)); grp.add(new THREE.LineSegments(g, lm)); }
+}
+/* 南側側翼：大方窗（照片左邊那段） */
+{ const zf = P(0,414).y + .04, X = t => P(95 + t * (228 - 95), 0).x;
+  for (let f = 1; f < 5; f++) for (const [t, w] of [[.25, 2.6], [.7, 3.4]]) {
+    const y = f * FH + 1.0 + (f % 2) * .3, h = 1.9;
+    groupAt(y).add(box(w, h, .1, GLASS, X(t), y + h / 2, zf));
+    groupAt(y).add(box(w + .3, .15, .3, STONE2, X(t), y - .05, zf + .1));
+  }
+}
+/* 北側轉角（樓梯間）：往內凹的直條＋每層小陽台欄杆 */
+{ const zf = P(0,432).y + .05, xa = P(468,0).x, xb = P(515,0).x;
+  span(xb - xa, .1, new THREE.MeshStandardMaterial({ color: "#a7a39b" }), (xa + xb) / 2, FH, 6 * FH, zf);
+  for (let f = 1; f < 6; f++) { const y = f * FH + .55;
+    groupAt(f * FH).add(box(xb - xa, .06, .06, DARK, (xa + xb) / 2, y + .5, zf + .35)); for (let k = 0; k <= 8; k++) groupAt(f * FH).add(box(.04, 1, .04, DARK, xa + (xb - xa) * k / 8, y, zf + .35)); }
+}
+/* 西北角玻璃帷幕：2–6F 一層層錯開往外凸 */
+{ const a = P(300,92), b = P(440,128), c = P(430,200);
+  for (let f = 1; f < FLOORS; f++) {
+    const off = [0, .8, .3, 1.1, .5, .9][f];
+    const pts = [a, b];
+    const grow = pts.map(v => new THREE.Vector2(v.x - .9 - off * .4, v.y - 1.1 - off));
+    const grp = f === 5 ? upper : f === 4 ? shell5 : lower;
+    const m = prism([grow[0], grow[1], pts[1], pts[0]], FH - .5, GLASS, f * FH + .1); grp.add(m, edges(m, "#5e8fa0"));
+    grp.add(prism([grow[0], grow[1], pts[1], pts[0]], .3, DARK, f * FH + FH - .4));
+  }
+}
+/* 西南樓梯塔：直條金屬格柵 */
+{ const p0 = P(48,28), p1 = P(95,40);
+  for (let i = 0; i <= 12; i++) { const t = i / 12, x = p0.x + (p1.x - p0.x) * t, z = p0.y + (p1.y - p0.y) * t;
+    for (let f = 0; f < FLOORS; f++) groupAt(f * FH).add(box(.12, FH, .35, DARK, x, f * FH + FH / 2, z - .3)); }
+}
+
+/* ---------- 五樓隔間與情境教室 ---------- */
+const f5 = new THREE.Group(); f5.visible = false; root.add(f5);
+const Y5 = 4 * FH;
+f5.add(prism(FOOT, .05, new THREE.MeshStandardMaterial({ color: "#e9e4da" }), Y5 + .01));
+for (const [k, pts] of Object.entries(ROOMS)) {
+  const v = pts.map(([x, y]) => P(x, y));
+  if (k === "E") { const fl = prism(v, .08, CORAL, Y5 + .03); f5.add(fl); }
+  for (let i = 0; i < v.length; i++) {          // 牆（高 2.6 m，看得到房間）
+    const a = v[i], b = v[(i + 1) % v.length], len = a.distanceTo(b);
+    const w = box(len, 2.6, .15, k === "E" ? CORAL : WHITE, (a.x + b.x) / 2, Y5 + 1.3, (a.y + b.y) / 2);
+    w.rotation.y = -Math.atan2(b.y - a.y, b.x - a.x); f5.add(w);
+  }
+}
+/* E 教室裡的桌椅（白模先用小方塊） */
+{ const e = ROOMS.E.map(([x, y]) => P(x, y));
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+    const x = e[0].x + 1.4 + c * 1.45, z = e[0].y + 2.2 + r * 1.7;
+    f5.add(box(.9, .75, .55, WHITE, x, Y5 + .4, z));
+  }
+  f5.add(box(.1, 1.4, 4.5, DARK, e[0].x + .3, Y5 + 1.5, (e[0].y + e[3].y) / 2));   // 前方螢幕（位置待照片確認）
+}
+const anchor = new THREE.Vector3(); { const e = ROOMS.E.map(([x, y]) => P(x, y)); anchor.set((e[0].x + e[2].x) / 2 - CX, Y5 + 3.2, (e[0].y + e[2].y) / 2 - CZ); }
+
+/* ---------- 校園環境：林蔭道（影片開場）＋旁邊的校舍（簡化） ---------- */
+const env = new THREE.Group(); scene.add(env);
+const TRUNK = new THREE.MeshStandardMaterial({ color: "#8a7560", roughness: 1 });
+const LEAF = [new THREE.MeshStandardMaterial({ color: "#7fb069", roughness: 1, flatShading: true }),
+              new THREE.MeshStandardMaterial({ color: "#6a9f58", roughness: 1, flatShading: true })];
+function tree(x, z, h = 9, k = 0) {
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(.22, .32, h * .6, 6), TRUNK); t.position.set(x, FH + h * .3, z); t.castShadow = true; env.add(t);
+  const c = new THREE.Mesh(new THREE.IcosahedronGeometry(h * .23, 0), LEAF[k % 2]); c.scale.set(1, .75, 1);
+  c.position.set(x, FH + h * .72, z); c.rotation.y = k; c.castShadow = true; env.add(c);
+}
+env.add(box(9, .05, 60, new THREE.MeshStandardMaterial({ color: "#a3a7ae", roughness: 1 }), -10, FH + .03, -44));
+for (let i = 0; i < 9; i++) { tree(-16, -70 + i * 6.5, 8.5 + (i % 3), i); tree(-4, -68 + i * 6.5, 8 + ((i + 1) % 3), i + 1); }
+for (let i = 0; i < 3; i++) { const b = box(12, 14, 16, WHITE, -27, FH + 7, -66 + i * 18); env.add(b, edges(b, "#c3c8cf")); }
+tree(24, -20, 9, 3); tree(28, -8, 8, 4);
+
+/* ---------- 導覽鏡頭（見 分鏡.md）：[秒, 鏡頭位置, 看向] ---------- */
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const KEYS = [
+  [0,  V(-10, FH + 2.6, -72), V(-6, FH + 9, -8)],
+  [5,  V(-10, FH + 3.5, -32), V(-5, 13, 0)],
+  [8,  V(24, 10, -46),       V(4, 15, -6)],
+  [11, V(46, 10, -16),       V(6, 15, -2)],
+  [14, V(30, 4, 26),         V(0, 14, 6)],
+  [17, V(9, 2, 34),          V(-2, 15, 8)],
+  [20, V(-2, 42, 30),        V(0, 20, 0)],
+  [23, V(-22, 40, -14),      V(2, 17, 4)],
+  [26.5, V(-3, 23, 1),       V(1, 17.5, 8)],
+  [29, V(3, 18.6, 4.2),      V(0, 17.9, 10)],
+  [31, V(4, 18.6, 9),        V(-4, 17.9, 7)],
+  [34, V(-50, 30, 46),       V(0, 13, 0)],
+  [36, V(-52, 30, 48),       V(0, 13, 0)],
+];
+const TOUR = [   // 字幕：[開始, 結束, 中文, English]
+  [.6, 4.8, "泰山高中 圖書資訊大樓", "Taishan High School Library & Information Building"],
+  [5.4, 10.8, "六層樓的學習基地", "Six floors for learning"],
+  [11.4, 16.8, "面向明志路的洗石子立面", "The stone façade on Mingzhi Road"],
+  [17.6, 22.8, "五樓，英文科的基地", "5F — home of the English Department"],
+  [23.4, 31, "英語情境教室", "English Situational Classroom"],
+  [32, 36, "Come learn English with us!", "歡迎來情境教室說英文！"],
+];
+const OPEN = [20.5, 32], TOUR_LEN = 36;
+function crs(p0, p1, p2, p3, u) {
+  const u2 = u * u, u3 = u2 * u, r = new THREE.Vector3();
+  for (const k of ["x", "y", "z"]) r[k] = .5 * (2 * p1[k] + (p2[k] - p0[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u2 + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * u3);
+  return r;
+}
+function tourAt(t) {
+  t = Math.max(0, Math.min(TOUR_LEN, t));
+  let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= t) i++;
+  const k = j => KEYS[Math.max(0, Math.min(KEYS.length - 1, j))];
+  const u = (t - k(i)[0]) / (k(i + 1)[0] - k(i)[0]);
+  const pick = n => {   // 鄰點太遠時改用鏡射點，避免曲線甩出去（例如從教室裡直接拉到大遠景）
+    let p0 = k(i - 1)[n], p1 = k(i)[n], p2 = k(i + 1)[n], p3 = k(i + 2)[n]; const L = p1.distanceTo(p2) || 1;
+    if (p0.distanceTo(p1) > 2.5 * L) p0 = p1.clone().multiplyScalar(2).sub(p2);
+    if (p3.distanceTo(p2) > 2.5 * L) p3 = p2.clone().multiplyScalar(2).sub(p1);
+    return crs(p0, p1, p2, p3, u);
+  };
+  return { pos: pick(1), tgt: pick(2) };
+}
+
+/* ---------- 互動 ---------- */
+const tag = document.getElementById("tag");
+let mode = "all", tween = null;
+function flyTo(pos, tgt, dur = 1.6) { tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: tgt, s: performance.now(), d: dur * 1000 }; }
+function setMode(m) {
+  mode = m;
+  document.getElementById("bAll").classList.toggle("on", m === "all");
+  document.getElementById("b5").classList.toggle("on", m === "f5");
+  upper.visible = m === "all";
+  f5.visible = m === "f5";
+  if (m === "f5") flyTo(new THREE.Vector3(-26, 44, -16), new THREE.Vector3(2, Y5, 4));
+  else flyTo(new THREE.Vector3(-50, 30, 46), new THREE.Vector3(0, 13, 0));
+}
+const capEl = document.getElementById("cap");
+let tour = null;
+const stopTour = () => { tour = null; controls.enabled = true; capEl.style.display = "none"; };
+document.getElementById("bAll").onclick = () => { stopTour(); setMode("all"); };
+document.getElementById("b5").onclick = () => { stopTour(); setMode("f5"); };
+document.getElementById("bSpin").onclick = e => { controls.autoRotate = !controls.autoRotate; e.target.classList.toggle("on", controls.autoRotate); };
+document.getElementById("bSpin").classList.add("on");
+
+function applyTour(t) {
+  const { pos, tgt } = tourAt(t); camera.position.copy(pos); controls.target.copy(tgt); camera.lookAt(tgt);
+  const open = t >= OPEN[0] && t < OPEN[1];
+  upper.visible = !open; f5.visible = open; mode = open ? "f5" : "all";
+  const c = TOUR.find(([a, b]) => t >= a && t < b);
+  capEl.style.display = c ? "block" : "none";
+  if (c) { capEl.querySelector("b").textContent = c[2]; capEl.querySelector("span").textContent = c[3]; }
+}
+window.renderAt = t => { tour = { fixed: t }; tween = null; controls.autoRotate = false; applyTour(t); renderer.render(scene, camera); };   // 之後逐格輸出影片用
+document.getElementById("bTour").onclick = () => {
+  tween = null; controls.autoRotate = false; document.getElementById("bSpin").classList.remove("on");
+  tour = { start: performance.now() }; controls.enabled = false;
+};
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+renderer.setAnimationLoop(() => {
+  if (tour) {
+    const t = tour.fixed ?? (performance.now() - tour.start) / 1000;
+    applyTour(t);
+    if (tour.fixed == null && t > TOUR_LEN) { tour = null; controls.enabled = true; capEl.style.display = "none"; setMode("all"); }
+  }
+  if (tween) { const k = Math.min(1, (performance.now() - tween.s) / tween.d), e = ease(k);
+    camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e); if (k >= 1) tween = null; }
+  if (!tour) controls.update(); renderer.render(scene, camera);
+  const v = anchor.clone().project(camera);
+  tag.style.display = mode === "f5" && !tour && v.z < 1 ? "block" : "none";
+  tag.style.left = (v.x * .5 + .5) * innerWidth + "px"; tag.style.top = (-v.y * .5 + .5) * innerHeight + "px";
+});
+</script>
+</body>
+</html>
