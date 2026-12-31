@@ -31,7 +31,7 @@
 </div>
 <div id="cap"><b></b><span></span></div>
 <div id="tag"><b>英語情境教室</b><span>English Situational Classroom・5F</span></div>
-<div id="note">白模 v3：明志路立面依老師提供的照片</div>
+<div id="note">白模 v4：外觀與情境教室依老師提供的照片</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";
@@ -189,21 +189,84 @@ add(upper, prism(MACH, 3.4, STONE2, 6 * FH + 1.0));          // 頂樓機房
   for (let f = 1; f < 6; f++) { const y = f * FH + .55;
     groupAt(f * FH).add(box(xb - xa, .06, .06, DARK, (xa + xb) / 2, y + .5, zf + .35)); for (let k = 0; k <= 8; k++) groupAt(f * FH).add(box(.04, 1, .04, DARK, xa + (xb - xa) * k / 8, y, zf + .35)); }
 }
-/* 西北角玻璃帷幕：2–6F 一層層錯開往外凸 */
-{ const a = P(300,92), b = P(440,128), c = P(430,200);
-  for (let f = 1; f < FLOORS; f++) {
-    const off = [0, .8, .3, 1.1, .5, .9][f];
-    const pts = [a, b];
-    const grow = pts.map(v => new THREE.Vector2(v.x - .9 - off * .4, v.y - 1.1 - off));
-    const grp = f === 5 ? upper : f === 4 ? shell5 : lower;
-    const m = prism([grow[0], grow[1], pts[1], pts[0]], FH - .5, GLASS, f * FH + .1); grp.add(m, edges(m, "#5e8fa0"));
-    grp.add(prism([grow[0], grow[1], pts[1], pts[0]], .3, DARK, f * FH + FH - .4));
+/* ---------- 校園側（西側）立面：依老師 12/31 拍的照片 ----------
+   北→南：3–5F 一層層玻璃盒＋深色出挑板｜灰紫馬賽克磁磚牆（5F 上半一排內凹開口）｜南側翼每層陽台｜樓梯塔直書「圖書資訊大樓」
+   6F 退縮露台＋橫向欄杆、薄屋頂板往外伸；2F（校園地面層）退縮玻璃入口＋花崗石柱＋深色條紋雨遮＋黑色直條格柵 */
+function seg(a, b) {
+  const d = b.clone().sub(a), L = d.length(); d.normalize(); const n = new THREE.Vector2(d.y, -d.x);   // n：朝外（西）
+  return { L, rot: -Math.atan2(d.y, d.x), at: (t, off = 0) => a.clone().add(d.clone().multiplyScalar(t)).add(n.clone().multiplyScalar(off)) };
+}
+function sbox(S, t0, t1, off, y0, y1, depth, mat, grp) {   // 沿著立面放的方塊：t 沿牆（公尺）、off 往外（公尺）
+  const c = S.at((t0 + t1) / 2, off), m = box(t1 - t0, y1 - y0, depth, mat, c.x, (y0 + y1) / 2, c.y);
+  m.rotation.y = S.rot; (grp || groupAt(y0)).add(m); return m;
+}
+function splane(S, t0, t1, off, y0, y1, mat, grp) {
+  const c = S.at((t0 + t1) / 2, off), m = new THREE.Mesh(new THREE.PlaneGeometry(t1 - t0, y1 - y0), mat);
+  m.position.set(c.x, (y0 + y1) / 2, c.y); m.rotation.y = S.rot; (grp || groupAt(y0)).add(m); return m;
+}
+const BRONZE = new THREE.MeshStandardMaterial({ color: "#3b322e", roughness: .6 });
+const SOFFIT = new THREE.MeshStandardMaterial({ color: "#3a3d44", roughness: .7 });
+const GRANITE = new THREE.MeshStandardMaterial({ color: "#cbbda8", roughness: .9 });
+const BEIGE = new THREE.MeshStandardMaterial({ color: "#d8ccb8", roughness: .9 });
+const RAIL = new THREE.MeshStandardMaterial({ color: "#4a4540", roughness: .5 });
+const BAYGLASS = new THREE.MeshStandardMaterial({ color: "#9cc7d6", roughness: .1, metalness: .2, transparent: true, opacity: .7 });
+const TILE = new THREE.MeshStandardMaterial({ roughness: .8, side: THREE.DoubleSide, map: tex(1024, 1024, (g, w, h) => {
+  g.fillStyle = "#9b959d"; g.fillRect(0, 0, w, h);
+  g.strokeStyle = "rgba(70,65,75,.25)"; g.lineWidth = 1;
+  for (let i = 0; i <= w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+  g.strokeStyle = "#eeeeee"; g.lineWidth = 4;
+  for (let i = 0; i <= w; i += 128) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+}) });
+TILE.map.wrapS = TILE.map.wrapT = THREE.RepeatWrapping;
+
+/* 主方盒西面 */
+{ const S = seg(P(228,74), P(440,128)), L = S.L, TB = 9.4;   // TB：磁磚牆／玻璃盒的分界（距南端公尺）
+  // 磁磚牆 3F–5F
+  const tile = splane(S, 0, TB, .06, 2 * FH, 4 * FH + 1.9, TILE, lower); tile.material = TILE.clone(); tile.material.map = TILE.map.clone();
+  tile.material.map.repeat.set(TB / 9.6, (2 * FH + 1.9) / 9.6); tile.material.map.needsUpdate = true;
+  // 5F 上半一排內凹開口（有監視器的那排）
+  splane(S, 0, TB, .04, 4 * FH + 1.9, 5 * FH - .1, new THREE.MeshStandardMaterial({ color: "#c8bca8", side: THREE.DoubleSide }), shell5);
+  for (let i = 0; i <= 4; i++) sbox(S, i * TB / 4 - .15, i * TB / 4 + .15, .2, 4 * FH + 1.9, 5 * FH - .1, .4, BEIGE, shell5);
+  // 玻璃盒 3F–5F：每層往外凸 1 m，上緣一條深色出挑板
+  for (let f = 2; f <= 4; f++) {
+    const y0 = f * FH, grp = groupAt(y0);
+    const q = [S.at(TB, 0), S.at(L, 0), S.at(L, 1.0), S.at(TB, 1.0)];
+    if (f === 2) grp.add(prism(q, 1.1, BRONZE, y0));                         // 3F 玻璃盒底下的深色裙板
+    const g0 = y0 + (f === 2 ? 1.1 : .1), m = prism(q, (f + 1) * FH - .35 - g0, BAYGLASS, g0); grp.add(m, edges(m, "#3b322e"));
+    for (let t = TB; t <= L + .01; t += (L - TB) / 5) sbox(S, t - .05, t + .05, 1.0, g0, (f + 1) * FH - .35, .08, BRONZE, grp);   // 直框
+    sbox(S, TB, L, 1.0, g0 + 1.25, g0 + 1.33, .08, BRONZE, grp);                                                              // 橫框
+    sbox(S, TB - 1.1 + (4 - f) * .35, L + .5, .95, (f + 1) * FH - .35, (f + 1) * FH, 1.9, BRONZE, grp);                      // 出挑板
+  }
+  // 6F：退縮露台的玻璃帶＋橫向欄杆，最上面薄屋頂板往外伸
+  splane(S, 0, L, .08, 5 * FH + .25, 5 * FH + 1.0, new THREE.MeshStandardMaterial({ color: "#7fb0c4", roughness: .2, side: THREE.DoubleSide }), upper);
+  for (const y of [1.45, 1.85, 2.25, 2.65]) sbox(S, 0, L, .5, 5 * FH + y, 5 * FH + y + .05, .05, RAIL, upper);
+  for (let t = 0; t <= L + .01; t += L / 6) sbox(S, t - .06, t + .06, .5, 5 * FH + 1.0, 5 * FH + 2.9, .12, RAIL, upper);
+  sbox(S, -.6, L + .6, .7, 6 * FH + .75, 6 * FH + 1.0, 2.4, new THREE.MeshStandardMaterial({ color: "#b8b2aa", roughness: .8 }), upper);
+  // 2F 入口：深色條紋雨遮、花崗石柱、玻璃門面、玻璃盒下方的黑色直條格柵
+  sbox(S, -.3, L, 1.3, 2 * FH - .45, 2 * FH - .05, 2.8, SOFFIT, lower);
+  for (const t of [.4, 4.6, 8.8]) sbox(S, t - .4, t + .4, 2.3, FH, 2 * FH - .45, .8, GRANITE, lower);
+  splane(S, .9, 8.4, .07, FH + .05, 2 * FH - .5, SHOP, lower);
+  for (let t = 9.6; t < L - .3; t += .4) sbox(S, t - .05, t + .05, .5, FH, 2 * FH - .45, .25, BRONZE, lower);
+  // 擋土牆上的浮雕壁畫（簡化色塊）
+  { const cols = ["#c94b3c", "#d9c48a", "#8fb3c9", "#b8b2a6", "#e3d6a8"];
+    for (let i = 0; i < 9; i++) sbox(S, -.2 + i * .75, .5 + i * .75, 3.6, FH - 1.6 + (i % 3) * .15, FH - .5 - (i % 2) * .2, .08, new THREE.MeshStandardMaterial({ color: cols[i % 5] }), lower); }
+}
+/* 南側翼西面：每層陽台（3F–5F）＋後面的窗 */
+{ const S = seg(P(95,40), P(228,74)), L = S.L;
+  for (let f = 2; f <= 4; f++) {
+    const y = f * FH, grp = groupAt(y);
+    splane(S, .6, L - .6, .05, y + .4, y + FH - .5, new THREE.MeshStandardMaterial({ color: "#6f7a82", roughness: .3, side: THREE.DoubleSide }), grp);
+    sbox(S, .3, L - .3, .6, y - .1, y + .15, 1.2, BEIGE, grp);
+    sbox(S, .3, L - .3, 1.15, y + 1.05, y + 1.12, .06, RAIL, grp);
+    sbox(S, .3, L - .3, 1.15, y + .6, y + .65, .04, RAIL, grp);
+    for (let t = .3; t <= L - .29; t += (L - .6) / 8) sbox(S, t - .03, t + .03, 1.15, y + .15, y + 1.1, .05, RAIL, grp);
   }
 }
-/* 西南樓梯塔：直條金屬格柵 */
-{ const p0 = P(48,28), p1 = P(95,40);
-  for (let i = 0; i <= 12; i++) { const t = i / 12, x = p0.x + (p1.x - p0.x) * t, z = p0.y + (p1.y - p0.y) * t;
-    for (let f = 0; f < FLOORS; f++) groupAt(f * FH).add(box(.12, FH, .35, DARK, x, f * FH + FH / 2, z - .3)); }
+/* 樓梯塔西面：米色石牆，直書「圖書資訊大樓」 */
+{ const S = seg(P(48,28), P(95,40));
+  const name = tex(256, 1536, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = "#4a4038"; g.font = "bold 200px 'PingFang TC', 'Heiti TC', sans-serif"; g.textAlign = "center";
+    [..."圖書資訊大樓"].forEach((c, i) => g.fillText(c, w / 2, 210 + i * 236)); });
+  splane(S, S.L / 2 - .55, S.L / 2 + .55, .05, 4 * FH - 2.6, 5 * FH - .3, new THREE.MeshStandardMaterial({ map: name, transparent: true, side: THREE.DoubleSide }), lower);
 }
 
 /* ---------- 五樓隔間與情境教室 ---------- */
