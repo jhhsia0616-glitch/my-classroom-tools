@@ -46,7 +46,7 @@ const ROOMS = {   // 五樓隔間（原始設計：A 校史室、B/C 小房間�
   B: [[95,75],[185,92],[172,195],[95,195]],
   C: [[95,202],[168,202],[168,282],[95,282]],
   D: [[95,292],[205,292],[205,414],[95,414]],
-  E: [[228,292],[372,300],[372,426],[228,426]],
+  E: [[228,296],[372,296],[372,426],[228,426]],
   WC: [[378,300],[452,305],[452,426],[378,426]],
   ST: [[458,330],[520,335],[520,432],[458,432]],
 };
@@ -212,20 +212,138 @@ const Y5 = 4 * FH;
 f5.add(prism(FOOT, .05, new THREE.MeshStandardMaterial({ color: "#e9e4da" }), Y5 + .01));
 for (const [k, pts] of Object.entries(ROOMS)) {
   const v = pts.map(([x, y]) => P(x, y));
-  if (k === "E") { const fl = prism(v, .08, CORAL, Y5 + .03); f5.add(fl); }
+  if (k === "E") continue;                       // 情境教室另外照照片做（下面）
   for (let i = 0; i < v.length; i++) {          // 牆（高 2.6 m，看得到房間）
     const a = v[i], b = v[(i + 1) % v.length], len = a.distanceTo(b);
     const w = box(len, 2.6, .15, k === "E" ? CORAL : WHITE, (a.x + b.x) / 2, Y5 + 1.3, (a.y + b.y) / 2);
     w.rotation.y = -Math.atan2(b.y - a.y, b.x - a.x); f5.add(w);
   }
 }
-/* E 教室裡的桌椅（白模先用小方塊） */
-{ const e = ROOMS.E.map(([x, y]) => P(x, y));
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
-    const x = e[0].x + 1.4 + c * 1.45, z = e[0].y + 2.2 + r * 1.7;
-    f5.add(box(.9, .75, .55, WHITE, x, Y5 + .4, z));
-  }
-  f5.add(box(.1, 1.4, 4.5, DARK, e[0].x + .3, Y5 + 1.5, (e[0].y + e[3].y) / 2));   // 前方螢幕（位置待照片確認）
+/* ---------- 英語情境教室（E 室，依老師 12/31 拍的照片）----------
+   x：南→北（南端白板＋螢幕、北端 TSSH 愛心氣球牆），z：西→東（西側走廊玻璃隔間貼地標線稿、東側明志路窗戶＋矮櫃） */
+const room = new THREE.Group(); f5.add(room);
+const eCeil = new THREE.Group(); room.add(eCeil);          // 天花板：鏡頭進到教室裡才顯示
+const RH = 3.2;                                             // 室內淨高
+const ex0 = P(228, 0).x, ex1 = P(372, 0).x, ez0 = P(0, 296).y, ez1 = P(0, 426).y;
+const RW = ex1 - ex0, RD = ez1 - ez0, rcx = (ex0 + ex1) / 2, rcz = (ez0 + ez1) / 2, FY = Y5 + .07;
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .8, ...o });
+const CREAM = M("#efe6d2"), WOODF = M("#5b3a2f", { roughness: .55 }), BROWN = M("#7a4a33"), LWOOD = M("#d9c7a8"),
+      BLACK = M("#1d2026", { roughness: .4 }), WBOARD = M("#f4f6f7", { roughness: .3 }), FRAME = M("#3b2f2a"), GRAYM = M("#9aa0a6");
+function tex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const rbox = (w, h, d, mat, x, y, z, grp = room) => { const m = box(w, h, d, mat, x, y, z); grp.add(m); return m; };
+
+/* 地板（深咖啡木紋）＋從上面看得出位置的珊瑚色牆頂 */
+rbox(RW, .06, RD, WOODF, rcx, FY - .03, rcz);
+for (const [w, d, x, z] of [[RW, .2, rcx, ez0], [RW, .2, rcx, ez1], [.2, RD, ex0, rcz], [.2, RD, ex1, rcz]]) rbox(w, .14, d, CORAL, x, FY + RH + .07, z);
+
+/* 北牆：TSSH 愛心氣球牆（依照片重畫）＋捲軸投影幕 */
+const mural = tex(2048, 668, (g, w, h) => {
+  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#c9d8ef"); bg.addColorStop(1, "#e3ebf6"); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#f7f9fc"; g.beginPath(); g.ellipse(w * .5, h * 1.05, w * .3, h * .72, 0, Math.PI, 0); g.fill();
+  const heart = (x, y, s, col, label, rot) => { g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = .82; g.fillStyle = col;
+    g.beginPath(); g.moveTo(0, s * .35); g.bezierCurveTo(-s * 1.1, -s * .3, -s * .45, -s * 1.05, 0, -s * .45); g.bezierCurveTo(s * .45, -s * 1.05, s * 1.1, -s * .3, 0, s * .35); g.fill();
+    g.globalAlpha = .5; g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.moveTo(0, s * .35); g.quadraticCurveTo(s * .2, s * 1.1, -s * .1, s * 1.8); g.stroke();
+    g.globalAlpha = 1; g.fillStyle = "#fff"; g.font = `bold ${s * .26}px Arial`; g.textAlign = "center"; g.rotate(-.25); g.fillText(label, 0, -s * .2); g.restore(); };
+  [[260, 220, 150, "#4f6fc4", "NEW ZEALAND", -.1], [520, 160, 105, "#d9557a", "USA", .05], [450, 400, 140, "#7d4cc0", "JAPAN", -.2], [150, 460, 110, "#3f9b6b", "BELGIUM", -.15],
+   [330, 620, 70, "#d9557a", "SPAIN", .1], [1250, 120, 70, "#d9557a", "FRANCE", .05], [1440, 170, 105, "#a8b832", "INDIA", -.1], [1680, 160, 120, "#8e4fbf", "CZECH", .1],
+   [1760, 360, 130, "#3fa4b8", "AUSTRALIA", .05], [1560, 470, 115, "#2f9c86", "KOREA", -.1], [1880, 520, 80, "#d9557a", "UK", .1]].forEach(a => heart(...a));
+  { const o = document.createElement("canvas"); o.width = 1100; o.height = 260; const q = o.getContext("2d");   // TSSH 字裡填滿各國國旗色塊
+    q.font = "900 230px Arial Black, Arial"; q.textAlign = "center"; q.fillStyle = "#fff"; q.fillText("TSSH", 550, 225);
+    q.globalCompositeOperation = "source-atop";
+    const cols = ["#d4343a", "#1f4fa8", "#f2c230", "#2c9b4c", "#ffffff", "#e8742a", "#111111", "#6fb7e9"];
+    for (let y = 0; y < 260; y += 21) for (let x = 0; x < 1100; x += 31) { q.fillStyle = cols[(x / 31 * 5 + y / 21 * 3) % 8 | 0]; q.fillRect(x, y, 29, 19); }
+    q.globalCompositeOperation = "source-over"; q.lineWidth = 5; q.strokeStyle = "#2a2a3a"; q.strokeText("TSSH", 550, 225);
+    g.drawImage(o, w / 2 - 550, 180); }
+  g.textAlign = "center";
+  g.fillStyle = "#fff"; g.beginPath(); g.roundRect(w / 2 - 360, 455, 720, 130, 30); g.fill();
+  g.fillStyle = "#4a2b3a"; g.font = "52px Georgia, serif"; g.fillText("CONNECT WITH THE WORLD,", w / 2, 515); g.fillText("UNITE WITH LOVE", w / 2, 570);
+});
+{ const m = new THREE.Mesh(new THREE.PlaneGeometry(RD - .5, (RD - .5) * 668 / 2048 * 1.0), new THREE.MeshStandardMaterial({ map: mural, roughness: .9 }));
+  m.scale.y = 2.45 / ((RD - .5) * 668 / 2048); m.rotation.y = -Math.PI / 2; m.position.set(ex1 - .09, FY + .45 + 1.22, rcz + .15); room.add(m);
+  rbox(.12, RH, RD, CREAM, ex1, FY + RH / 2, rcz);
+  rbox(.12, .12, 3.6, M("#e9eaec"), ex1 - .2, FY + 3.0, rcz + .1); }   // 捲軸投影幕
+
+/* 南牆：白板＋中間黑色大螢幕、講桌、咖啡色玻璃櫃、前門 */
+rbox(.12, RH, RD, CREAM, ex0, FY + RH / 2, rcz);
+rbox(.05, 1.25, 4.8, WBOARD, ex0 + .09, FY + 1.55, rcz - .5);
+rbox(.07, 1.1, 2.0, BLACK, ex0 + .12, FY + 1.55, rcz - .5);
+rbox(.08, .04, 4.8, GRAYM, ex0 + .14, FY + .9, rcz - .5);
+rbox(.6, 1.05, .9, M("#f1f1ef"), ex0 + .55, FY + .53, rcz + 2.3);                    // 講桌
+rbox(.5, 2.1, 1.7, BROWN, ex0 + .3, FY + 1.05, ez1 - .95);                           // 玻璃櫃
+rbox(.04, 1.6, 1.4, M("#a9c4cc", { transparent: true, opacity: .5 }), ex0 + .56, FY + 1.4, ez1 - .95);
+rbox(.08, 2.2, 1.0, FRAME, ex0 + .08, FY + 1.1, ez0 + .7);                           // 前門
+rbox(.3, .3, 1.0, M("#fbfbfb"), ex0 + .2, FY + 2.75, rcz + 1.6);                     // 冷氣
+
+/* 東牆：明志路窗戶（捲簾）＋窗下矮櫃 */
+rbox(RW, RH, .12, CREAM, rcx, FY + RH / 2, ez1);
+const SKY = M("#cfe6f3", { emissive: "#dff0fa", emissiveIntensity: .6, roughness: .2 });
+for (const t of [.2, .42, .66, .86]) {
+  rbox(1.05, 2.1, .04, SKY, ex0 + RW * t, FY + 1.95, ez1 - .08);
+  rbox(1.1, .45, .06, M("#e8dcc6"), ex0 + RW * t, FY + 2.8, ez1 - .1);              // 捲簾
+}
+rbox(RW - 2.4, .85, .5, LWOOD, rcx + .6, FY + .43, ez1 - .32);
+
+/* 西牆：走廊玻璃隔間，中段霧面貼世界地標線稿（原創簡化線條）、深色鋁框、柱子 */
+const decal = tex(2048, 460, (g, w, h) => {
+  g.clearRect(0, 0, w, h); const top = h * .09, bot = h * .6;
+  g.fillStyle = "rgba(226,240,246,.9)"; g.fillRect(0, top, w, bot - top);
+  g.strokeStyle = "#2b2b2b"; g.fillStyle = "#2b2b2b"; g.lineWidth = 5; g.lineJoin = "round";
+  const base = bot - 18; g.beginPath(); g.moveTo(0, base); for (let x = 0; x <= w; x += 40) g.lineTo(x, base - Math.sin(x / 300) * 14); g.stroke();
+  const L = (pts) => { g.beginPath(); g.moveTo(...pts[0]); pts.slice(1).forEach(p => g.lineTo(...p)); g.stroke(); };
+  let x = 90;
+  const shapes = [
+    () => { L([[x, base], [x + 90, base - 110], [x + 180, base]]); L([[x + 140, base], [x + 210, base - 70], [x + 280, base]]); x += 330; },          // 金字塔
+    () => { L([[x, base - 120], [x + 170, base - 120]]); L([[x + 15, base - 100], [x + 155, base - 100]]); L([[x + 35, base - 120], [x + 35, base]]); L([[x + 135, base - 120], [x + 135, base]]); x += 230; },   // 鳥居
+    () => { g.beginPath(); g.moveTo(x + 40, base); g.lineTo(x + 40, base - 150); g.stroke(); L([[x, base - 120], [x + 80, base - 120]]); g.beginPath(); g.arc(x + 40, base - 160, 12, 0, 7); g.stroke(); x += 140; },   // 雕像
+    () => { L([[x, base - 70], [x + 160, base - 70]]); L([[x, base - 70], [x + 80, base - 105], [x + 160, base - 70]]); for (let i = 0; i < 6; i++) L([[x + 12 + i * 27, base - 70], [x + 12 + i * 27, base]]); x += 220; },   // 神殿
+    () => { for (const o of [0, 150]) L([[x + 40 + o, base], [x + 40 + o, base - 140]]); g.beginPath(); g.moveTo(x, base - 40); g.quadraticCurveTo(x + 115, base - 150, x + 230, base - 40); g.stroke(); L([[x, base - 30], [x + 230, base - 30]]); x += 280; },   // 吊橋
+    () => { L([[x + 30, base], [x + 30, base - 180], [x + 70, base - 180], [x + 70, base]]); L([[x + 30, base - 180], [x + 50, base - 215], [x + 70, base - 180]]); g.beginPath(); g.arc(x + 50, base - 150, 13, 0, 7); g.stroke(); x += 130; },   // 鐘塔
+    () => { L([[x + 60, base], [x + 60, base - 120]]); for (let i = 0; i < 5; i++) L([[x + 25 + i * 3, base - 20 - i * 22], [x + 95 - i * 3, base - 20 - i * 22]]); L([[x + 60, base - 120], [x + 60, base - 170]]); x += 150; },   // 高塔
+    () => { L([[x, base], [x + 80, base - 130], [x + 160, base]]); L([[x + 55, base - 90], [x + 105, base - 90]]); x += 210; },   // 富士山
+  ];
+  while (x < w - 200) for (const s of shapes) { if (x < w - 200) s(); }
+});
+{ const glassBand = new THREE.Mesh(new THREE.PlaneGeometry(RW, 2.2), new THREE.MeshStandardMaterial({ map: decal, transparent: true, roughness: .3, side: THREE.DoubleSide }));
+  glassBand.position.set(rcx, FY + 1.1, ez0 + .02); room.add(glassBand);
+  rbox(RW, RH - 2.2, .03, GLASS, rcx, FY + 2.2 + (RH - 2.2) / 2, ez0);
+  for (let i = 0; i <= 4; i++) rbox(.1, RH, .12, FRAME, ex0 + RW * i / 4, FY + RH / 2, ez0);
+  for (const y of [.05, 2.2, RH - .05]) rbox(RW, .08, .12, FRAME, rcx, FY + y, ez0);
+  rbox(.65, RH, .6, CREAM, ex0 + RW * .62, FY + RH / 2, ez0 + .35); }
+
+/* 天花板：白色格子板＋燈具、吊投影機 */
+const ceilTex = tex(1024, 768, (g, w, h) => { g.fillStyle = "#f3f3f1"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c9c9c4"; g.lineWidth = 3;
+  for (let x = 0; x <= w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  for (let y = 0; y <= h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  g.fillStyle = "#d8dde2"; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) g.fillRect(96 + i * 230, 120 + j * 230, 128, 64); });
+{ const c = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), new THREE.MeshStandardMaterial({ map: ceilTex, roughness: 1, side: THREE.DoubleSide }));
+  c.rotation.x = Math.PI / 2; c.position.set(rcx, FY + RH, rcz); eCeil.add(c);
+  rbox(.05, .5, .05, BLACK, rcx + 1.2, FY + RH - .25, rcz, eCeil); rbox(.45, .16, .4, M("#f6f6f4"), rcx + 1.2, FY + RH - .55, rcz, eCeil); }
+
+/* 家具：白色梯形桌兩兩併一組、彩色椅子；玻璃邊一排單人桌面向玻璃；愛心牆前一排彩色椅 */
+const CH = ["#1f6fd1", "#5cc04a", "#eceff1", "#169aa3", "#8cc9e8", "#2a86d9"].map(c => M(c, { roughness: .5 }));
+function chair(x, z, rot, k) {   // rot = 0：面向南（白板）
+  const g = new THREE.Group(); g.position.set(x, FY, z); g.rotation.y = rot; room.add(g); const mat = CH[k % CH.length];
+  g.add(box(.45, .05, .44, mat, 0, .45, 0), box(.05, .42, .44, mat, .22, .7, 0));
+  for (const [a, b] of [[-.18, -.18], [-.18, .18], [.18, -.18], [.18, .18]]) g.add(box(.03, .45, .03, BLACK, a, .22, b));
+}
+function table(x, z, w = 1.25, d = .62) {
+  rbox(d, .04, w, M("#f3f4f4", { roughness: .4 }), x, FY + .74, z);
+  for (const o of [-w / 2 + .12, w / 2 - .12]) rbox(.05, .72, .05, BLACK, x, FY + .37, z + o);
+}
+let k = 0;
+for (const tx of [ex0 + 2.3, ex0 + 4.3, ex0 + 6.3]) for (const tz of [ez0 + 2.5, ez0 + 5.15]) {
+  table(tx, tz - .64); table(tx, tz + .64);
+  for (const o of [-.95, -.32, .32, .95]) chair(tx + .6, tz + o, 0, k++);
+}
+for (let i = 0; i < 6; i++) { const x = ex0 + 3.3 + i * .95;          // 玻璃邊單人桌
+  rbox(.62, .04, .45, M("#e6e8e8"), x, FY + .74, ez0 + .5); rbox(.5, .7, .04, GRAYM, x, FY + .37, ez0 + .3);
+  chair(x, ez0 + 1.0, -Math.PI / 2, 0); }
+for (let i = 0; i < 8; i++) chair(ex1 - .4, rcz - 2.4 + i * .62, 0, i + 2);   // 愛心牆前一排
+rbox(.45, 2.0, 1.0, BROWN, ex1 - .3, FY + 1.0, ez1 - .75);                    // 東北角櫃子
+function ceilUpd() {   // 鏡頭在教室裡才蓋天花板
+  const q = camera.position.clone().sub(root.position);
+  eCeil.visible = q.y < FY + RH && q.x > ex0 && q.x < ex1 && q.z > ez0 && q.z < ez1;
 }
 const anchor = new THREE.Vector3(); { const e = ROOMS.E.map(([x, y]) => P(x, y)); anchor.set((e[0].x + e[2].x) / 2 - CX, Y5 + 3.2, (e[0].y + e[2].y) / 2 - CZ); }
 
@@ -255,9 +373,11 @@ const KEYS = [
   [17, V(9, 2, 34),          V(-2, 15, 8)],
   [20, V(-2, 42, 30),        V(0, 20, 0)],
   [23, V(-22, 40, -14),      V(2, 17, 4)],
-  [26.5, V(-3, 23, 1),       V(1, 17.5, 8)],
-  [29, V(3, 18.6, 4.2),      V(0, 17.9, 10)],
-  [31, V(4, 18.6, 9),        V(-4, 17.9, 7)],
+  [26, V(-5, 27, 7.5),       V(1, 18, 7.2)],      // 從屋頂上方往教室降
+  [28, V(-3.9, 18.4, 6.4),   V(5, 18.5, 7.3)],    // 站在白板前，看向北邊的 TSSH 愛心牆
+  [30, V(0.6, 18.35, 8.7),   V(5, 18.4, 6.4)],    // 往愛心牆推進
+  [31.6, V(3.4, 18.5, 9.7),  V(-2, 18.0, 4.0)],   // 沿窗邊轉身，看玻璃隔間與白板
+  [32.8, V(1.5, 27, 7.5),     V(1, 17, 7.2)],     // 從教室正上方升起（屋頂還開著），不穿牆
   [34, V(-50, 30, 46),       V(0, 13, 0)],
   [36, V(-52, 30, 48),       V(0, 13, 0)],
 ];
@@ -266,10 +386,10 @@ const TOUR = [   // 字幕：[開始, 結束, 中文, English]
   [5.4, 10.8, "六層樓的學習基地", "Six floors for learning"],
   [11.4, 16.8, "面向明志路的洗石子立面", "The stone façade on Mingzhi Road"],
   [17.6, 22.8, "五樓，英文科的基地", "5F — home of the English Department"],
-  [23.4, 31, "英語情境教室", "English Situational Classroom"],
+  [23.4, 31.6, "英語情境教室", "English Situational Classroom"],
   [32, 36, "Come learn English with us!", "歡迎來情境教室說英文！"],
 ];
-const OPEN = [20.5, 32], TOUR_LEN = 36;
+const OPEN = [20.5, 33.4], TOUR_LEN = 36;
 function crs(p0, p1, p2, p3, u) {
   const u2 = u * u, u3 = u2 * u, r = new THREE.Vector3();
   for (const k of ["x", "y", "z"]) r[k] = .5 * (2 * p1[k] + (p2[k] - p0[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u2 + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * u3);
@@ -319,7 +439,7 @@ function applyTour(t) {
   if (c) { const k = Math.min(1, (t - c[0]) / .35, (c[1] - t) / .35); capEl.style.opacity = k; capEl.style.transform = `translateX(-50%) translateY(${(1 - k) * 10}px)`; }
   if (c) { capEl.querySelector("b").textContent = c[2]; capEl.querySelector("span").textContent = c[3]; }
 }
-window.renderAt = t => { tour = { fixed: t }; tween = null; controls.autoRotate = false; applyTour(t); renderer.render(scene, camera); };   // 之後逐格輸出影片用
+window.renderAt = t => { tour = { fixed: t }; tween = null; controls.autoRotate = false; applyTour(t); ceilUpd(); renderer.render(scene, camera); };   // 之後逐格輸出影片用
 document.getElementById("bTour").onclick = () => {
   tween = null; controls.autoRotate = false; document.getElementById("bSpin").classList.remove("on");
   tour = { start: performance.now() }; controls.enabled = false;
@@ -335,6 +455,7 @@ renderer.setAnimationLoop(() => {
   }
   if (tween) { const k = Math.min(1, (performance.now() - tween.s) / tween.d), e = ease(k);
     camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e); if (k >= 1) tween = null; }
+  ceilUpd();
   if (!tour) controls.update(); renderer.render(scene, camera);
   const v = anchor.clone().project(camera);
   tag.style.display = mode === "f5" && !tour && v.z < 1 ? "block" : "none";
